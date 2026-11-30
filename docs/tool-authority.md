@@ -221,7 +221,7 @@ These checks decide what is listed and callable. They are not the security bound
 | `respond_to_claim` | user | claims | write (destructive) |
 | `respond_to_incidental_charge` | user | claims | write (destructive) |
 | `respond_to_reschedule_proposal` | user | bookings | write (destructive) |
-| `respond_to_review` | vendor | reviews | write |
+| `respond_to_review` | vendor | reviews | write (destructive) |
 | `review_service` | user | reviews | write |
 | `rotate_calendar_subscription_url` | vendor | listings | write (destructive) |
 | `save_trip` | user | favorites | write |
@@ -254,7 +254,7 @@ These checks decide what is listed and callable. They are not the security bound
 | `toggle_search_alert` | user | favorites | write |
 | `update_calendar_feed` | vendor | listings | write |
 | `update_experience` | vendor | experiences | write |
-| `update_experience_booking_status` | vendor | experiences | write |
+| `update_experience_booking_status` | vendor | experiences | write (destructive) |
 | `update_fleet_unit` | vendor | listings | write |
 | `update_insurance_policy` | vendor | listings | write |
 | `update_listing` | vendor | listings | write |

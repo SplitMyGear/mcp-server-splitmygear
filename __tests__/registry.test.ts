@@ -101,6 +101,20 @@ describe('tool visibility', () => {
     expect(new Set(ALL_TOOLS.map((t) => t.name)).size).toBe(ALL_TOOLS.length);
   });
 
+  it('marks every tool that can cancel or delete as destructive, so clients confirm first (SPLIT-1957)', () => {
+    const canDestroy = (t: (typeof ALL_TOOLS)[number]): boolean => {
+      if (/^(cancel|delete)_/.test(t.name) && !t.annotations.readOnlyHint) return true;
+      // A tool whose `action` enum includes cancel/delete is destructive as a whole.
+      const action = (t.inputSchema as Record<string, unknown>).action as { options?: unknown[] } | undefined;
+      return Array.isArray(action?.options) && action.options.some((o) => o === 'cancel' || o === 'delete');
+    };
+    const destructive = ALL_TOOLS.filter(canDestroy);
+    expect(destructive.map((t) => t.name)).toEqual(
+      expect.arrayContaining(['update_experience_booking_status', 'cancel_experience_booking', 'cancel_service_booking', 'delete_listing', 'delete_experience', 'delete_route']),
+    );
+    for (const t of destructive) expect({ name: t.name, destructiveHint: t.annotations.destructiveHint }).toEqual({ name: t.name, destructiveHint: true });
+  });
+
   it('gates handlers at call time and converts thrown errors into isError results', async () => {
     const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
     const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
