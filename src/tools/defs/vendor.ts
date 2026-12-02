@@ -502,7 +502,8 @@ export const respondToReview = defineTool({
     action: z.enum(['create', 'update', 'delete']),
     response: z.string().max(2000).optional().describe('Required for create/update.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  // The delete action removes the public response for good.
+  annotations: DESTRUCTIVE,
   handler: async ({ reviewId, action, response }, ctx) => {
     if (action === 'delete') return fromResult(await reviewTools.deleteReviewResponse(token(ctx), reviewId), () => ({ deleted: true, reviewId }));
     if (!response?.trim()) return fail('response text is required.');
@@ -737,7 +738,9 @@ export const updateExperienceBookingStatus = defineTool({
   access: 'vendor',
   scope: 'experiences',
   inputSchema: { bookingId: uuid('experience booking'), action: z.enum(['confirm', 'complete', 'cancel']) },
-  annotations: WRITE_IDEMPOTENT,
+  // 'cancel' cancels a guest's booking and refunds them, which cannot be undone,
+  // so clients must treat the whole tool as destructive and confirm first.
+  annotations: DESTRUCTIVE,
   handler: async ({ bookingId, action }, ctx) => fromResult(await experienceTools.transitionExperienceBooking(bookingId, action, token(ctx))),
 });
 
