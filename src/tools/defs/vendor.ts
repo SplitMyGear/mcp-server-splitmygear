@@ -147,8 +147,9 @@ export const createListing = defineTool({
     'Required to create: name, description and a price in USD (pricePerDay, or pricePerHour for hourly gear, or slotPrice with slotMode fixed); motorized categories (E-Bikes, Boating, Water Sports, RV, ATVs) also need estimatedValue. ' +
     'Publishing additionally needs a category, a location, a description of at least 20 characters and at least 3 photos (see set_listing_published). ' +
     'location is public: a city or area, never a street address. ' +
-    'Creating can take up to about 30 seconds (Splitt writes a care guide and indexes the listing for search), and Splitt emails the vendor that the listing was received. ' +
-    'When Splitt\'s AI is slow the new listing can start with no care guide; generate_care_guide writes one afterwards. ' +
+    'Creating can take up to about 15 seconds (Splitt indexes the listing for search), and Splitt emails the vendor that the listing was received. ' +
+    'The new listing starts with no care guide: Splitt writes one in the background, usually within a minute, and never over a guide the vendor has written. ' +
+    'Check get_listing_details for careGuide before calling generate_care_guide, which replaces whatever guide is there. ' +
     'Use suggest_listing_price and generate_listing_description to draft good content. Vendor onboarding must be complete (see get_vendor_onboarding_status).',
   access: 'vendor',
   scope: 'listings',
