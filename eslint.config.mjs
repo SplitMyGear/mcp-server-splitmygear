@@ -43,10 +43,11 @@ export default [
   // and src/ is already clean of both — so they are rails, not a backlog.
   ...tseslint.configs['flat/recommended'],
 
-  // The Next.js rails. Almost all 21 target pages and components, which this
+  // The Next.js rails. Almost all 22 target pages and components, which this
   // API-only server does not have yet; they are here so that the first page
-  // added is linted like one, not because they fire today.
-  next.flatConfig.recommended,
+  // added is linted like one, not because they fire today. The plugin's flat
+  // preset moved from `flatConfig.recommended` to `configs.recommended` in 16.
+  next.configs.recommended,
 
   {
     rules: {
