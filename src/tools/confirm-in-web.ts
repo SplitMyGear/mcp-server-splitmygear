@@ -30,3 +30,12 @@ export function bookingConfirmUrl(role: string | undefined, bookingId: string): 
   const base = isVendorFamily(role) ? '/vendor/bookings' : '/bookings';
   return `${SITE_URL}${base}?b=${encodeURIComponent(bookingId)}`;
 }
+
+/** Cancelling someone else's experience booking refunds them, so the host (or staff) does it on the web. */
+export function confirmHostCancel(url = `${SITE_URL}/vendor/experiences`) {
+  return confirmInWebApp(
+    url,
+    'Nothing was cancelled. Cancelling a guest\'s booking is final and refunds them, so it is done in Splitt. ' +
+      'Give the user this link to find the booking and cancel it there if they agree.',
+  );
+}

@@ -1,6 +1,7 @@
 /** Vendor tools: listings, calendar, incoming bookings, experiences hosting, finance. Visible to the vendor family only. */
 import { z } from 'zod';
 import { defineTool, fail, fromAiResult, fromResult } from '../registry';
+import { confirmHostCancel, confirmInWebApp, SITE_URL } from '../confirm-in-web';
 import { pageOf, summarizeBooking, summarizeListing } from '../summaries';
 import { vendorListingTools } from '../vendor-listings';
 import { vendorBookingTools } from '../vendor-bookings';
@@ -570,12 +571,17 @@ export const getStripeConnectStatus = defineTool({
 export const startStripeConnectOnboarding = defineTool({
   name: 'start_stripe_connect_onboarding',
   title: 'Set up payouts (Stripe)',
-  description: 'Get a Stripe-hosted onboarding link for the vendor owner to connect or finish their payout account. Give the URL to the user to open in a browser.',
+  description:
+    'For the vendor owner to connect or finish their payout account. This tool does NOT open it: it returns a confirmUrl to the Splitt payouts page, where the owner continues to Stripe themselves.',
   access: 'vendor_owner',
   scope: 'finance',
   inputSchema: {},
-  annotations: WRITE_IDEMPOTENT,
-  handler: async (_args, ctx) => fromResult(await vendorFinanceTools.startStripeConnectOnboarding(token(ctx)), (d) => ({ onboardingUrl: d?.url ?? d })),
+  annotations: READ,
+  handler: async () =>
+    confirmInWebApp(
+      `${SITE_URL}/vendor/payouts`,
+      'Nothing was set up yet. Payout details decide where the money goes, so the owner starts this step in Splitt. Give the user this link to continue to Stripe.',
+    ),
 });
 
 // ── Experiences (host side) ──────────────────────────────────────────────────
@@ -735,14 +741,18 @@ export const listExperienceHostBookings = defineTool({
 export const updateExperienceBookingStatus = defineTool({
   name: 'update_experience_booking_status',
   title: 'Confirm / complete / cancel experience booking',
-  description: 'Host actions on an experience booking: confirm a pending one, mark a confirmed one complete, or cancel it (refund handled by Splitt).',
+  description:
+    'Host actions on an experience booking: confirm a pending one or mark a confirmed one complete. ' +
+    '"cancel" is NOT performed here: it refunds the guest and is final, so the tool returns a confirmUrl for the host to finish in the Splitt web app.',
   access: 'vendor',
   scope: 'experiences',
   inputSchema: { bookingId: uuid('experience booking'), action: z.enum(['confirm', 'complete', 'cancel']) },
-  // 'cancel' cancels a guest's booking and refunds them, which cannot be undone,
-  // so clients must treat the whole tool as destructive and confirm first.
+  // Confirm and complete still write and cannot be stepped back, so clients should ask first.
   annotations: DESTRUCTIVE,
-  handler: async ({ bookingId, action }, ctx) => fromResult(await experienceTools.transitionExperienceBooking(bookingId, action, token(ctx))),
+  handler: async ({ bookingId, action }, ctx) => {
+    if (action === 'cancel') return confirmHostCancel();
+    return fromResult(await experienceTools.transitionExperienceBooking(bookingId, action, token(ctx)));
+  },
 });
 
 export const vendorTools = [

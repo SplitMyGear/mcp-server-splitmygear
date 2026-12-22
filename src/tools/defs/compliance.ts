@@ -11,6 +11,8 @@ import { z } from 'zod';
 import { defineTool, fail, fromResult, ok } from '../registry';
 import { complianceApi, INSURANCE_COVERAGE_TYPES, WAIVER_KINDS } from '../compliance';
 import { dateError } from '../_shared';
+import { confirmInWebApp, SITE_URL } from '../confirm-in-web';
+import { isVendorFamily } from '@/lib/roles';
 import { uuid, isoDate, httpsUrl, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, UNTRUSTED_NOTE, token } from './common';
 
 // ── Insurance policies ───────────────────────────────────────────────────────
@@ -316,7 +318,8 @@ export const signWaiver = defineTool({
     'Record the signed-in user\'s legally binding electronic signature on a waiver from get_required_waivers: kind "platform" for a Splitt waiver, "vendor" for a listing owner\'s waiver (the `type` field). ' +
     'Only call this after the user has been shown the full waiver text, has confirmed they agree, and has themselves provided their full legal name to use as the signature; never sign on the user\'s behalf or invent a name. ' +
     'Pass bookingId when signing for a specific booking. Splitt records the signer, time, version and frozen text; it refuses if the user is under the waiver\'s minimum age or the waiver is not yet approved. ' +
-    'Re-signing the same version is harmless (returns the existing agreement).',
+    'Re-signing the same version is harmless (returns the existing agreement). ' +
+    'The Splitt vendor agreement is not signed here: for that one the tool signs nothing and returns a confirmUrl to the page where the vendor signs.',
   access: 'user',
   scope: 'bookings',
   inputSchema: {
@@ -329,6 +332,16 @@ export const signWaiver = defineTool({
   handler: async ({ kind, waiverId, signature, bookingId }, ctx) => {
     const trimmed = signature.trim();
     if (trimmed.length < 2) return fail('signature must be the user\'s full name (at least 2 characters).');
+    if (kind === 'platform') {
+      const waiver = await complianceApi.getPlatformWaiver(token(ctx), waiverId);
+      if (!waiver.ok) return fromResult(waiver);
+      if (waiver.data?.requiredFor === 'vendor') {
+        return confirmInWebApp(
+          `${SITE_URL}${isVendorFamily(ctx.role) ? '/vendor' : '/vendor/onboarding'}`,
+          'Nothing was signed. The vendor agreement is signed by the vendor in Splitt. Give the user this link to read it and sign there if they agree.',
+        );
+      }
+    }
     return fromResult(await complianceApi.signWaiver(token(ctx), kind, waiverId, { signature: trimmed, bookingId }));
   },
 });

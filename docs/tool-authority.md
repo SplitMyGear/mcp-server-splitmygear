@@ -114,7 +114,7 @@ These checks decide what is listed and callable. They are not the security bound
 | `get_booking_risk` | vendor | vendor_bookings | read |
 | `get_booking_status` | user | bookings | read |
 | `get_booking_verification` | user | bookings | read |
-| `get_calendar_subscription_url` | vendor | listings | write |
+| `get_calendar_subscription_url` | vendor | vendor_bookings | write |
 | `get_category` | public | read | read |
 | `get_claim` | user | claims | read |
 | `get_conversation_messages` | user | messaging | read |
@@ -220,10 +220,10 @@ These checks decide what is listed and callable. They are not the security bound
 | `resend_verification_email` | user | profile | write |
 | `respond_to_claim` | user | claims | write (destructive) |
 | `respond_to_incidental_charge` | user | claims | write (destructive) |
-| `respond_to_reschedule_proposal` | user | bookings | write (destructive) |
+| `respond_to_reschedule_proposal` | user | bookings | read |
 | `respond_to_review` | vendor | reviews | write (destructive) |
 | `review_service` | user | reviews | write |
-| `rotate_calendar_subscription_url` | vendor | listings | write (destructive) |
+| `rotate_calendar_subscription_url` | vendor | vendor_bookings | write (destructive) |
 | `save_trip` | user | favorites | write |
 | `search_experiences` | public | read | read |
 | `search_listings` | public | read | read |
@@ -241,11 +241,11 @@ These checks decide what is listed and callable. They are not the security bound
 | `set_notification_preference` | user | profile | write |
 | `set_report_subscription` | vendor | finance | write |
 | `sign_out_all_sessions` | user | profile | write (destructive) |
-| `sign_vendor_agreement` | user | profile | write |
+| `sign_vendor_agreement` | user | profile | read |
 | `sign_waiver` | user | bookings | write |
-| `start_stripe_connect_onboarding` | vendor_owner | finance | write |
+| `start_stripe_connect_onboarding` | vendor_owner | finance | read |
 | `start_vendor_onboarding` | user | profile | write |
-| `start_vendor_stripe_onboarding` | user | profile | write |
+| `start_vendor_stripe_onboarding` | user | profile | read |
 | `submit_inspection_checklist` | user | bookings | write |
 | `suggest_listing_price` | public | read | read |
 | `suggest_locations` | public | read | read |

@@ -21,7 +21,7 @@ import {
   checkVendorStripeStatus,
   confirmVendorStripe,
   getVendorAgreement,
-  signVendorAgreement,
+  signVendorAgreement, 
 } from '../src/tools/defs/vendor-onboarding';
 import { TOOL_SCOPES, type ToolContext } from '../src/tools/registry';
 
@@ -80,9 +80,7 @@ describe('vendorOnboardingApi', () => {
     expect(Object.keys(lastCall().opts.body).sort()).toEqual(['businessAddress', 'businessPhone', 'storeDescription', 'storeName']);
   });
 
-  it('runs the in-pipeline Stripe Connect routes', async () => {
-    await vendorOnboardingApi.startStripeConnect(T);
-    expect(lastCall()).toMatchObject({ method: 'POST', path: '/vendor-onboarding/stripe/connect', opts: { token: T, body: {} } });
+  it('reads the Stripe state and confirms the step', async () => {
     await vendorOnboardingApi.getStripeStatus(T);
     expect(lastCall()).toMatchObject({ method: 'GET', path: '/vendor-onboarding/stripe/status', opts: { token: T } });
     expect(lastCall().opts.body).toBeUndefined();
@@ -90,13 +88,9 @@ describe('vendorOnboardingApi', () => {
     expect(lastCall()).toMatchObject({ method: 'POST', path: '/vendor-onboarding/confirm-stripe', opts: { token: T, body: {} } });
   });
 
-  it('reads and signs the vendor agreement', async () => {
+  it('reads the vendor agreement', async () => {
     await vendorOnboardingApi.getWaiver(T);
     expect(lastCall()).toMatchObject({ method: 'GET', path: '/vendor-onboarding/waiver', opts: { token: T } });
-    await vendorOnboardingApi.signWaiver(T, { signature: 'Ada Lovelace', waiverId: WAIVER_ID, waiverVersion: 3 });
-    expect(lastCall()).toMatchObject({ method: 'POST', path: '/vendor-onboarding/waiver', opts: { token: T, body: { signature: 'Ada Lovelace', waiverId: WAIVER_ID, waiverVersion: 3 } } });
-    await vendorOnboardingApi.signWaiver(T, { signature: 'Ada Lovelace', waiverId: undefined, waiverVersion: undefined });
-    expect(lastCall().opts.body).toEqual({ signature: 'Ada Lovelace' });
   });
 
   it('returns a Result error (not a throw) when the backend refuses', async () => {
@@ -157,7 +151,8 @@ describe('vendorOnboardingTools defs', () => {
       expect(typeof t.handler).toBe('function');
     }
     for (const t of [checkVendorStripeStatus, getVendorAgreement]) expect(t.annotations.readOnlyHint).toBe(true);
-    for (const t of [applyToBecomeVendor, startVendorOnboarding, completeVendorBusinessProfile, startVendorStripeOnboarding, confirmVendorStripe, signVendorAgreement]) {
+    for (const t of [startVendorStripeOnboarding, signVendorAgreement]) expect(t.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+    for (const t of [applyToBecomeVendor, startVendorOnboarding, completeVendorBusinessProfile, confirmVendorStripe]) {
       expect(t.annotations.readOnlyHint).toBe(false);
       expect(t.annotations.destructiveHint).toBe(false);
     }
@@ -212,12 +207,7 @@ describe('vendorOnboardingTools defs', () => {
     expect(String(parse(res).nextStep)).toMatch(/start_vendor_stripe_onboarding/);
   });
 
-  it('stripe: returns the hosted URL to hand to the user and a status-aware next step', async () => {
-    mockBackendRequest.mockResolvedValueOnce({ url: 'https://connect.stripe.com/setup/x', accountId: 'acct_1' });
-    const link = parse(await startVendorStripeOnboarding.handler({}, ctx));
-    expect(lastCall()).toMatchObject({ method: 'POST', path: '/vendor-onboarding/stripe/connect', opts: { token: T } });
-    expect(link).toMatchObject({ onboardingUrl: 'https://connect.stripe.com/setup/x', accountId: 'acct_1' });
-    expect(String(link.nextStep)).toMatch(/check_vendor_stripe_status/);
+  it('stripe: gives a status-aware next step', async () => {
     mockBackendRequest.mockResolvedValueOnce({ connected: true, status: 'enabled', chargesEnabled: true, payoutsEnabled: true });
     const enabled = parse(await checkVendorStripeStatus.handler({}, ctx));
     expect(lastCall()).toMatchObject({ method: 'GET', path: '/vendor-onboarding/stripe/status', opts: { token: T } });
@@ -239,20 +229,5 @@ describe('vendorOnboardingTools defs', () => {
     expect(parse(await getVendorAgreement.handler({}, ctx))).toMatchObject({ available: false });
     mockBackendRequest.mockResolvedValueOnce({ id: WAIVER_ID, name: 'x', content: '   ', version: 1 });
     expect(parse(await getVendorAgreement.handler({}, ctx))).toMatchObject({ available: false });
-  });
-
-  it('sign: trims the typed name, binds id/version, refuses a blank signature, and relays a 409', async () => {
-    const blank = await signVendorAgreement.handler({ signature: '   ' }, ctx);
-    expect(blank.isError).toBe(true);
-    expect(mockBackendRequest).not.toHaveBeenCalled();
-    mockBackendRequest.mockResolvedValueOnce({ status: 'admin_review', readyForReview: true });
-    const res = parse(await signVendorAgreement.handler({ signature: ' Ada Lovelace ', waiverId: WAIVER_ID, waiverVersion: 4 }, ctx));
-    expect(lastCall()).toMatchObject({ method: 'POST', path: '/vendor-onboarding/waiver', opts: { token: T, body: { signature: 'Ada Lovelace', waiverId: WAIVER_ID, waiverVersion: 4 } } });
-    expect(res).toMatchObject({ signed: true, status: 'admin_review', readyForReview: true });
-    expect(String(res.nextStep)).toMatch(/reviewing/);
-    mockBackendRequest.mockRejectedValueOnce(new BackendApiError(409, 'The vendor agreement was updated. Please review the current version before signing.'));
-    const conflict = await signVendorAgreement.handler({ signature: 'Ada Lovelace', waiverId: WAIVER_ID, waiverVersion: 3 }, ctx);
-    expect(conflict.isError).toBe(true);
-    expect(text(conflict)).toMatch(/Conflict: The vendor agreement was updated/);
   });
 });

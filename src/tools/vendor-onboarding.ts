@@ -12,7 +12,9 @@
  *     honeypot (website) are never sent: a signed-in renter upgrades their own
  *     account.
  *   - POST /profile sends the four CompleteVendorProfileDto fields.
- *   - POST /waiver sends SignVendorWaiverDto (signature + optional id/version).
+ *
+ * Opening the payout account and signing the agreement are done by the
+ * applicant on the web wizard, so neither route is wrapped here.
  *
  * Staff routes (GET /applications, POST /invites, POST /:id/*) are deliberately
  * not wrapped. GET /status already lives in `accountTools`.
@@ -44,12 +46,6 @@ export interface VendorProfileInput {
   businessPhone: string;
   businessAddress: string;
   storeDescription: string;
-}
-
-export interface VendorWaiverSignature {
-  signature: string;
-  waiverId?: string;
-  waiverVersion?: number;
 }
 
 /** The backend's OnboardingStatusView (loosely typed; the backend owns the shape). */
@@ -89,8 +85,8 @@ export interface VendorWaiver {
 /** What the model should do next for a given pipeline status (mirrors the backend state machine). */
 const STEP_ACTIONS: Readonly<Record<string, string>> = {
   profile: 'Call complete_vendor_business_profile with the storefront name, business phone, business address and description.',
-  stripe: 'Call start_vendor_stripe_onboarding, have the user finish on Stripe, then check_vendor_stripe_status and confirm_vendor_stripe.',
-  waiver: 'Call get_vendor_agreement, show the user the terms, then sign_vendor_agreement once they explicitly agree.',
+  stripe: 'Call start_vendor_stripe_onboarding, have the user finish from that link, then check_vendor_stripe_status and confirm_vendor_stripe.',
+  waiver: 'Call get_vendor_agreement, show the user the terms, then sign_vendor_agreement for the page where they sign.',
 };
 
 /**
@@ -121,9 +117,9 @@ export function onboardingNextStep(status: string | null | undefined): string {
     case 'profile_pending':
       return 'Call complete_vendor_business_profile with the storefront name, business phone, business address and description.';
     case 'stripe_pending':
-      return 'Call start_vendor_stripe_onboarding, have the user finish on Stripe, then check_vendor_stripe_status and confirm_vendor_stripe.';
+      return 'Call start_vendor_stripe_onboarding, have the user finish from that link, then check_vendor_stripe_status and confirm_vendor_stripe.';
     case 'waiver_pending':
-      return 'Call get_vendor_agreement, show the user the terms, then sign_vendor_agreement once they explicitly agree.';
+      return 'Call get_vendor_agreement, show the user the terms, then sign_vendor_agreement for the page where they sign.';
     case 'admin_review':
       return 'All steps are complete; Splitt is reviewing the application. Nothing more to do until approval.';
     case 'active':
@@ -151,11 +147,6 @@ export const vendorOnboardingApi = {
     return call<OnboardingStatusView>('POST', '/vendor-onboarding/profile', { token, body: compact(input) });
   },
 
-  /** Creates or reuses the applicant's Stripe Express account; returns `{ url, accountId }`. */
-  startStripeConnect(token: string) {
-    return call<{ url?: string; accountId?: string }>('POST', '/vendor-onboarding/stripe/connect', { token, body: {} });
-  },
-
   /** Live Stripe account state (the backend refreshes it from Stripe and caches it). */
   getStripeStatus(token: string) {
     return call<OnboardingStripeStatus>('GET', '/vendor-onboarding/stripe/status', { token });
@@ -169,10 +160,5 @@ export const vendorOnboardingApi = {
   /** The active vendor liability agreement, or null when none is configured. */
   getWaiver(token: string) {
     return call<VendorWaiver | null>('GET', '/vendor-onboarding/waiver', { token });
-  },
-
-  /** Records the typed signature as the legal record; waiver_pending -> admin_review. */
-  signWaiver(token: string, input: VendorWaiverSignature) {
-    return call<OnboardingStatusView>('POST', '/vendor-onboarding/waiver', { token, body: compact(input) });
   },
 };

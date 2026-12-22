@@ -7,7 +7,7 @@
  * tools (list_blackout_dates, add_blackout_dates, remove_blackout_date).
  */
 import { z } from 'zod';
-import { defineTool, ok, fail, fromResult } from '../registry';
+import { defineTool, ok, fail, fromResult, hasScope, scopeDeniedMessage, type ToolContext } from '../registry';
 import { calendarFeedApi, isHttpUrl, listingIcalExportUrl, normalizeCalendarUrl, type CalendarSubscription } from '../calendar-feeds';
 import { uuid, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, token } from './common';
 
@@ -177,6 +177,11 @@ export const getListingIcalExportUrl = defineTool({
   handler: async ({ listingId }) => ok({ listingId, url: listingIcalExportUrl(listingId), format: 'text/calendar' }),
 });
 
+/** Older connections agreed to `vendor_bookings` before it covered this link, so `listings` is needed as well. */
+function missingListings(ctx: ToolContext, tool: string) {
+  return hasScope(ctx, 'listings') ? null : fail(scopeDeniedMessage('listings', tool));
+}
+
 export const getCalendarSubscriptionUrl = defineTool({
   name: 'get_calendar_subscription_url',
   title: 'My calendar subscription link',
@@ -185,10 +190,11 @@ export const getCalendarSubscriptionUrl = defineTool({
     'The link is created on first use and stays the same afterwards. It is a SECRET bearer link: anyone holding it can read the vendor\'s whole booking calendar, so give it only to the signed-in user ' +
     'for their own calendar app and never paste it into shared places, listings or chats. If it may have leaked, call rotate_calendar_subscription_url.',
   access: 'vendor',
-  scope: 'listings',
+  scope: 'vendor_bookings',
   inputSchema: {},
   annotations: WRITE_IDEMPOTENT,
-  handler: async (_args, ctx) => fromResult(await calendarFeedApi.getSubscription(token(ctx)), subscriptionView),
+  handler: async (_args, ctx) =>
+    missingListings(ctx, 'get_calendar_subscription_url') ?? fromResult(await calendarFeedApi.getSubscription(token(ctx)), subscriptionView),
 });
 
 export const rotateCalendarSubscriptionUrl = defineTool({
@@ -198,10 +204,11 @@ export const rotateCalendarSubscriptionUrl = defineTool({
     'Replace the vendor\'s calendar subscription link with a new secret one. The old link stops working immediately, so every calendar app subscribed to it must be re-added with the new url/webcalUrl returned here. ' +
     'Use it when the link may have leaked or when the vendor wants to revoke access. Confirm with the user before rotating.',
   access: 'vendor',
-  scope: 'listings',
+  scope: 'vendor_bookings',
   inputSchema: {},
   annotations: DESTRUCTIVE,
-  handler: async (_args, ctx) => fromResult(await calendarFeedApi.rotateSubscription(token(ctx)), (sub) => ({ rotated: true, ...subscriptionView(sub) })),
+  handler: async (_args, ctx) =>
+    missingListings(ctx, 'rotate_calendar_subscription_url') ?? fromResult(await calendarFeedApi.rotateSubscription(token(ctx)), (sub) => ({ rotated: true, ...subscriptionView(sub) })),
 });
 
 export const calendarFeedTools = [

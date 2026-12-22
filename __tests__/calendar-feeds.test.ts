@@ -140,7 +140,8 @@ describe('calendar feed tool defs', () => {
     for (const t of calendarFeedTools) {
       expect(t.name).toMatch(/^[a-z_]+$/);
       expect(t.access).toBe('vendor');
-      expect(t.scope).toBe('listings');
+      // The account-wide private link sits with booking operations; feed management stays with listings.
+      expect(t.scope).toBe(t.name.endsWith('calendar_subscription_url') ? 'vendor_bookings' : 'listings');
       expect(TOOL_SCOPES).toContain(t.scope);
       expect(t.title.length).toBeGreaterThan(2);
       expect(t.description.length).toBeGreaterThan(40);

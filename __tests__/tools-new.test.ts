@@ -106,7 +106,7 @@ describe('favoriteTools', () => {
 });
 
 describe('bookingTools (new surface)', () => {
-  it('quotes publicly, opens checkout, lists, previews, responds', async () => {
+  it('quotes publicly, opens checkout, lists, previews, cancels', async () => {
     await bookingTools.getQuote({ listingId: 'l1', startDate: '2026-07-01', endDate: '2026-07-03', quantity: undefined });
     expect(lastCall()).toMatchObject({ method: 'POST', path: '/bookings/quote', opts: { body: { listingId: 'l1', startDate: '2026-07-01', endDate: '2026-07-03' } } });
     expect(lastCall().opts.token).toBeUndefined();
@@ -120,8 +120,6 @@ describe('bookingTools (new surface)', () => {
     expect(lastCall()).toMatchObject({ method: 'GET', path: '/bookings/b1/cancellation-preview' });
     await bookingTools.getHistory('b1', T);
     expect(lastCall()).toMatchObject({ method: 'GET', path: '/bookings/b1/history' });
-    await bookingTools.respondToRescheduleProposal('b1', 'decline', T);
-    expect(lastCall()).toMatchObject({ method: 'POST', path: '/bookings/b1/reschedule-proposal/decline' });
     await bookingTools.cancelBooking('b1', T, 'severe_weather');
     expect(lastCall()).toMatchObject({ method: 'PUT', path: '/bookings/b1/status', opts: { body: { status: 'cancelled', reason: 'severe_weather' } } });
   });
@@ -258,13 +256,11 @@ describe('vendorFinanceTools', () => {
       if (path === '/vendor/upcoming-payouts') throw new BackendApiError(500, 'x');
       if (path === '/analytics/dashboard') return { revenue: 10 };
       if (path.startsWith('/analytics/revenue')) return [1, 2];
-      if (path === '/vendor/stripe-connect/onboard') return { url: 'https://connect.stripe.com/setup' };
       return {};
     });
     expect(await vendorFinanceTools.getPayouts(T)).toEqual({ ok: true, data: { payouts: { payouts: [1] }, upcoming: null, errors: ['upcoming: x'] } });
     expect(await vendorFinanceTools.getDashboard(T, '2026-01-01', '2026-02-01')).toEqual({ ok: true, data: { dashboard: { revenue: 10 }, revenue: [1, 2] } });
     expect(mockBackendRequest.mock.calls.find((c) => c[1].startsWith('/analytics/revenue'))?.[1]).toBe('/analytics/revenue?startDate=2026-01-01&endDate=2026-02-01');
-    expect(await vendorFinanceTools.startStripeConnectOnboarding(T)).toEqual({ ok: true, data: { url: 'https://connect.stripe.com/setup' } });
   });
 });
 

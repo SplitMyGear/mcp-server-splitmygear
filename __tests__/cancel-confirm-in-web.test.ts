@@ -2,7 +2,7 @@
  * SPLIT-1924: cancelling a rental booking and declining a reschedule proposal
  * (which cancels and refunds) are completed in the web app. The tools make no
  * backend write and return a confirmUrl, the same rule SPLIT-1909 set for
- * accepting a charge or claim. Everything that is not final still calls the backend.
+ * accepting a charge or claim. Accepting follows the same rule (SPLIT-2171, action-boundaries.test.ts).
  */
 export {};
 
@@ -67,7 +67,7 @@ describe('cancel_booking hands back a link (SPLIT-1924)', () => {
   });
 });
 
-describe('respond_to_reschedule_proposal (SPLIT-1924)', () => {
+describe('respond_to_reschedule_proposal decline (SPLIT-1924)', () => {
   it('routes decline (it cancels and refunds) to the renter list with no backend call, whatever the role', async () => {
     for (const role of ['renter', 'vendor', undefined]) {
       const result = await respondToRescheduleProposal.handler({ bookingId: B, action: 'decline' }, { token: T, role });
@@ -80,11 +80,6 @@ describe('respond_to_reschedule_proposal (SPLIT-1924)', () => {
   it('encodes the id in the decline link', async () => {
     const result = await respondToRescheduleProposal.handler({ bookingId: WEIRD, action: 'decline' }, { token: T, role: 'renter' });
     expect(payload(result).confirmUrl).toBe(`https://go-splitt.com/bookings?b=${encodeURIComponent(WEIRD)}`);
-  });
-
-  it('still accepts a proposal through the backend', async () => {
-    await respondToRescheduleProposal.handler({ bookingId: B, action: 'accept' }, { token: T, role: 'renter' });
-    expect(lastCall()).toMatchObject({ method: 'POST', path: `/bookings/${B}/reschedule-proposal/accept`, opts: { token: T } });
   });
 });
 

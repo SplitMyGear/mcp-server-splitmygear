@@ -1,0 +1,186 @@
+/**
+ * SPLIT-2171: rules for what a connection may do by itself. Final or legally
+ * binding answers are completed in the web app, a private calendar link belongs
+ * to the booking-operations permission, and the consent page says what each
+ * permission covers.
+ */
+export {};
+
+const mockBackendRequest = jest.fn();
+jest.mock('../src/lib/backend-client', () => {
+  class BackendApiError extends Error {
+    status: number;
+    constructor(status: number, message: string) { super(message); this.name = 'BackendApiError'; this.status = status; }
+  }
+  return { BackendApiError, backendRequest: (...args: unknown[]) => mockBackendRequest(...args), backendBaseUrl: () => 'https://api.test/api/v1' };
+});
+
+import { respondToRescheduleProposal, cancelExperienceBooking, bookExperience } from '../src/tools/defs/renter';
+import { signWaiver } from '../src/tools/defs/compliance';
+import { startStripeConnectOnboarding, updateExperienceBookingStatus } from '../src/tools/defs/vendor';
+import { signVendorAgreement, startVendorStripeOnboarding, getVendorAgreement } from '../src/tools/defs/vendor-onboarding';
+import { getCalendarSubscriptionUrl, rotateCalendarSubscriptionUrl } from '../src/tools/defs/calendar-feeds';
+import { SCOPE_DESCRIPTIONS } from '../src/lib/oauth/scopes';
+import { isToolAllowed, type ToolContext, type ToolScope } from '../src/tools/registry';
+import { z } from 'zod';
+
+const T = 'h.p.s';
+const B = '11111111-1111-4111-8111-111111111111';
+const HOST = '22222222-2222-4222-8222-222222222222';
+const GUEST = '33333333-3333-4333-8333-333333333333';
+
+function payload(result: { content: Array<{ type: string; text?: string }> }) {
+  return JSON.parse(result.content[0]?.text ?? '{}');
+}
+const writes = () => mockBackendRequest.mock.calls.filter(([method]) => method !== 'GET');
+
+beforeEach(() => {
+  mockBackendRequest.mockReset();
+  mockBackendRequest.mockResolvedValue({ ok: 1 });
+});
+
+describe('reschedule answers are completed in the web app', () => {
+  it('accept makes no backend call and links to the renter booking', async () => {
+    const result = await respondToRescheduleProposal.handler({ bookingId: B, action: 'accept' }, { token: T, role: 'renter' });
+    expect(mockBackendRequest).not.toHaveBeenCalled();
+    expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: `https://go-splitt.com/bookings?b=${B}` });
+    expect(payload(result).message).toMatch(/^Nothing was accepted/);
+    expect(respondToRescheduleProposal.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+  });
+});
+
+describe('vendor agreement and payout setup are completed in the web app', () => {
+  it.each([
+    ['sign_vendor_agreement', () => signVendorAgreement.handler({ signature: 'Ada Lovelace' } as never, { token: T })],
+    ['start_vendor_stripe_onboarding', () => startVendorStripeOnboarding.handler({}, { token: T })],
+  ])('%s makes no backend call and links to the onboarding page', async (_name, run) => {
+    const result = await run();
+    expect(mockBackendRequest).not.toHaveBeenCalled();
+    expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: 'https://go-splitt.com/vendor/onboarding' });
+    expect(payload(result).message).toMatch(/^Nothing was/);
+  });
+
+  it('asks for no signature, and the terms step points at the web page', async () => {
+    expect(Object.keys(signVendorAgreement.inputSchema)).toEqual([]);
+    mockBackendRequest.mockResolvedValue({ id: B, name: 'Vendor Agreement', content: '<p>Terms</p>', version: 2 });
+    const res = payload(await getVendorAgreement.handler({}, { token: T }));
+    expect(res.nextStep).toMatch(/sign_vendor_agreement/);
+    expect(res.nextStep).not.toMatch(/type their full legal name, call/);
+  });
+});
+
+describe('the vendor agreement is not signed through the waiver tool', () => {
+  const sign = (waiverId: string, role: string) => signWaiver.handler({ kind: 'platform', waiverId, signature: 'Ada Lovelace' }, { token: T, role });
+  beforeEach(() => mockBackendRequest.mockResolvedValue({ id: B, version: 2, requiredFor: 'vendor' }));
+
+  it.each([['renter', '/vendor/onboarding'], ['vendor_owner', '/vendor']])('links a %s to %s and writes nothing', async (role, path) => {
+    expect(payload(await sign(B, role))).toMatchObject({ requiresUserConfirmation: true, confirmUrl: `https://go-splitt.com${path}` });
+    expect(writes()).toEqual([]);
+  });
+
+  it('signs any other platform waiver', async () => {
+    mockBackendRequest.mockResolvedValue({ id: HOST, requiredFor: 'all' });
+    await sign(HOST, 'renter');
+    expect(writes()).toEqual([['POST', `/waivers/${HOST}/agree`, expect.anything()]]);
+  });
+
+  it('signs nothing when the waiver cannot be read', async () => {
+    mockBackendRequest.mockRejectedValue(new Error('down'));
+    expect((await sign(HOST, 'renter')).isError).toBe(true);
+    expect(writes()).toEqual([]);
+  });
+});
+
+it('payout setup for an active vendor is completed on the payouts page', async () => {
+  const result = await startStripeConnectOnboarding.handler({}, { token: T, role: 'vendor_owner' });
+  expect(mockBackendRequest).not.toHaveBeenCalled();
+  expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: 'https://go-splitt.com/vendor/payouts' });
+});
+
+describe('a host cancels a guest booking in the web app', () => {
+  const booking = { success: true, booking: { id: B, experience: { hostId: HOST } } };
+
+  it('update_experience_booking_status cancel writes nothing', async () => {
+    const result = await updateExperienceBookingStatus.handler({ bookingId: B, action: 'cancel' }, { token: T, role: 'vendor_owner', userId: HOST });
+    expect(mockBackendRequest).not.toHaveBeenCalled();
+    expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: 'https://go-splitt.com/vendor/experiences' });
+    expect(payload(result).message).toMatch(/^Nothing was cancelled/);
+  });
+
+  it('confirm and complete still go to the backend', async () => {
+    await updateExperienceBookingStatus.handler({ bookingId: B, action: 'complete' }, { token: T, userId: HOST });
+    expect(writes()).toEqual([['POST', `/packages/bookings/${B}/complete`, expect.anything()]]);
+  });
+
+  it('cancel_experience_booking hands the host the same link', async () => {
+    mockBackendRequest.mockResolvedValue(booking);
+    const result = await cancelExperienceBooking.handler({ bookingId: B }, { token: T, role: 'vendor_owner', userId: HOST });
+    expect(writes()).toEqual([]);
+    expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: 'https://go-splitt.com/vendor/experiences' });
+  });
+
+  it('cancel_experience_booking hands an admin the console link', async () => {
+    mockBackendRequest.mockResolvedValue(booking);
+    const result = await cancelExperienceBooking.handler({ bookingId: B }, { token: T, role: 'admin', userId: GUEST });
+    expect(writes()).toEqual([]);
+    expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: 'https://go-splitt.com/admin/bookings' });
+  });
+
+  it('cancel_experience_booking still cancels the guest’s own booking', async () => {
+    mockBackendRequest.mockResolvedValue(booking);
+    await cancelExperienceBooking.handler({ bookingId: B }, { token: T, role: 'renter', userId: GUEST });
+    expect(writes()).toEqual([['POST', `/packages/bookings/${B}/cancel`, expect.anything()]]);
+  });
+
+  it('cancels nothing when it cannot tell whose booking it is', async () => {
+    mockBackendRequest.mockRejectedValue(new Error('down'));
+    expect((await cancelExperienceBooking.handler({ bookingId: B }, { token: T, userId: GUEST })).isError).toBe(true);
+    mockBackendRequest.mockReset();
+    mockBackendRequest.mockResolvedValue(booking);
+    expect((await cancelExperienceBooking.handler({ bookingId: B }, { token: T })).isError).toBe(true);
+    expect(writes()).toEqual([]);
+  });
+});
+
+describe('the private calendar link belongs to booking operations', () => {
+  const vendor = (scopes: ToolScope[]): ToolContext => ({ role: 'vendor_owner', token: T, scopes });
+
+  it.each([getCalendarSubscriptionUrl, rotateCalendarSubscriptionUrl])('$name needs vendor_bookings, not listings', (t) => {
+    expect(isToolAllowed(t, vendor(['listings']))).toBe(false);
+    expect(isToolAllowed(t, vendor(['vendor_bookings']))).toBe(true);
+  });
+
+  it.each([getCalendarSubscriptionUrl, rotateCalendarSubscriptionUrl])('$name also needs listings', async (t) => {
+    expect((await t.handler({}, vendor(['vendor_bookings']))).isError).toBe(true);
+    expect(mockBackendRequest).not.toHaveBeenCalled();
+    expect((await t.handler({}, vendor(['listings', 'vendor_bookings']))).isError).toBeFalsy();
+    expect(mockBackendRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it('the consent text says it shares a private link that outlives the connection', () => {
+    expect(SCOPE_DESCRIPTIONS.vendor_bookings).toMatch(/private calendar link/);
+    expect(SCOPE_DESCRIPTIONS.vendor_bookings).toMatch(/after you disconnect/);
+  });
+});
+
+describe('consent text names what a permission can do', () => {
+  it.each<[ToolScope, RegExp[]]>([
+    ['profile', [/terms/i, /vendor/i, /sign out/i]],
+    ['finance', [/request payouts/i, /payout account/i, /promotions/i, /report subscriptions/i]],
+    ['messaging', [/automatically/i, /after you disconnect/i]],
+    ['listings', [/external calendars/i, /after you disconnect/i]],
+    ['experiences', [/guests/i, /confirm or complete/i]],
+  ])('%s', (scope, phrases) => {
+    for (const phrase of phrases) expect(SCOPE_DESCRIPTIONS[scope]).toMatch(phrase);
+  });
+});
+
+describe('an experience is booked for a chosen departure', () => {
+  const schema = z.object(bookExperience.inputSchema);
+
+  it('requires scheduleId and says where to get it', () => {
+    expect(schema.safeParse({ experienceId: B, guests: 1 }).success).toBe(false);
+    expect(schema.safeParse({ experienceId: B, guests: 1, scheduleId: HOST }).success).toBe(true);
+    expect(bookExperience.description).toMatch(/get_experience_details/);
+  });
+});

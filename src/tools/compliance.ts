@@ -118,6 +118,11 @@ export const complianceApi = {
     return call('GET', '/waivers/agreements', { token });
   },
 
+  /** One platform waiver; `requiredFor` is 'vendor' for the vendor agreement. */
+  getPlatformWaiver(token: string, waiverId: string) {
+    return call<{ requiredFor?: string }>('GET', `/waivers/${waiverId}`, { token });
+  },
+
   /** Records a legally binding e-signature. Idempotent per waiver version + booking on the backend. */
   signWaiver(token: string, kind: WaiverKind, waiverId: string, input: SignWaiverInput) {
     const path = kind === 'vendor' ? `/waivers/vendor/${waiverId}/agree` : `/waivers/${waiverId}/agree`;
