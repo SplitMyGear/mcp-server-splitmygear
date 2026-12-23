@@ -43,7 +43,7 @@ import * as vendorDefs from '../src/tools/defs/vendor';
 import { checkAvailability, getListingCalendar, getExperienceDetails, getBookingQuote } from '../src/tools/defs/discovery';
 import { getVendorOnboardingStatus, improveListingTitle } from '../src/tools/defs/renter';
 import { listCategories } from '../src/tools/defs/discovery-extras';
-import { setAutoApprove, getReportSubscription, setReportSubscription, getTaxSummary, listMyTransactions, getTransaction } from '../src/tools/defs/vendor-extras';
+import { getReportSubscription, setReportSubscription, getTaxSummary, listMyTransactions, getTransaction } from '../src/tools/defs/vendor-extras';
 import { createRateRule, setDynamicPricingConfig } from '../src/tools/defs/pricing-rules';
 import { listMyRoutes } from '../src/tools/defs/routes';
 import { listFleetUnits, getUnitStats, getUnitMaintenanceHistory, addFleetUnits, updateFleetUnit, logUnitMaintenance, withListingRefs } from '../src/tools/defs/fleet';
@@ -51,6 +51,8 @@ import { addCalendarFeed, updateCalendarFeed, syncCalendarFeed } from '../src/to
 import { deleteService, updateService } from '../src/tools/defs/services';
 import { categoryWithCount } from '../src/tools/discovery-extras';
 import { ALL_TOOLS } from '../src/tools/defs';
+import { SCOPE_DESCRIPTIONS } from '../src/lib/oauth/scopes';
+import { servedDescriptions } from './helpers/served-schema';
 
 const LISTING = '11111111-1111-4111-8111-111111111111';
 const EXPERIENCE = '33333333-3333-4333-8333-333333333333';
@@ -122,7 +124,16 @@ describe('location is public and there is no private address field', () => {
   });
 });
 
-describe('no tool turns instant book off (SPLIT-1610)', () => {
+describe('no tool turns instant book off, or says a vendor approves rentals (SPLIT-1610)', () => {
+  it('no tool or access description offers auto-approve or accepting a rental booking', () => {
+    const claim = /instant.?book|auto.?approve|(manual|vendor) acceptance|before accepting|accept or reject/i;
+    const offered = ALL_TOOLS.filter((tool) =>
+      [tool.name, tool.title, tool.description, ...Object.values(servedDescriptions(tool.inputSchema))].some((words) => claim.test(words ?? '')),
+    );
+    expect(offered.map((tool) => tool.name)).toEqual([]);
+    expect(Object.values(SCOPE_DESCRIPTIONS).filter((words) => claim.test(words))).toEqual([]);
+  });
+
   it('no tool takes instantBook, and update_listing says bookings confirm on payment', () => {
     expect(ALL_TOOLS.filter((tool) => 'instantBook' in tool.inputSchema).map((tool) => tool.name)).toEqual([]);
     expect(updateListing.description).toMatch(/confirm as soon as the renter pays; there is no setting to approve them first/);
@@ -328,8 +339,7 @@ describe('what never reaches the model', () => {
 });
 
 describe('seat notes say who may actually change each setting', () => {
-  it('auto-approve needs a pricing seat, report emails are per seat, the tax summary is a read', () => {
-    expect(setAutoApprove.description).toMatch(/vendor_staff seats cannot/);
+  it('report emails are per seat, the tax summary is a read', () => {
     for (const tool of [getReportSubscription, setReportSubscription]) expect(tool.description).toMatch(/Each seat .* has its own report email settings/);
     expect(getTaxSummary.description).not.toMatch(/seat/);
   });

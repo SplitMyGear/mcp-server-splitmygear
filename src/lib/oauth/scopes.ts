@@ -26,7 +26,7 @@ export const SCOPE_DESCRIPTIONS: Record<ToolScope, string> = {
   messaging: 'Read your conversations and send messages on your behalf.',
   reviews: 'Write, edit and delete your reviews and, for vendors, respond to reviews of your listings.',
   listings: 'Create and manage your listings, pricing, availability and vendor catalogue.',
-  vendor_bookings: 'Vendor-only booking operations on your listings: incoming bookings, overdue and return status, reschedule proposals, private notes, auto-approve and booking risk.',
+  vendor_bookings: 'Vendor-only booking operations on your listings: incoming bookings, overdue and return status, reschedule proposals, private notes and booking risk.',
   experiences: 'Create and manage the experiences and schedules you host.',
   finance: 'See your payment and transaction history and, for vendors, earnings, payouts, promotions, tax and financial reports.',
   claims: 'File and manage claims, disputes and incidental charges.',

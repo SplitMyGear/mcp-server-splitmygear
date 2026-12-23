@@ -858,10 +858,6 @@
       "description": "Delete message template"
     },
     {
-      "name": "set_auto_approve",
-      "description": "Auto-approve bookings"
-    },
-    {
       "name": "get_report_subscription",
       "description": "Report email settings"
     },
