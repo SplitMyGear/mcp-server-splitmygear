@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import crypto from 'crypto';
-import { verifyBackendJwt } from '@/lib/jwt';
+import { verifyBackendJwt, warnIfSigningKeyConfigured } from '@/lib/jwt';
 import { looksLikeAccessEnvelope } from '@/lib/oauth/envelope';
 import { grantIdOf, openAccessToken } from '@/lib/oauth/tokens';
 import { isGrantRevoked } from '@/lib/oauth/revocation';
@@ -73,10 +73,10 @@ export function presentsCheckedCredential(request: NextRequest): boolean {
  *     lib/oauth) → decrypted; the wrapped backend JWT is what tools forward.
  *  3. A raw Splitt backend JWT (`Authorization: Bearer …`, issued by
  *     POST /api/v1/users/login) → VERIFIED before it authenticates, never
- *     decoded and trusted (SPLIT-1438; lib/jwt.ts): in-process HS256 when
- *     MCP_BACKEND_JWT_SECRET is configured, otherwise against the backend
- *     itself, with the identity taken from the backend's answer. Fails
- *     closed either way. Kept for first-party integrations that already hold
+ *     decoded and trusted (SPLIT-1438; lib/jwt.ts): against the backend
+ *     itself, with the identity taken from the backend's answer, or in-process
+ *     where a deployment still sets MCP_BACKEND_JWT_SECRET. Fails closed
+ *     either way, and a token with no expiry is refused. Kept for first-party integrations that already hold
  *     a backend session; forwarded as-is. An unverifiable JWT is a base64
  *     string anyone can type, and it must never unlock even the public tools
  *     or a rate-limit bucket of its own.
@@ -89,6 +89,7 @@ export async function authMiddleware(request: NextRequest): Promise<AuthResult> 
   const authHeader = request.headers.get('authorization');
   const apiKey = request.headers.get('x-api-key');
 
+  warnIfSigningKeyConfigured();
   const operatorKey = process.env.MCP_API_KEY;
   if (!operatorKey && !oauthEnabled() && !process.env.MCP_BACKEND_JWT_SECRET) {
     return { success: false, error: 'Server auth not configured' };

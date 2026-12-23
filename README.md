@@ -67,7 +67,7 @@ curl -X POST https://mcp.go-splitt.com/mcp \
 
 ### With an existing Splitt session token
 
-A first-party integration that already holds a backend JWT (from `POST /api/v1/users/login`) may send it as `Authorization: Bearer <jwt>`. The token is VERIFIED before it authenticates, never decoded and trusted (SPLIT-1438): in-process against `MCP_BACKEND_JWT_SECRET` (the backend's `JWT_SECRET`) when that is configured, otherwise by asking the backend itself who the caller is (`GET /users/profile`, the same authority every tool forwards to, cached for 60s). Both paths fail closed — a forged, expired or unverifiable JWT is rejected. The secret changes the SPEED of bearer auth, never its strength.
+A first-party integration that already holds a backend JWT (from `POST /api/v1/users/login`) may send it as `Authorization: Bearer <jwt>`. The token is VERIFIED before it authenticates, never decoded and trusted (SPLIT-1438): the server asks the backend who the caller is (`GET /users/profile`, the same authority every tool forwards to, cached for 60s). It fails closed: a forged, expired or unverifiable JWT, or one with no expiry, is rejected. Do not set `MCP_BACKEND_JWT_SECRET` to skip that call: it is the key the backend signs tokens with (see Environment variables).
 
 ### Claude Desktop Extension
 
@@ -139,8 +139,8 @@ npm run dev                  # http://localhost:3000/api/mcp
 | `MCP_OAUTH_ALLOWED_REDIRECT_HOSTS` | **for any non-loopback client** | Comma-separated redirect targets allowed to register: a host (`claude.ai`), a host and its subdomains (`.claude.com`), or either followed by a path prefix that pins registrations to that callback. **Pin the paths in production** (RFC 9700 §4.1: registration is open to anyone, so a host-only entry would let a stranger register any page on that host). Production: `chatgpt.com/connector_platform_oauth_redirect,chatgpt.com/connector/oauth,claude.ai/api/mcp/auth_callback` (ChatGPT's stable and per-connection callbacks, Claude's single callback). Loopback is always allowed. **Unset = no https host may register** (fails closed, with an error naming this variable). Re-checked on every use, so narrowing it revokes ids already issued. |
 | `MCP_REQUIRE_SHARED_STORE` | no | `1` to refuse to enable OAuth at all unless a shared store is configured. Default off: the store's absence is logged loudly instead (see Security model). |
 | `MCP_TRUST_PROXY_HEADERS` | off-Vercel only | `1` to trust `x-real-ip` / `x-forwarded-for` behind your own proxy. Automatic on Vercel. |
-| `BACKEND_API_URL` | no | Backend base. Unset, it defaults to the **staging** backend (`https://splitmygear-backend.vercel.app/api/v1`) — set it explicitly to point at production. |
-| `MCP_BACKEND_JWT_SECRET` | recommended | Backend `JWT_SECRET`. Changes the SPEED of raw-bearer auth, never its strength (SPLIT-1438): set, the HS256 signature is proven in-process; unset, the MCP asks the backend to identify the caller (`GET /users/profile`) and caches the answer for 60s, so bearer auth then depends on backend availability and fails closed when it is unreachable. |
+| `BACKEND_API_URL` | **production** | Backend base, `https://api.go-splitt.com/api/v1` in production. A Vercel production deployment without it refuses every backend call and logs an error naming the variable, so real users' tokens never go to another environment (SPLIT-2171). Unset locally or on a preview, it defaults to the staging backend. |
+| `MCP_BACKEND_JWT_SECRET` | **leave unset** | The backend's `JWT_SECRET`. HS256 uses one key to sign and to verify, so holding it here would let anyone who read this server's environment sign a token for any account, admins included (SPLIT-2171). Unset, raw bearers are identified by the backend (`GET /users/profile`, cached for 60s, failing closed when it is unreachable), which costs one call per caller per minute; OAuth sign-in never uses it. Deployments that already set it keep working and log a warning. To retire it: unset it, redeploy, then rotate `JWT_SECRET` on the backend. |
 | `MCP_RATE_LIMIT_TIER` | no | Two budgets per principal per minute (SPLIT-1449), requests / tool calls: `internal` (100 / 1000), `beta` (50 / 500), `public` (20 / 200), `default` (10 / 100). Unset or unrecognised ⇒ `default`, not `public`. A JSON-RPC batch is charged per `tools/call` member, all-or-nothing. An assistant working through a vendor's catalogue makes one request per tool call, so production runs `beta`. |
 | `MCP_RATE_LIMIT_STORE` | no | `memory` keeps the request/tool-call limiter per instance even when a shared store is configured; the sign-in throttle, the code replay cache and the refresh grace keep using the store. Use it when the store is a quota-capped database shared with other services: the limiter is its one high-volume consumer (a pipeline per request), and the backend throttles every forwarded call on its own. Anything else (or unset) uses the store. |
 | `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | recommended in prod | Shared store for the distributed rate limit, the sign-in throttle and the code replay cache. Vercel KV names `KV_REST_API_URL` / `KV_REST_API_TOKEN` are accepted as a fallback pair. Unset: every limit is per serverless instance, and each affected path logs a startup warning saying so. |
@@ -156,6 +156,15 @@ npm run verify      # all of the above
 npm run gen:docs    # regenerate docs/mcp-tools.md + manifest.json from the tool registry
 npm run gen:api     # regenerate backend API types from openapi/openapi.json
 ```
+
+`openapi/openapi.json` holds only the backend operations this server calls, without descriptions, because this repository is public (SPLIT-2171). Never commit the backend's full document. After adding a tool that calls a new route, or when the backend contract changes:
+
+```bash
+node scripts/trim-openapi.mjs ../splitmygear-backend/openapi.json   # keeps only what src/ calls
+npm run gen:api
+```
+
+A test runs `node scripts/trim-openapi.mjs --check` and fails when the file holds more, or less, than the source calls.
 
 CI (`.github/workflows/ci.yml`) runs the same on every push and pull request. Vercel's Git integration deploys `main`.
 
@@ -183,7 +192,7 @@ The backend must list this server's callback in `SOCIAL_AUTH_RETURN_ORIGINS` (se
 | `POST /oauth/token` | `authorization_code` and `refresh_token` grants (`scope` may narrow on refresh) |
 | `POST /oauth/revoke` | RFC 7009 revocation |
 
-The server's own HTTP contract is described in [docs/openapi.json](docs/openapi.json); the backend contract it consumes is snapshotted in [openapi/openapi.json](openapi/openapi.json).
+The server's own HTTP contract is described in [docs/openapi.json](docs/openapi.json); the part of the backend contract it consumes is in [openapi/openapi.json](openapi/openapi.json).
 
 ---
 

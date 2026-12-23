@@ -12,7 +12,7 @@ import { experienceTools } from '../experiences';
 import { listingTools } from '../listings';
 import { contentTools } from '../content';
 import { dateRangeError } from '../_shared';
-import { confirmInWebApp, bookingConfirmUrl, confirmHostCancel, SITE_URL } from '../confirm-in-web';
+import { confirmInWebApp, bookingConfirmUrl, confirmHostCancel, answerProposalInApp } from '../confirm-in-web';
 import { isAdmin, isVendorFamily } from '@/lib/roles';
 import { uuid, isoDate, HHMM, pagination, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, PROTECTION_PLANS, UNTRUSTED_NOTE, token } from './common';
 
@@ -284,21 +284,26 @@ export const respondToRescheduleProposal = defineTool({
   description:
     'Answer new dates a vendor proposed for the renter\'s booking. This tool does NOT accept or decline anything: it returns a confirmUrl for the renter to open in the Splitt web app, ' +
     'where the proposed dates and any price difference are shown before they decide. "accept" moves the booking and can charge the saved card; ' +
-    '"decline" CANCELS the booking and refunds the renter in full. Only the renter who booked can respond.',
+    '"decline" CANCELS the booking and refunds the renter in full. Only the renter who booked can respond. ' +
+    'A vendor account that booked as a renter gets a supportUrl instead, because the website does not show it the proposal: it answers in the Splitt phone app.',
   access: 'user',
   scope: 'bookings',
   inputSchema: { bookingId: uuid('booking'), action: z.enum(['accept', 'decline']) },
   // No write here: the web page shows the current dates and price, and accepts only what it showed.
   annotations: READ,
-  handler: async ({ bookingId, action }) =>
-    confirmInWebApp(
+  handler: async ({ bookingId, action }, ctx) => {
+    if (isVendorFamily(ctx.role)) {
+      return answerProposalInApp(action === 'accept' ? 'Nothing was accepted.' : 'Nothing was declined and the booking was not cancelled.');
+    }
+    return confirmInWebApp(
       bookingConfirmUrl('renter', bookingId),
       action === 'accept'
         ? 'Nothing was accepted. Accepting moves the booking to the proposed dates and can charge the renter\'s saved card, ' +
             'so it is done by the renter in Splitt. Give the user this link to check the dates and price and accept there if they agree.'
         : 'Nothing was declined and the booking was not cancelled. Declining the proposed dates cancels the booking and refunds the renter in full, and that is final, ' +
             'so it can only be done by the renter in Splitt. Give the user this link to open the booking and decline the new dates there if they agree.',
-    ),
+    );
+  },
 });
 
 export const getPersonalizedRecommendations = defineTool({
@@ -365,14 +370,16 @@ export const cancelExperienceBooking = defineTool({
   title: 'Cancel experience booking',
   description:
     'Cancel an experience booking. A guest\'s own booking is cancelled here, so confirm with the user first. ' +
+    'A Splitt admin can cancel any booking here; that is final and refunds the guest, so an admin must confirm the exact booking first. ' +
     'A host cancelling a guest\'s booking gets a confirmUrl to finish in the Splitt web app; nothing is cancelled by the tool in that case.',
   access: 'user',
   scope: 'bookings',
   inputSchema: { bookingId: uuid('experience booking') },
   annotations: DESTRUCTIVE,
   handler: async ({ bookingId }, ctx) => {
-    // Only a guest's own booking is cancelled here, so find out which side of it the caller is on first.
-    if (isAdmin(ctx.role)) return confirmHostCancel(`${SITE_URL}/admin/bookings`);
+    // No admin web page can cancel a package booking (/admin/bookings lists rentals only), so an admin still cancels here.
+    if (isAdmin(ctx.role)) return fromResult(await experienceTools.transitionExperienceBooking(bookingId, 'cancel', token(ctx)));
+    // Otherwise only a guest's own booking is cancelled here, so find out which side of it the caller is on first.
     const found = await experienceTools.getExperienceBooking(bookingId, token(ctx));
     if (!found.ok) return fromResult(found);
     const data = found.data as { booking?: { experience?: { hostId?: string } | null } } | undefined;

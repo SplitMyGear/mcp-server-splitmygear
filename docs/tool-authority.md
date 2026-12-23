@@ -15,7 +15,7 @@ The server holds no database, payment or LLM client, and no backend service cred
 **Server secrets, none usable by a tool:**
 - `MCP_OAUTH_SIGNING_KEY` seals OAuth tokens and client records.
 - `MCP_BFF_RELAY_KEY` is sent only by the OAuth login bridge (`src/lib/oauth/backend-auth.ts`), so the backend's login throttle keys on the end user's IP. It grants no user authority.
-- `MCP_BACKEND_JWT_SECRET`, when set, verifies raw bearers in-process.
+- `MCP_BACKEND_JWT_SECRET` should not be set: it is the backend's token-signing key. Where it is, it verifies raw bearers in-process and the server logs a warning (SPLIT-2171).
 - `MCP_API_KEY` authenticates the operator.
 
 No file under `src/tools` reads the environment; a test enforces this.

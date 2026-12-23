@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { defineTool, fail, fromAiResult, fromResult } from '../registry';
 import { confirmHostCancel, confirmInWebApp, SITE_URL } from '../confirm-in-web';
+import { isAdmin } from '@/lib/roles';
 import { pageOf, summarizeBooking, summarizeListing } from '../summaries';
 import { vendorListingTools } from '../vendor-listings';
 import { vendorBookingTools } from '../vendor-bookings';
@@ -577,11 +578,14 @@ export const startStripeConnectOnboarding = defineTool({
   scope: 'finance',
   inputSchema: {},
   annotations: READ,
-  handler: async () =>
-    confirmInWebApp(
+  handler: async (_args, ctx) => {
+    // The payouts page is closed to an admin, who has no vendor payout account of their own.
+    if (isAdmin(ctx.role)) return fail('An admin account has no vendor payout account to set up. The vendor owner does this from their own account.');
+    return confirmInWebApp(
       `${SITE_URL}/vendor/payouts`,
       'Nothing was set up yet. Payout details decide where the money goes, so the owner starts this step in Splitt. Give the user this link to continue to Stripe.',
-    ),
+    );
+  },
 });
 
 // ── Experiences (host side) ──────────────────────────────────────────────────
@@ -743,14 +747,15 @@ export const updateExperienceBookingStatus = defineTool({
   title: 'Confirm / complete / cancel experience booking',
   description:
     'Host actions on an experience booking: confirm a pending one or mark a confirmed one complete. ' +
-    '"cancel" is NOT performed here: it refunds the guest and is final, so the tool returns a confirmUrl for the host to finish in the Splitt web app.',
+    '"cancel" refunds the guest and is final. For a host it is NOT performed here: the tool returns a confirmUrl to finish in the Splitt web app. ' +
+    'For a Splitt admin, who has no web page for it, it cancels at once, so confirm the exact booking with the user first.',
   access: 'vendor',
   scope: 'experiences',
   inputSchema: { bookingId: uuid('experience booking'), action: z.enum(['confirm', 'complete', 'cancel']) },
   // Confirm and complete still write and cannot be stepped back, so clients should ask first.
   annotations: DESTRUCTIVE,
   handler: async ({ bookingId, action }, ctx) => {
-    if (action === 'cancel') return confirmHostCancel();
+    if (action === 'cancel' && !isAdmin(ctx.role)) return confirmHostCancel();
     return fromResult(await experienceTools.transitionExperienceBooking(bookingId, action, token(ctx)));
   },
 });

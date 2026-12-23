@@ -11,10 +11,28 @@ const URL_ = 'https://mcp.test/oauth/authorize';
 const post = (headers: Record<string, string>) => new Request(URL_, { method: 'POST', headers });
 
 describe('isSameOriginPost', () => {
-  it('accepts the real origin, and non-browser clients that send neither header', () => {
+  it('accepts the real origin', () => {
     expect(isSameOriginPost(post({ origin: 'https://mcp.test', 'sec-fetch-site': 'same-origin' }))).toBe(true);
     expect(isSameOriginPost(post({ origin: 'https://MCP.test' }))).toBe(true);
-    expect(isSameOriginPost(post({}))).toBe(true);
+  });
+
+  it('refuses a request that says nothing about where it came from', () => {
+    expect(isSameOriginPost(post({}))).toBe(false);
+    expect(isSameOriginPost(post({ 'sec-fetch-site': 'none' }))).toBe(false);
+  });
+
+  it('without Origin, accepts only a browser that vouches same-origin or a Referer on this origin', () => {
+    expect(isSameOriginPost(post({ 'sec-fetch-site': 'same-origin' }))).toBe(true);
+    expect(isSameOriginPost(post({ referer: 'https://mcp.test/oauth/authorize?client_id=x' }))).toBe(true);
+    expect(isSameOriginPost(post({ referer: 'https://attacker.example/https://mcp.test/' }))).toBe(false);
+    expect(isSameOriginPost(post({ referer: 'https://mcp.test.attacker.example/' }))).toBe(false);
+    expect(isSameOriginPost(post({ referer: 'not a url' }))).toBe(false);
+    expect(isSameOriginPost(post({ referer: 'https://mcp.test/', 'sec-fetch-site': 'cross-site' }))).toBe(false);
+  });
+
+  it('never lets a Referer outvote a foreign or opaque Origin', () => {
+    expect(isSameOriginPost(post({ origin: 'https://attacker.example', referer: 'https://mcp.test/' }))).toBe(false);
+    expect(isSameOriginPost(post({ origin: 'null', referer: 'https://mcp.test/' }))).toBe(false);
   });
 
   it('accepts Origin: null only when the browser vouches same-origin', () => {

@@ -101,8 +101,12 @@ export function clientIp(request: Request): string | undefined {
  * `Origin` (and `Sec-Fetch-Site`) on cross-site POSTs and neither can be set
  * by page script, so this blocks a hostile page from driving the sign-in form
  * with its visitors' browsers (distributed credential guessing, login CSRF).
- * Requests without either header (non-browser clients) are allowed through;
- * they are covered by the throttles instead.
+ *
+ * SPLIT-2171: a request must PROVE it came from this origin. Browsers add
+ * `Origin` to every POST (Fetch standard), so its absence means an old browser,
+ * a stripped header or no browser at all; it then passes only on
+ * `Sec-Fetch-Site: same-origin` or a `Referer` on this origin (the pages'
+ * `same-origin` referrer policy keeps sending one).
  *
  * `Origin: null` is what a browser sends for its OWN same-origin form POST
  * when the page's referrer policy is `no-referrer` (Fetch standard, "append a
@@ -118,15 +122,14 @@ export function isSameOriginPost(request: Request): boolean {
   const fetchSite = request.headers.get('sec-fetch-site');
   if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') return false;
   const origin = request.headers.get('origin');
-  if (origin) {
-    if (origin === 'null') return fetchSite === 'same-origin';
-    let requestOrigin: string;
-    try {
-      requestOrigin = requestUrl(request).origin;
-    } catch {
-      return false;
-    }
-    if (origin.toLowerCase() !== requestOrigin.toLowerCase()) return false;
+  if (origin === 'null') return fetchSite === 'same-origin';
+  try {
+    const own = requestUrl(request).origin.toLowerCase();
+    if (origin) return origin.toLowerCase() === own;
+    if (fetchSite === 'same-origin') return true;
+    const referer = request.headers.get('referer');
+    return !!referer && new URL(referer).origin.toLowerCase() === own;
+  } catch {
+    return false;
   }
-  return true;
 }

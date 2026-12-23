@@ -124,6 +124,8 @@ export const requestPayout = defineTool({
     amount: z.number().positive().max(1_000_000).multipleOf(0.01).optional().describe('USD amount (2 decimals). Omit to pay out the full withdrawable balance.'),
     description: z.string().max(500).optional().describe('Optional memo stored on the payout.'),
   },
+  // SPLIT-2171: this one still writes. The web payouts page shows balances and history but has no way to request
+  // a payout, so a confirmUrl would be a dead end. The money can only go to the vendor's own connected account.
   annotations: DESTRUCTIVE,
   handler: async ({ amount, description }, ctx) => fromResult(await vendorExtrasApi.requestPayout(token(ctx), { amount, description })),
 });

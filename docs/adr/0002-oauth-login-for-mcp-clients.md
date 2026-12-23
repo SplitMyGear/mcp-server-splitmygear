@@ -71,13 +71,16 @@ authorization server** that fronts the backend's login:
 
 ## Security review outcomes folded into the design (2026-09-04)
 
-- A raw backend JWT bearer is accepted only when it verifies against
-  `MCP_BACKEND_JWT_SECRET`; without the secret that path is closed. An
+- A raw backend JWT bearer is accepted only when it verifies.
+  **Amended by SPLIT-1438 and SPLIT-2171:** the backend identifies the caller
+  (`GET /users/profile`); `MCP_BACKEND_JWT_SECRET`, the backend's signing key,
+  should not be set on this server. An
   unverified JWT is a string anyone can type and must not unlock even the
   public tools or its own rate-limit bucket. OAuth envelopes do not need the
   secret: their authentication tag proves this server sealed them.
-- The sign-in form only accepts same-origin submissions (`Origin` /
-  `Sec-Fetch-Site`), so a hostile page cannot drive it with its visitors'
+- The sign-in form only accepts same-origin submissions (`Origin`, or
+  `Sec-Fetch-Site` / `Referer` when a browser sends no `Origin`; a request with
+  none of them is refused, SPLIT-2171), so a hostile page cannot drive it with its visitors'
   browsers to spread credential guessing across many IPs.
 - Proxy headers are trusted only on Vercel or with `MCP_TRUST_PROXY_HEADERS=1`,
   values are validated as IP addresses before being relayed, and failures are

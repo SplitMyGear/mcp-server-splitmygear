@@ -14,6 +14,23 @@ import { isVendorFamily } from '@/lib/roles';
 
 export const SITE_URL = 'https://go-splitt.com';
 
+/**
+ * A vendor-family account answering a reschedule proposal on a booking it made as a renter. The
+ * website shows vendor accounts only the bookings on their own listings, so every link would land on
+ * a page without the proposal. The phone apps do show it, so say that instead of handing out a dead
+ * end (SPLIT-2171).
+ */
+export function answerProposalInApp(unchanged: string) {
+  return ok({
+    requiresUserConfirmation: true,
+    supportUrl: `${SITE_URL}/contact`,
+    message:
+      `${unchanged} Only the renter who booked can answer, and the Splitt website does not show the proposal to a vendor account. ` +
+      'If the user is the renter on this booking, they can answer in the Splitt phone app: switch it to renting, open the booking and check the dates and price there. ' +
+      'Without the app, give them supportUrl to ask Splitt for help.',
+  });
+}
+
 /** The shared "nothing was done, open this link" result. */
 export function confirmInWebApp(confirmUrl: string, message: string) {
   return ok({ requiresUserConfirmation: true, confirmUrl, message });
@@ -31,10 +48,14 @@ export function bookingConfirmUrl(role: string | undefined, bookingId: string): 
   return `${SITE_URL}${base}?b=${encodeURIComponent(bookingId)}`;
 }
 
-/** Cancelling someone else's experience booking refunds them, so the host (or staff) does it on the web. */
-export function confirmHostCancel(url = `${SITE_URL}/vendor/experiences`) {
+/**
+ * Cancelling a guest's experience booking refunds them, so the host does it on the web. Not for an
+ * admin: that page turns away anyone outside the vendor family and the admin console cannot cancel
+ * a package booking, so an admin cancels through the tool until it can (SPLIT-2171).
+ */
+export function confirmHostCancel() {
   return confirmInWebApp(
-    url,
+    `${SITE_URL}/vendor/experiences`,
     'Nothing was cancelled. Cancelling a guest\'s booking is final and refunds them, so it is done in Splitt. ' +
       'Give the user this link to find the booking and cancel it there if they agree.',
   );

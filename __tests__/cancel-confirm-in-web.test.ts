@@ -68,8 +68,8 @@ describe('cancel_booking hands back a link (SPLIT-1924)', () => {
 });
 
 describe('respond_to_reschedule_proposal decline (SPLIT-1924)', () => {
-  it('routes decline (it cancels and refunds) to the renter list with no backend call, whatever the role', async () => {
-    for (const role of ['renter', 'vendor', undefined]) {
+  it('routes decline (it cancels and refunds) to the renter list with no backend call', async () => {
+    for (const role of ['renter', 'admin', undefined]) {
       const result = await respondToRescheduleProposal.handler({ bookingId: B, action: 'decline' }, { token: T, role });
       expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: `https://go-splitt.com/bookings?b=${B}` });
       expect(payload(result).message).toMatch(/^Nothing was declined/);

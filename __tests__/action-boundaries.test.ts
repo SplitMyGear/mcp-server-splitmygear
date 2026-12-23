@@ -22,6 +22,9 @@ import { signVendorAgreement, startVendorStripeOnboarding, getVendorAgreement } 
 import { getCalendarSubscriptionUrl, rotateCalendarSubscriptionUrl } from '../src/tools/defs/calendar-feeds';
 import { SCOPE_DESCRIPTIONS } from '../src/lib/oauth/scopes';
 import { isToolAllowed, type ToolContext, type ToolScope } from '../src/tools/registry';
+import { requestPayout } from '../src/tools/defs/vendor-extras';
+import fs from 'fs';
+import path from 'path';
 import { z } from 'zod';
 
 const T = 'h.p.s';
@@ -46,6 +49,23 @@ describe('reschedule answers are completed in the web app', () => {
     expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: `https://go-splitt.com/bookings?b=${B}` });
     expect(payload(result).message).toMatch(/^Nothing was accepted/);
     expect(respondToRescheduleProposal.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+  });
+
+  // go-splitt.com/bookings loads a vendor account's own listings' bookings, so the proposal never shows there.
+  it.each(['vendor', 'vendor_owner', 'vendor_manager', 'vendor_staff'])('sends a %s account to the phone app, not to a page without the proposal', async (role) => {
+    for (const [action, unchanged] of [['accept', /^Nothing was accepted\./], ['decline', /^Nothing was declined and the booking was not cancelled\./]] as const) {
+      const body = payload(await respondToRescheduleProposal.handler({ bookingId: B, action }, { token: T, role }));
+      expect(body).toMatchObject({ requiresUserConfirmation: true, supportUrl: 'https://go-splitt.com/contact' });
+      expect(body).not.toHaveProperty('confirmUrl');
+      expect(body.message).toMatch(unchanged);
+      expect(body.message).toMatch(/phone app: switch it to renting/);
+    }
+    expect(mockBackendRequest).not.toHaveBeenCalled();
+  });
+
+  it.each(['admin', undefined])('still links role %s to the renter list, which shows its own bookings', async (role) => {
+    const body = payload(await respondToRescheduleProposal.handler({ bookingId: B, action: 'accept' }, { token: T, role }));
+    expect(body.confirmUrl).toBe(`https://go-splitt.com/bookings?b=${B}`);
   });
 });
 
@@ -97,6 +117,19 @@ it('payout setup for an active vendor is completed on the payouts page', async (
   expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: 'https://go-splitt.com/vendor/payouts' });
 });
 
+it('payout setup tells an admin why it cannot be done, since the payouts page is closed to them', async () => {
+  const result = await startStripeConnectOnboarding.handler({}, { token: T, role: 'admin' });
+  expect(result.isError).toBe(true);
+  expect(result.content[0]).toMatchObject({ text: expect.stringMatching(/vendor owner/) });
+  expect(mockBackendRequest).not.toHaveBeenCalled();
+});
+
+it('request_payout, which has no web page to finish on, is marked destructive and asks for confirmation', () => {
+  expect(requestPayout.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
+  expect(requestPayout.description).toMatch(/irreversible.*explicit confirmation/);
+  expect(fs.readFileSync(path.join(__dirname, '..', 'src/app/api/mcp/route.ts'), 'utf8')).toMatch(/Confirm destructive actions \([^)]*request a payout\)/);
+});
+
 describe('a host cancels a guest booking in the web app', () => {
   const booking = { success: true, booking: { id: B, experience: { hostId: HOST } } };
 
@@ -119,11 +152,31 @@ describe('a host cancels a guest booking in the web app', () => {
     expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: 'https://go-splitt.com/vendor/experiences' });
   });
 
-  it('cancel_experience_booking hands an admin the console link', async () => {
-    mockBackendRequest.mockResolvedValue(booking);
-    const result = await cancelExperienceBooking.handler({ bookingId: B }, { token: T, role: 'admin', userId: GUEST });
-    expect(writes()).toEqual([]);
-    expect(payload(result)).toMatchObject({ requiresUserConfirmation: true, confirmUrl: 'https://go-splitt.com/admin/bookings' });
+  // No admin web page can cancel a package booking, so a link would leave an admin with no way to do it.
+  it.each([GUEST, HOST, undefined])('cancel_experience_booking cancels for an admin (user id %s)', async (userId) => {
+    const result = await cancelExperienceBooking.handler({ bookingId: B }, { token: T, role: 'admin', userId });
+    expect(result.isError).toBeFalsy();
+    expect(payload(result)).not.toHaveProperty('confirmUrl');
+    expect(mockBackendRequest.mock.calls).toEqual([['POST', `/packages/bookings/${B}/cancel`, expect.objectContaining({ token: T })]]);
+  });
+
+  it('update_experience_booking_status cancels for an admin, and for nobody else', async () => {
+    for (const role of ['vendor', 'vendor_owner', 'vendor_manager', 'vendor_staff', undefined]) {
+      await updateExperienceBookingStatus.handler({ bookingId: B, action: 'cancel' }, { token: T, role, userId: HOST });
+    }
+    expect(mockBackendRequest).not.toHaveBeenCalled();
+    await updateExperienceBookingStatus.handler({ bookingId: B, action: 'cancel' }, { token: T, role: 'admin', userId: GUEST });
+    expect(writes()).toEqual([['POST', `/packages/bookings/${B}/cancel`, expect.anything()]]);
+  });
+
+  it('reports a refused admin cancel instead of claiming it worked', async () => {
+    mockBackendRequest.mockRejectedValue(new Error('down'));
+    expect((await cancelExperienceBooking.handler({ bookingId: B }, { token: T, role: 'admin', userId: GUEST })).isError).toBe(true);
+  });
+
+  it.each([cancelExperienceBooking, updateExperienceBookingStatus])('$name is destructive and says what an admin call does', (t) => {
+    expect(t.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
+    expect(t.description).toMatch(/Splitt admin/);
   });
 
   it('cancel_experience_booking still cancels the guest’s own booking', async () => {

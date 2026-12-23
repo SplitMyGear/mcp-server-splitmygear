@@ -108,3 +108,60 @@ describe('backendRequest', () => {
     });
   });
 });
+
+describe('backendBaseUrl: no silent staging in production (SPLIT-2171)', () => {
+  const originalEnv = process.env;
+  const errorLog = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+    delete process.env.BACKEND_API_URL;
+    delete process.env.VERCEL_ENV;
+    mockFetch.mockReset();
+    mockFetch.mockResolvedValue(makeResponse(true, 200, {}));
+    (global as unknown as { fetch: jest.Mock }).fetch = mockFetch;
+    errorLog.mockClear();
+  });
+  afterAll(() => {
+    process.env = originalEnv;
+    errorLog.mockRestore();
+  });
+
+  it.each([undefined, ''])('refuses every call in production when BACKEND_API_URL is %p, and sends the token nowhere', async (value) => {
+    process.env.VERCEL_ENV = 'production';
+    if (value !== undefined) process.env.BACKEND_API_URL = value;
+    expect(() => backendBaseUrl()).toThrow(BackendApiError);
+    await expect(backendRequest('GET', '/users/me', { token: 'tok123' })).rejects.toMatchObject({ status: 503, message: expect.stringMatching(/not connected to Splitt/) });
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('names the variable in the log once per instance', () => {
+    process.env.VERCEL_ENV = 'production';
+    jest.isolateModules(() => {
+      const fresh = jest.requireActual<typeof import('../src/lib/backend-client')>('../src/lib/backend-client');
+      expect(() => fresh.backendBaseUrl()).toThrow();
+      expect(() => fresh.backendBaseUrl()).toThrow();
+    });
+    expect(errorLog).toHaveBeenCalledTimes(1);
+    expect(errorLog.mock.calls[0][0]).toMatch(/BACKEND_API_URL is not set/);
+  });
+
+  it('uses the configured address in production', async () => {
+    process.env.VERCEL_ENV = 'production';
+    process.env.BACKEND_API_URL = 'https://api.test/api/v1';
+    await backendRequest('GET', '/users/me');
+    expect(mockFetch.mock.calls[0][0]).toBe('https://api.test/api/v1/users/me');
+  });
+
+  it.each([undefined, 'preview', 'development'])('keeps the staging default when VERCEL_ENV is %p', (env) => {
+    if (env) process.env.VERCEL_ENV = env;
+    expect(backendBaseUrl()).toMatch(/^https:\/\/splitmygear-backend\.vercel\.app\/api\/v1$/);
+  });
+
+  it('the multipart uploads, which build their own request, send nothing either', async () => {
+    process.env.VERCEL_ENV = 'production';
+    const { postMultipart } = await import('../src/tools/booking-verification');
+    expect(await postMultipart('/x', 'tok123', new FormData())).toMatchObject({ ok: false });
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+});

@@ -6,6 +6,7 @@
  * pricing and payments (ADR 0001, SPLIT-226).
  */
 
+/** Staging. Only for local development and preview deployments; see `backendBaseUrl`. */
 const DEFAULT_BASE_URL = 'https://splitmygear-backend.vercel.app/api/v1';
 
 /**
@@ -19,10 +20,6 @@ const DEFAULT_BASE_URL = 'https://splitmygear-backend.vercel.app/api/v1';
  * into a structured 504 the tool handlers already know how to render.
  */
 const REQUEST_TIMEOUT_MS = 15_000;
-
-export function backendBaseUrl(): string {
-  return process.env.BACKEND_API_URL || DEFAULT_BASE_URL;
-}
 
 export class BackendApiError extends Error {
   readonly status: number;
@@ -38,6 +35,28 @@ export class BackendApiError extends Error {
     this.status = status;
     if (code !== undefined) this.code = code;
   }
+}
+
+let missingBaseUrlLogged = false;
+
+/**
+ * SPLIT-2171: a production deployment without `BACKEND_API_URL` refuses to call
+ * anything. Falling back to staging there would send real users' tokens and
+ * sign-in passwords to another environment. Production is Vercel's own
+ * `VERCEL_ENV`, as in lib/oauth/config.ts: NODE_ENV is also 'production' for a
+ * preview build and a local `next start`, which keep the staging default.
+ */
+export function backendBaseUrl(): string {
+  const configured = process.env.BACKEND_API_URL;
+  if (configured) return configured;
+  if (process.env.VERCEL_ENV === 'production') {
+    if (!missingBaseUrlLogged) {
+      missingBaseUrlLogged = true;
+      console.error('[backend] BACKEND_API_URL is not set on this production deployment; every backend call is refused until it is.');
+    }
+    throw new BackendApiError(503, 'This server is not connected to Splitt right now. Try again later.');
+  }
+  return DEFAULT_BASE_URL;
 }
 
 interface RequestOptions {
@@ -75,9 +94,11 @@ export async function backendRequest<T = unknown>(
     headers['Authorization'] = `Bearer ${options.token}`;
   }
 
+  // Outside the try below, so a missing address is not reported as a network error.
+  const url = `${backendBaseUrl()}${path}`;
   let response: Response;
   try {
-    response = await fetch(`${backendBaseUrl()}${path}`, {
+    response = await fetch(url, {
       method,
       headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,

@@ -56,13 +56,15 @@ Worth stating plainly, because a review that lists only problems misrepresents t
 
 ## 5. Where it should improve
 
+> **Correction, 2026-12-23 (SPLIT-2171).** This review originally advised setting `MCP_BACKEND_JWT_SECRET` to the backend's `JWT_SECRET`. Do not: HS256 signs and verifies with the same key, so that would put the ability to sign a token for any account on this internet-facing service. Leave it unset. The same change made a production deployment without `BACKEND_API_URL` refuse backend calls, and cut the committed OpenAPI document to the operations this server uses.
+
 Ordered by what I would do first. Owner is `session` when an engineer can do it now, `operator` when it needs a secret or an account, `decision` when the product call has to come first.
 
 ### P0 — Production is a staging client wearing a production URL (`decision`)
 
 `BACKEND_API_URL` is unset on the Vercel project, so the server falls back to `DEFAULT_BASE_URL`, which points at the staging backend. Because bearer identity is resolved by that same backend, the consequence compounds: a staging test account authenticates against production MCP and lists all 18 tools, while a real go-splitt.com user's token would be rejected. The README and `.env.example` both say the default is production.
 
-This is not a code defect. It is an undeclared decision that the documentation contradicts. Either bind the server to the production API — setting `BACKEND_API_URL` and `MCP_BACKEND_JWT_SECRET` together, since a mismatched pair rejects every bearer — or state in the docs that the MCP is a staging-facing preview. What should not persist is a public endpoint whose target nobody has decided.
+This is not a code defect. It is an undeclared decision that the documentation contradicts. Either bind the server to the production API — setting `BACKEND_API_URL` — or state in the docs that the MCP is a staging-facing preview. What should not persist is a public endpoint whose target nobody has decided.
 
 ### P0 — Nothing gates the merge that deploys production (`operator`)
 
@@ -88,7 +90,7 @@ Both live in module-level `Map`s, so on Fluid Compute the advertised ceilings ar
 
 ### P1 — Bearer verification round-trips to the backend on every cache miss (`operator`)
 
-With `MCP_BACKEND_JWT_SECRET` unset, each bearer request on a cold instance spends a `GET /users/profile` call before the tool's own work, and auth availability becomes backend availability. Setting the secret restores the in-process HS256 path. It must be set to the `JWT_SECRET` of whichever backend the previous decision selects — a mismatch rejects every bearer.
+With `MCP_BACKEND_JWT_SECRET` unset, each bearer request on a cold instance spends a `GET /users/profile` call before the tool's own work, and auth availability becomes backend availability. Accept that cost: the only alternative is holding the backend's signing key here (see the correction above).
 
 ### P1 — Two tool-correctness defects (`session`)
 
@@ -114,7 +116,7 @@ So the next reviewer does not re-spend the effort: alias usage is consistent, wi
 
 ## 7. Suggested order of work
 
-1. `MCP_BACKEND_JWT_SECRET` and the `BACKEND_API_URL` decision, plus branch protection. Configuration only, no code, and it removes the two P0 risks that no amount of code quality compensates for.
+1. The `BACKEND_API_URL` decision, plus branch protection. Configuration only, no code, and it removes the two P0 risks that no amount of code quality compensates for.
 2. The `registerTool` migration with descriptions, `isError` and compact search results. One focused change to one file, and the largest improvement to what clients actually experience.
 3. Route-level tool tests and the coverage ratchet, so the above cannot silently regress.
 4. The backend-side allowlisted spec, which retires both the disclosure and the manual sync.

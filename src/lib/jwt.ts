@@ -12,18 +12,22 @@ import { backendRequest } from '@/lib/backend-client';
  *    the deployed configuration — so any `<header>.<base64 claims>.junk`
  *    string with a future `exp` cleared authMiddleware. Two paths, one verdict:
  *
- *     1. LOCAL (preferred): `MCP_BACKEND_JWT_SECRET` = the backend's
- *        `JWT_SECRET` → prove the HS256 signature in-process (alg pinned to
- *        HS256, timing-safe compare). No network hop, so this is strictly
- *        better; it is the recommended deployment (see .env.example).
- *     2. REMOTE (fallback, works with no new env var): ask the backend —
- *        already the single authority this server defers to for auth/RBAC/
- *        ownership — who the caller is, via `GET /users/profile` with the
- *        caller's own token. This mirrors the frontend BFF's `resolveRole()`.
- *        The identity is taken from the BACKEND's response, never from the
- *        client's payload.
+ *     1. REMOTE (the recommended deployment, `MCP_BACKEND_JWT_SECRET` unset):
+ *        ask the backend — already the single authority this server defers to
+ *        for auth/RBAC/ownership — who the caller is, via `GET /users/profile`
+ *        with the caller's own token. This mirrors the frontend BFF's
+ *        `resolveRole()`. The identity is taken from the BACKEND's response,
+ *        never from the client's payload.
+ *     2. LOCAL (kept for deployments that already set it): with
+ *        `MCP_BACKEND_JWT_SECRET` = the backend's `JWT_SECRET`, prove the HS256
+ *        signature in-process (alg pinned to HS256, timing-safe compare).
+ *        SPLIT-2171: HS256 uses one key to sign AND verify, so this puts the
+ *        key that can mint a token for any account, admins included, on an
+ *        internet-facing service. It saves one round-trip a minute per caller,
+ *        which is not worth that; `warnIfSigningKeyConfigured` says so.
  *
- *    Rejected: malformed token, non-access token type, expired token, a header
+ *    Rejected: malformed token, non-access token type, a token with no `exp`
+ *    or an expired one, a header
  *    that is not HS256, bad signature, non-200 from the backend, an
  *    unresolvable user, and an unreachable/slow backend.
  *
@@ -141,9 +145,9 @@ function readRole(role: unknown): string {
   return typeof role === 'string' && role ? role : DEFAULT_ROLE;
 }
 
-/** The token's `exp` in ms, or null when it carries none. */
+/** The token's `exp` in ms, or null when it carries none (`1e999` parses to Infinity, which is none). */
 function expiresAtOf(payload: JwtPayload): number | null {
-  return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+  return typeof payload.exp === 'number' && Number.isFinite(payload.exp) ? payload.exp * 1000 : null;
 }
 
 /**
@@ -164,7 +168,7 @@ function sweepCache(now: number): void {
 }
 
 /**
- * Path 1: prove the signature locally against the shared secret. The payload is
+ * LOCAL path: prove the signature locally against the shared secret. The payload is
  * the backend's own words once the HMAC matches, so the identity may be read
  * from it. A failure here is NOT retried against the backend: the same secret
  * yields the same verdict, and a fallback would let a flood of forged tokens
@@ -184,12 +188,12 @@ function verifyLocally(decoded: DecodedJwt, secret: string): VerifiedIdentity | 
 }
 
 /**
- * Path 2: let the backend identify the caller. `expiresAtMs` is the token's own
+ * REMOTE path: let the backend identify the caller. `expiresAtMs` is the token's own
  * `exp` (already checked to be in the future) and caps how long a hit may live.
  */
 async function verifyWithBackend(
   token: string,
-  expiresAtMs: number | null,
+  expiresAtMs: number,
   now: number,
 ): Promise<VerifiedIdentity | null> {
   const key = crypto.createHash('sha256').update(token).digest('hex');
@@ -222,11 +226,26 @@ async function verifyWithBackend(
     // wholesale rather than let it grow without bound.
     if (verifyCache.size >= VERIFY_CACHE_MAX_ENTRIES) verifyCache.clear();
   }
-  const expiresAt =
-    expiresAtMs === null ? now + VERIFY_CACHE_TTL_MS : Math.min(now + VERIFY_CACHE_TTL_MS, expiresAtMs);
-  verifyCache.set(key, { identity, expiresAt });
+  verifyCache.set(key, { identity, expiresAt: Math.min(now + VERIFY_CACHE_TTL_MS, expiresAtMs) });
 
   return identity;
+}
+
+let signingKeyWarned = false;
+
+/**
+ * SPLIT-2171: say once per instance that this deployment holds the backend's
+ * token-signing key. Support is not dropped, so a deployment that relies on it
+ * keeps working while its operator removes the variable. Never logs the value.
+ */
+export function warnIfSigningKeyConfigured(): void {
+  if (signingKeyWarned || !process.env.MCP_BACKEND_JWT_SECRET) return;
+  signingKeyWarned = true;
+  console.warn(
+    '[auth] MCP_BACKEND_JWT_SECRET is set. It is the key the backend signs tokens with, so a leak of this environment would let ' +
+      'someone sign in as any account. Unset it: bearer tokens are then verified by the backend (GET /users/profile, cached 60s). ' +
+      'If this deployment is public, rotate the backend JWT_SECRET afterwards.',
+  );
 }
 
 /**
@@ -240,11 +259,15 @@ export async function verifyBackendJwt(token: string): Promise<VerifiedIdentity 
 
   const now = Date.now();
   if (rejectedUpFront(decoded.payload, now)) return null;
+  // The backend puts `exp` on every token it issues, so one without it would
+  // be a session that never ends, not a token to trust (SPLIT-2171).
+  const expiresAtMs = expiresAtOf(decoded.payload);
+  if (expiresAtMs === null) return null;
 
   const secret = process.env.MCP_BACKEND_JWT_SECRET;
   if (secret) return verifyLocally(decoded, secret);
 
-  return verifyWithBackend(token, expiresAtOf(decoded.payload), now);
+  return verifyWithBackend(token, expiresAtMs, now);
 }
 
 /**
