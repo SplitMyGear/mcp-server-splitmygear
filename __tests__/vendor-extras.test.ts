@@ -15,7 +15,6 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { vendorExtrasApi, REPORT_FREQUENCIES, REPORT_TYPES, SPONSOR_TIERS } from '../src/tools/vendor-extras';
 import {
   vendorExtrasTools,
-  setAutoApprove,
   setReportSubscription,
   getTaxSummary,
   getPayoutDetails,
@@ -55,13 +54,6 @@ beforeEach(() => {
 });
 
 describe('vendorExtrasApi: vendor settings', () => {
-  it('toggles auto-approve with a strict boolean body', async () => {
-    await vendorExtrasApi.setAutoApprove(T, true);
-    expect(lastCall()).toMatchObject({ method: 'PATCH', path: '/vendor/auto-approve', opts: { token: T, body: { enabled: true } } });
-    await vendorExtrasApi.setAutoApprove(T, false);
-    expect(lastCall().opts.body).toEqual({ enabled: false });
-  });
-
   it('reads and updates the report subscription with only the given DTO fields', async () => {
     await vendorExtrasApi.getReportSubscription(T);
     expect(lastCall()).toMatchObject({ method: 'GET', path: '/vendor/report-subscription', opts: { token: T } });
@@ -177,7 +169,7 @@ describe('vendorExtrasTools defs', () => {
   const byName = Object.fromEntries(vendorExtrasTools.map((d) => [d.name, d]));
 
   it('exports every tool with complete, em-dash-free metadata and unique names', () => {
-    expect(vendorExtrasTools).toHaveLength(14);
+    expect(vendorExtrasTools).toHaveLength(13);
     const names = vendorExtrasTools.map((d) => d.name);
     expect(new Set(names).size).toBe(names.length);
     for (const def of vendorExtrasTools) {
@@ -197,7 +189,6 @@ describe('vendorExtrasTools defs', () => {
 
   it('mirrors the backend guards in access and the fixed scope taxonomy', () => {
     const expected: Record<string, [string, string]> = {
-      set_auto_approve: ['vendor', 'vendor_bookings'],
       get_report_subscription: ['vendor', 'finance'],
       set_report_subscription: ['vendor', 'finance'],
       get_tax_summary: ['vendor', 'finance'],
@@ -225,7 +216,7 @@ describe('vendorExtrasTools defs', () => {
     }
     expect(byName.request_payout.annotations.destructiveHint).toBe(true);
     expect(byName.request_payout.description).toMatch(/confirmation/);
-    for (const n of ['set_auto_approve', 'set_report_subscription', 'refresh_my_trust_score']) {
+    for (const n of ['set_report_subscription', 'refresh_my_trust_score']) {
       expect(byName[n].annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
     }
     expect(byName.promote_listing.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
@@ -234,18 +225,6 @@ describe('vendorExtrasTools defs', () => {
     expect(REPORT_FREQUENCIES).toEqual(['daily', 'weekly', 'monthly', 'quarterly', 'annual', 'none']);
     expect(REPORT_TYPES).toEqual(['revenue', 'bookings', 'payouts', 'listings', 'all']);
     expect(SPONSOR_TIERS).toEqual(['STARTER', 'FEATURED', 'PREMIUM']);
-  });
-
-  it('set_auto_approve forwards the boolean with the caller token', async () => {
-    mockBackendRequest.mockResolvedValueOnce({ success: true, autoApproveBookings: true, listingsUpdated: 3 });
-    const res = await setAutoApprove.handler({ enabled: true }, ctx);
-    expect(res.isError).toBeUndefined();
-    expect(parse(res)).toMatchObject({ autoApproveBookings: true, listingsUpdated: 3 });
-    expect(lastCall()).toMatchObject({ method: 'PATCH', path: '/vendor/auto-approve', opts: { token: T, body: { enabled: true } } });
-    mockBackendRequest.mockRejectedValueOnce(new BackendApiError(403, 'Insufficient role permissions'));
-    const denied = await setAutoApprove.handler({ enabled: false }, ctx);
-    expect(denied.isError).toBe(true);
-    expect(text(denied)).toMatch(/Not allowed for this account/);
   });
 
   it('set_report_subscription needs at least one field and sends only what was passed', async () => {

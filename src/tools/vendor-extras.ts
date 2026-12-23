@@ -1,9 +1,11 @@
 /**
  * Vendor settings, money details, listing promotions and trust: thin clients
  * of the backend's `/vendor`, `/payments` and `/trust` routes that the core
- * vendor module does not cover (auto-approve, report subscription, tax
- * summary, payout details / statements, payout requests, sponsored listings,
- * transaction history, trust scores and booking risk).
+ * vendor module does not cover (report subscription, tax summary, payout
+ * details / statements, payout requests, sponsored listings, transaction
+ * history, trust scores and booking risk). `PATCH /vendor/auto-approve` is left
+ * out on purpose: it switches instant book for every listing the vendor owns,
+ * and nothing released lets a vendor approve a rental booking (SPLIT-1610).
  *
  * Every call forwards the caller's own JWT; the backend's VendorRoleGuard /
  * RolesGuard decide which seat may do what (owner-only payout requests,
@@ -50,11 +52,6 @@ export interface PromotionCheckout {
 
 export const vendorExtrasApi = {
   // ── Vendor settings ──────────────────────────────────────────────────────
-
-  /** Account-level auto-approve: sets the vendor default and bulk-applies instantBook to every owned listing. */
-  setAutoApprove(token: string, enabled: boolean) {
-    return call('PATCH', '/vendor/auto-approve', { token, body: { enabled } });
-  },
 
   getReportSubscription(token: string) {
     return call('GET', '/vendor/report-subscription', { token });

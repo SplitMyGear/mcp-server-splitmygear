@@ -1,7 +1,7 @@
 /**
- * Vendor extras: account settings (auto-approve, report emails), money details
- * (tax summary, payout details / statements, payout requests), sponsored
- * listing promotions, transaction history and trust (own score, booking risk).
+ * Vendor extras: report email settings, money details (tax summary, payout
+ * details / statements, payout requests), sponsored listing promotions,
+ * transaction history and trust (own score, booking risk).
  * Access mirrors the backend guards: owner-only payout requests, owner/manager
  * finance reads, vendor family for settings and promotions, any signed-in user
  * for transactions and their own trust score.
@@ -11,27 +11,10 @@ import { defineTool, fail, fromResult } from '../registry';
 import { vendorExtrasApi, REPORT_FREQUENCIES, REPORT_TYPES, SPONSOR_TIERS } from '../vendor-extras';
 import { uuid, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, token } from './common';
 
-// SPLIT-1608: the old shared note said every seat may change these. Auto-approve
-// needs the pricing capability, and report emails are stored per seat.
-const PRICING_SEATS_NOTE = 'Owner and manager seats can change it; vendor_staff seats cannot (Splitt returns 403).';
+// SPLIT-1608: report emails are stored per seat.
 const PER_SEAT_NOTE = "Each seat of a vendor account has its own report email settings; this is the signed-in seat's.";
 
 // ── Vendor settings ──────────────────────────────────────────────────────────
-
-export const setAutoApprove = defineTool({
-  name: 'set_auto_approve',
-  title: 'Auto-approve bookings',
-  description:
-    'Turn account-level auto-approve on or off for the signed-in vendor. enabled=true sets the vendor default AND switches instantBook on for EVERY listing the ' +
-    'vendor owns, so new booking requests are confirmed automatically; enabled=false reverses both and requests wait for manual acceptance. Returns ' +
-    'autoApproveBookings and listingsUpdated. This changes the whole fleet at once, so confirm with the user first; use update_listing(instantBook) for a single listing. ' +
-    PRICING_SEATS_NOTE,
-  access: 'vendor',
-  scope: 'vendor_bookings',
-  inputSchema: { enabled: z.boolean().describe('true: auto-confirm new bookings on all listings; false: require manual acceptance.') },
-  annotations: WRITE_IDEMPOTENT,
-  handler: async ({ enabled }, ctx) => fromResult(await vendorExtrasApi.setAutoApprove(token(ctx), enabled)),
-});
 
 export const getReportSubscription = defineTool({
   name: 'get_report_subscription',
@@ -244,8 +227,9 @@ export const getBookingRisk = defineTool({
   name: 'get_booking_risk',
   title: 'Booking risk check',
   description:
-    'Risk assessment of one booking on the signed-in vendor\'s listings before accepting it: riskLevel (low, medium, high), the flags behind it (low renter trust ' +
-    'score, high-value booking from a new account, far-future dates, renter not ID-verified) and a recommendation. Only pending and confirmed bookings are actually ' +
+    'Risk assessment of one booking on the signed-in vendor\'s listings: riskLevel (low, medium, high), the flags behind it (low renter trust ' +
+    'score, high-value booking from a new account, far-future dates, renter not ID-verified) and a recommendation. It is advice only: a rental booking confirms as soon ' +
+    'as the renter pays, so there is nothing to accept or decline, even when the recommendation says "before confirming". Only pending and confirmed bookings are actually ' +
     'scored this way: a rejected, cancelled or completed booking instead gets riskLevel low, a flag reading "Booking status is <status>; no confirmation decision ' +
     'is pending", and a recommendation starting "No action needed." Only a party to the booking can read it; an unknown booking id answers not found.',
   access: 'vendor',
@@ -256,7 +240,6 @@ export const getBookingRisk = defineTool({
 });
 
 export const vendorExtrasTools = [
-  setAutoApprove,
   getReportSubscription,
   setReportSubscription,
   getTaxSummary,

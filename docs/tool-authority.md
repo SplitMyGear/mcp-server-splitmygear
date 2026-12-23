@@ -229,7 +229,6 @@ These checks decide what is listed and callable. They are not the security bound
 | `search_listings` | public | read | read |
 | `search_services` | public | read | read |
 | `send_message` | user | messaging | write |
-| `set_auto_approve` | vendor | vendor_bookings | write |
 | `set_booking_protection` | user | bookings | write |
 | `set_booking_return_status` | vendor | vendor_bookings | write |
 | `set_booking_vendor_notes` | vendor | vendor_bookings | write |
