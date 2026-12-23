@@ -11,7 +11,7 @@ import { reviewTools } from '../reviews';
 import { experienceTools } from '../experiences';
 import { dateRangeError } from '../_shared';
 import { isoDay, pageBlackouts, shiftDay, toInclusiveBlackout } from '../blackout-dates';
-import { uuid, isoDate, pagination, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, LISTING_CATEGORIES, CANCELLATION_POLICIES, UNTRUSTED_NOTE, token } from './common';
+import { uuid, isoDate, pagination, READ, WRITE, DESTRUCTIVE, DESTRUCTIVE_EACH_CALL, LISTING_CATEGORIES, CANCELLATION_POLICIES, UNTRUSTED_NOTE, token } from './common';
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -226,7 +226,7 @@ export const updateListing = defineTool({
       ),
     ...listingFields,
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ listingId, ...rest }, ctx) => {
     if (Object.values(rest).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     const slotError = fixedSlotError(rest, false);
@@ -245,7 +245,7 @@ export const setListingPublished = defineTool({
   access: 'vendor',
   scope: 'listings',
   inputSchema: { listingId: uuid('listing'), published: z.boolean() },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ listingId, published }, ctx) =>
     fromResult(await vendorListingTools.setPublished(listingId, published, token(ctx)), (listing) => withModerationNote(listing, published)),
 });
@@ -289,7 +289,7 @@ export const archiveListing = defineTool({
   access: 'vendor',
   scope: 'listings',
   inputSchema: { listingId: uuid('listing') },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ listingId }, ctx) => fromResult(await vendorListingTools.archiveListing(listingId, token(ctx)), () => ({ archived: true, listingId })),
 });
 
@@ -313,7 +313,7 @@ export const generateCareGuide = defineTool({
   access: 'vendor',
   scope: 'listings',
   inputSchema: { listingId: uuid('listing') },
-  annotations: WRITE,
+  annotations: DESTRUCTIVE_EACH_CALL,
   handler: async ({ listingId }, ctx) => {
     const result = await vendorListingTools.generateCareGuide(listingId, token(ctx));
     if (!result.ok && result.status === 503) return fail('Splitt\'s AI is unavailable right now; the current guide was kept.');
@@ -453,7 +453,7 @@ export const setBookingReturnStatus = defineTool({
   access: 'vendor',
   scope: 'vendor_bookings',
   inputSchema: { bookingId: uuid('booking'), returned: z.boolean(), note: z.string().max(500).optional() },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ bookingId, returned, note }, ctx) => fromResult(await vendorBookingTools.setReturnStatus(bookingId, returned, token(ctx), note)),
 });
 
@@ -479,7 +479,7 @@ export const withdrawRescheduleProposal = defineTool({
   access: 'vendor',
   scope: 'vendor_bookings',
   inputSchema: { bookingId: uuid('booking') },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ bookingId }, ctx) => fromResult(await vendorBookingTools.withdrawReschedule(bookingId, token(ctx)), () => ({ withdrawn: true, bookingId })),
 });
 
@@ -490,7 +490,7 @@ export const setBookingVendorNotes = defineTool({
   access: 'vendor',
   scope: 'vendor_bookings',
   inputSchema: { bookingId: uuid('booking'), vendorNotes: z.string().max(2000) },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ bookingId, vendorNotes }, ctx) => fromResult(await vendorBookingTools.setVendorNotes(bookingId, token(ctx), vendorNotes.trim() ? vendorNotes : null)),
 });
 
@@ -666,7 +666,7 @@ export const updateExperience = defineTool({
     flatRatePrice: totalPrice.optional(),
     ...experienceFields,
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ experienceId, ...rest }, ctx) => {
     if (Object.values(rest).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     // SPLIT-1847: a new total always goes with the only pricing mode there is.
@@ -682,7 +682,7 @@ export const setExperienceStatus = defineTool({
   access: 'vendor',
   scope: 'experiences',
   inputSchema: { experienceId: uuid('experience'), action: z.enum(['publish', 'archive']) },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ experienceId, action }, ctx) => fromResult(await experienceTools.setExperienceStatus(experienceId, action, token(ctx))),
 });
 

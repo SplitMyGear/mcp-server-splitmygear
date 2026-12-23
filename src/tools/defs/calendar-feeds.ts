@@ -9,7 +9,7 @@
 import { z } from 'zod';
 import { defineTool, ok, fail, fromResult, hasScope, scopeDeniedMessage, type ToolContext } from '../registry';
 import { calendarFeedApi, isHttpUrl, listingIcalExportUrl, normalizeCalendarUrl, type CalendarSubscription } from '../calendar-feeds';
-import { uuid, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, token } from './common';
+import { uuid, READ, WRITE_IDEMPOTENT, DESTRUCTIVE, DESTRUCTIVE_EACH_CALL, token } from './common';
 
 /** Appended to tools that surface text written by the external calendar provider or its users. */
 const FEED_TEXT_NOTE =
@@ -84,7 +84,7 @@ export const addCalendarFeed = defineTool({
     unitsPerHold: unitsPerHoldField.optional(),
     treatFreeAllDayAsBusy: freeAllDayField.optional(),
   },
-  annotations: WRITE,
+  annotations: DESTRUCTIVE_EACH_CALL,
   handler: async ({ listingId, url, label, unitsPerHold, treatFreeAllDayAsBusy }, ctx) => {
     const feedUrl = normalizeCalendarUrl(url);
     if (!isHttpUrl(feedUrl)) return fail('url must be an absolute http://, https:// or webcal:// calendar link, e.g. https://www.airbnb.com/calendar/ical/123.ics?s=abc.');
@@ -125,7 +125,7 @@ export const updateCalendarFeed = defineTool({
     unitsPerHold: unitsPerHoldField.nullable().optional().describe('Units one busy block consumes (1 to 1000), or null so a block closes the whole listing.'),
     treatFreeAllDayAsBusy: freeAllDayField.optional(),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ feedId, ...rest }, ctx) => {
     if (Object.values(rest).every((v) => v === undefined)) return fail('Pass at least one field to update (label, isEnabled, unitsPerHold or treatFreeAllDayAsBusy).');
     const label = rest.label === undefined ? undefined : rest.label.trim();
@@ -157,7 +157,7 @@ export const clearFeedSuppression = defineTool({
   access: 'vendor',
   scope: 'listings',
   inputSchema: { suppressionId: uuid('feed suppression') },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ suppressionId }, ctx) =>
     fromResult(await calendarFeedApi.removeSuppression(token(ctx), suppressionId), () => ({ cleared: true, suppressionId, next: 'Call sync_calendar_feed on the feed to bring the hold back now.' })),
 });

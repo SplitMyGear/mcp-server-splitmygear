@@ -106,21 +106,16 @@ describe('complianceApi: vendor waivers', () => {
   });
 });
 
-describe('complianceApi: waiver signing', () => {
-  it('reads required + signed waivers and signs platform or vendor waivers', async () => {
+describe('complianceApi: waivers to sign', () => {
+  it('reads required and signed waivers, and can sign none', async () => {
     await complianceApi.getRequiredWaivers(T);
     expect(lastCall()).toMatchObject({ method: 'GET', path: '/waivers/required', opts: { token: T } });
     await complianceApi.getRequiredWaivers(T, LISTING);
     expect(lastCall()).toMatchObject({ method: 'GET', path: `/waivers/listing/${LISTING}`, opts: { token: T } });
     await complianceApi.listSignedWaivers(T);
     expect(lastCall()).toMatchObject({ method: 'GET', path: '/waivers/agreements', opts: { token: T } });
-
-    await complianceApi.signWaiver(T, 'platform', WAIVER, { signature: 'Jane Q Renter', bookingId: undefined });
-    expect(lastCall()).toMatchObject({ method: 'POST', path: `/waivers/${WAIVER}/agree`, opts: { token: T, body: { signature: 'Jane Q Renter' } } });
-    expect(lastCall().opts.body).not.toHaveProperty('bookingId');
-
-    await complianceApi.signWaiver(T, 'vendor', WAIVER, { signature: 'Jane Q Renter', bookingId: BOOKING });
-    expect(lastCall()).toMatchObject({ method: 'POST', path: `/waivers/vendor/${WAIVER}/agree`, opts: { token: T, body: { signature: 'Jane Q Renter', bookingId: BOOKING } } });
+    await complianceApi.getPlatformWaiver(T, WAIVER);
+    expect(lastCall()).toMatchObject({ method: 'GET', path: `/waivers/${WAIVER}`, opts: { token: T } });
   });
 });
 
@@ -161,7 +156,8 @@ describe('complianceTools defs', () => {
     for (const name of ['list_my_insurance_policies', 'get_insurance_document_link', 'list_my_waivers', 'get_required_waivers', 'list_signed_waivers']) {
       expect(tool(name).annotations).toMatchObject({ readOnlyHint: true });
     }
-    expect(tool('sign_waiver').annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+    expect(tool('sign_waiver').annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+    for (const name of ['update_insurance_policy', 'update_waiver']) expect(tool(name).annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
     expect(INSURANCE_COVERAGE_TYPES).toEqual(['general_liability', 'commercial_property', 'inland_marine', 'other']);
     expect(WAIVER_KINDS).toEqual(['platform', 'vendor']);
   });
@@ -172,7 +168,7 @@ describe('complianceTools defs', () => {
     expect(z.object(tool('update_waiver').inputSchema).safeParse({ waiverId: '../admin' }).success).toBe(false);
     expect(z.object(tool('get_required_waivers').inputSchema).safeParse({ listingId: 'x' }).success).toBe(false);
     expect(z.object(tool('get_required_waivers').inputSchema).safeParse({}).success).toBe(true);
-    expect(z.object(tool('sign_waiver').inputSchema).safeParse({ kind: 'admin', waiverId: WAIVER, signature: 'Jane' }).success).toBe(false);
+    expect(z.object(tool('sign_waiver').inputSchema).safeParse({ kind: 'admin', waiverId: WAIVER }).success).toBe(false);
     expect(z.object(tool('add_insurance_policy').inputSchema).safeParse({ carrier: 'A', policyNumber: 'P', coverageType: 'umbrella', perOccurrenceLimit: 1, effectiveDate: '2026-01-01', expiryDate: '2027-01-01' }).success).toBe(false);
     expect(z.object(tool('add_insurance_policy').inputSchema).safeParse({ carrier: 'A', policyNumber: 'P', coverageType: 'other', perOccurrenceLimit: 1, effectiveDate: '2026-01-01', expiryDate: '2027-01-01', documentUrl: 'http://evil.example/x.pdf' }).success).toBe(false);
     expect(z.object(tool('create_waiver').inputSchema).safeParse({ name: 'W', content: 'c', minAge: null }).success).toBe(true);
@@ -289,21 +285,17 @@ describe('complianceTools defs', () => {
     expect(lastCall()).toMatchObject({ method: 'GET', path: '/waivers/agreements', opts: { token: T } });
   });
 
-  it('sign_waiver routes by kind, trims the signature and refuses a blank one', async () => {
-    const blank = await tool('sign_waiver').handler({ kind: 'platform', waiverId: WAIVER, signature: '   ' }, renterCtx);
-    expect(blank.isError).toBe(true);
-    expect(mockBackendRequest).not.toHaveBeenCalled();
+  it('sign_waiver signs nothing: it links by kind, and only reads the waiver to pick the page', async () => {
+    mockBackendRequest.mockResolvedValueOnce({ id: WAIVER, requiredFor: 'renter' });
+    const platform = await tool('sign_waiver').handler({ kind: 'platform', waiverId: WAIVER }, renterCtx);
+    expect(JSON.parse(text(platform))).toMatchObject({ requiresUserConfirmation: true, confirmUrl: 'https://go-splitt.com/waivers' });
+    const vendor = await tool('sign_waiver').handler({ kind: 'vendor', waiverId: WAIVER, bookingId: BOOKING }, renterCtx);
+    expect(JSON.parse(text(vendor))).toMatchObject({ requiresUserConfirmation: true, confirmUrl: `https://go-splitt.com/bookings?b=${BOOKING}&waivers=${BOOKING}` });
+    expect(mockBackendRequest.mock.calls.map(([method, path]) => `${method} ${path}`)).toEqual([`GET /waivers/${WAIVER}`]);
 
-    await tool('sign_waiver').handler({ kind: 'platform', waiverId: WAIVER, signature: ' Jane Q Renter ' }, renterCtx);
-    expect(lastCall()).toMatchObject({ method: 'POST', path: `/waivers/${WAIVER}/agree`, opts: { token: T, body: { signature: 'Jane Q Renter' } } });
-    expect(lastCall().opts.body).not.toHaveProperty('bookingId');
-
-    await tool('sign_waiver').handler({ kind: 'vendor', waiverId: WAIVER, signature: 'Jane Q Renter', bookingId: BOOKING }, renterCtx);
-    expect(lastCall()).toMatchObject({ method: 'POST', path: `/waivers/vendor/${WAIVER}/agree`, opts: { token: T, body: { signature: 'Jane Q Renter', bookingId: BOOKING } } });
-
-    mockBackendRequest.mockRejectedValueOnce(new BackendApiError(400, 'This waiver is not yet approved'));
-    const refused = await tool('sign_waiver').handler({ kind: 'vendor', waiverId: WAIVER, signature: 'Jane Q Renter' }, renterCtx);
-    expect(refused.isError).toBe(true);
-    expect(text(refused)).toBe('This waiver is not yet approved');
+    mockBackendRequest.mockRejectedValueOnce(new BackendApiError(404, 'Waiver not found'));
+    const missing = await tool('sign_waiver').handler({ kind: 'platform', waiverId: WAIVER }, renterCtx);
+    expect(missing.isError).toBe(true);
+    expect(text(missing)).toBe('Not found: Waiver not found');
   });
 });

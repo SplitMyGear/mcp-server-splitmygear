@@ -65,14 +65,69 @@ export function isAllowedRedirectUri(value: string): boolean {
   return isAllowListedRedirect(url);
 }
 
-/** A redirect URI is "verified" when it is loopback or on the operator allow-list. */
-export function isVerifiedRedirectUri(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return isLoopbackHost(url.hostname) || isAllowListedRedirect(url);
-  } catch {
+/**
+ * "splitt" with the look-alike letters and digits a reader would not notice: Cyrillic, Greek, small
+ * capitals, Cherokee, Lisu, letters with a stroke, and 1 or | for l. Everything is lower-cased first.
+ */
+const LOOKALIKE = [
+  's5$\u0455\ua731\uabaa\ua4e2\u0282',
+  'p\u0440\u03c1\u1d18\uabb2\ua4d1\u01a5\u146d',
+  'l1|!i\u0131\u0456\u03b9\u04cf\u029f\u026a\uabae\ua4e1\ua4f2\u0142\u019a\u0269\u01c0\u14aa',
+  'i1|!l\u0131\u0456\u03b9\u04cf\u029f\u026a\ua4f2\u0269\u01c0',
+  't7+\u0442\u03c4\u1d1b\uab72\ua4d4\u0167\u01ad',
+  't7+\u0442\u03c4\u1d1b\uab72\ua4d4\u0167\u01ad',
+].map((letters) => `[${letters}]`).join('');
+const SPLITT_INSIDE = new RegExp(LOOKALIKE);
+const SPLITT_EXACTLY = new RegExp(`^${LOOKALIKE}$`);
+
+/**
+ * Accents and punctuation go first, so "Sp-lítt" reads as what it imitates. Inside one word the
+ * name counts anywhere ("go-splitt.com"). Spread over several words it counts only when those words
+ * spell exactly it ("S p l i t t", "Sp litt"), so "Split Tester" and "Crisp Little App" are names.
+ */
+function readsAsSplitt(name: string): boolean {
+  const words = name
+    .normalize('NFKD').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+    .split(/\s+/)
+    .map((word) => word.replace(/[^\p{L}\p{N}$|!+]/gu, ''))
+    .filter(Boolean);
+  return words.some((word, start) => {
+    if (SPLITT_INSIDE.test(word)) return true;
+    let joined = word;
+    for (let next = start + 1; next < words.length && joined.length < 6; next++) {
+      joined += words[next];
+      if (SPLITT_EXACTLY.test(joined)) return true;
+    }
     return false;
-  }
+  });
+}
+
+/**
+ * The name a client may be shown under, or undefined when it gave none it may use (SPLIT-2171).
+ *
+ * Anyone may register, and the name they type is what the sign-in page asks the user to trust.
+ * Control, bidirectional and other invisible characters are removed, because they can hide or
+ * reorder the rest of the sentence. A name that reads as Splitt itself is not kept at all: this
+ * server has no list of first-party clients, so no registration may carry it.
+ *
+ * The registration itself still succeeds. Some apps put the name the user gave this server into
+ * their own ("<app> (splitt)"), and our guide says to add it as "splitt", so refusing would lock
+ * those people out.
+ * RFC 7591 section 2 lets the server drop metadata it does not accept, and the response shows it.
+ */
+export function displayableClientName(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const clean = raw
+    .normalize('NFKC')
+    // U+2800 is a blank that is not a space.
+    .replace(/[\p{Z}\s\u2800]+/gu, ' ')
+    .replace(/[\p{C}\u034f\u115f\u1160\u3164\ufe00-\ufe0f]/gu, '')
+    // A pile of combining marks would print over the text around it.
+    .replace(/(\p{M}{4})\p{M}+/gu, '$1')
+    .trim();
+  const name = Array.from(clean).slice(0, MAX_NAME_LENGTH).join('').trim();
+  // Checked on the whole text, so a name cannot hide the word past the cut and nothing is judged by half a word.
+  return name && !readsAsSplitt(clean) ? name : undefined;
 }
 
 /** Validate RFC 7591 client metadata and mint a signed client id. */
@@ -114,7 +169,7 @@ export function registerClient(metadata: unknown): RegisteredClient | Registrati
       return { error: 'invalid_client_metadata', error_description: 'response_types may only contain "code"' };
     }
   }
-  const name = typeof m.client_name === 'string' ? m.client_name.trim().slice(0, MAX_NAME_LENGTH) : undefined;
+  const name = displayableClientName(m.client_name);
 
   const record: ClientRecord = {
     ru: redirectUris as string[],
@@ -170,7 +225,8 @@ export function resolveClient(clientId: unknown): RegisteredClient | null {
   if (!record.ru.every((u) => isAllowedRedirectUri(u))) return null;
   return {
     client_id: clientId,
-    client_name: record.n,
+    // Again here, for ids issued before these rules existed.
+    client_name: displayableClientName(record.n),
     redirect_uris: record.ru,
     client_id_issued_at: record.iat,
   };

@@ -96,6 +96,9 @@ authorization server** that fronts the backend's login:
   **Amended by SPLIT-1420:** registration is no longer open. The allow-list is
   mandatory for every non-loopback redirect host — an empty list denies rather
   than permits — and is re-evaluated on each use of a client id.
+  **Amended by SPLIT-2171:** every self-registered client is labelled
+  "unverified", with its redirect host, on both sign-in steps; an allow-listed
+  host proves where the code goes, not who chose the name.
 - `client_id` is mandatory on refresh and revocation; a rejected refresh (400/
   401/403) is `invalid_grant` so clients re-authenticate instead of retrying.
 - Derived keys are bound to the deployment (`MCP_PUBLIC_URL` / `VERCEL_URL`), so

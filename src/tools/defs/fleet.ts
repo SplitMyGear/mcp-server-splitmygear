@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { defineTool, fail, fromResult } from '../registry';
 import { fleetTools as fleet } from '../fleet';
 import { dateError } from '../_shared';
-import { uuid, isoDate, httpsUrl, HHMM, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, token } from './common';
+import { uuid, isoDate, httpsUrl, HHMM, READ, WRITE, DESTRUCTIVE, DESTRUCTIVE_EACH_CALL, token } from './common';
 
 /** Mirrors the backend's MAX_UNIT_YEAR (next year's models ship early). */
 const MAX_UNIT_YEAR = new Date().getFullYear() + 1;
@@ -166,7 +166,7 @@ export const updateFleetUnit = defineTool({
     status: z.enum(FLEET_UNIT_STATUSES).optional().describe('available: bookable; maintenance: temporarily out of service; retired: permanently out of service.'),
     ...unitFields,
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ unitId, ...rest }, ctx) => {
     if (Object.values(rest).every((v) => v === undefined)) return fail('Pass at least one field to update (status, label, serialNumber, notes, departureTimes, ...).');
     return fromResult(await fleet.updateUnit(token(ctx), unitId, rest), withListingRefs);
@@ -208,7 +208,7 @@ export const logUnitMaintenance = defineTool({
       .describe('HTTPS URLs of receipts or photos already uploaded to Splitt (Splitt upload-host URLs only; other hosts are rejected).'),
     performedAt: isoDate('When the work was performed').optional().describe('ISO date/time the work was performed; defaults to now. Must not be in the future.'),
   },
-  annotations: WRITE,
+  annotations: DESTRUCTIVE_EACH_CALL,
   handler: async ({ unitId, ...input }, ctx) => {
     if (!input.description.trim()) return fail('description must not be blank.');
     if (input.cost !== undefined && Math.round(input.cost * 100) !== input.cost * 100) return fail('cost may have at most 2 decimal places.');

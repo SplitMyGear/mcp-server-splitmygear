@@ -225,9 +225,9 @@ describe('vendorExtrasTools defs', () => {
     }
     expect(byName.request_payout.annotations.destructiveHint).toBe(true);
     expect(byName.request_payout.description).toMatch(/confirmation/);
-    for (const n of ['set_auto_approve', 'set_report_subscription', 'refresh_my_trust_score']) {
-      expect(byName[n].annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
-    }
+    expect(byName.set_auto_approve.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, idempotentHint: true });
+    expect(byName.set_report_subscription.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, idempotentHint: true });
+    expect(byName.refresh_my_trust_score.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
     expect(byName.promote_listing.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
     expect(byName.promote_listing.description).toMatch(/Stripe/);
     // Fixed enums come straight from the backend entities.

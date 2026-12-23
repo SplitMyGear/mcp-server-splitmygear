@@ -152,10 +152,11 @@ describe('vendorOnboardingTools defs', () => {
     }
     for (const t of [checkVendorStripeStatus, getVendorAgreement]) expect(t.annotations.readOnlyHint).toBe(true);
     for (const t of [startVendorStripeOnboarding, signVendorAgreement]) expect(t.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
-    for (const t of [applyToBecomeVendor, startVendorOnboarding, completeVendorBusinessProfile, confirmVendorStripe]) {
-      expect(t.annotations.readOnlyHint).toBe(false);
-      expect(t.annotations.destructiveHint).toBe(false);
+    // Filing the application and overwriting the storefront are asked first; re-checking Stripe is not.
+    for (const t of [applyToBecomeVendor, startVendorOnboarding, completeVendorBusinessProfile]) {
+      expect(t.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
     }
+    expect(confirmVendorStripe.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
     expect(applyToBecomeVendor.annotations.idempotentHint).toBe(false);
     expect(signVendorAgreement.description).toMatch(/LEGALLY BINDING/);
     expect(startVendorStripeOnboarding.description).toMatch(/never collect/);

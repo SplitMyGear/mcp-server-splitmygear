@@ -91,9 +91,6 @@ export async function authMiddleware(request: NextRequest): Promise<AuthResult> 
 
   warnIfSigningKeyConfigured();
   const operatorKey = process.env.MCP_API_KEY;
-  if (!operatorKey && !oauthEnabled() && !process.env.MCP_BACKEND_JWT_SECRET) {
-    return { success: false, error: 'Server auth not configured' };
-  }
   if (apiKey && operatorKey && timingSafeEqualStr(apiKey, operatorKey)) {
     return { success: true, role: 'admin', kind: 'operator', scopes: ['read'] };
   }
@@ -129,6 +126,12 @@ export async function authMiddleware(request: NextRequest): Promise<AuthResult> 
     };
   }
 
+  // SPLIT-2171: with no key of its own a deployment has nothing to check but a raw bearer, which the
+  // backend verified above. Before, it refused those too, so unsetting MCP_BACKEND_JWT_SECRET, as
+  // advised, closed a deployment that had no other key.
+  if (!operatorKey && !oauthEnabled() && !process.env.MCP_BACKEND_JWT_SECRET) {
+    return { success: false, error: 'Server auth not configured' };
+  }
   // A non-operator x-api-key with no bearer, or no credentials at all.
   if (apiKey) return { success: false, error: 'No authentication provided', invalidCredentials: true };
   return { success: false, error: 'No authentication provided' };

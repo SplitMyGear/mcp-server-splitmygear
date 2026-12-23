@@ -295,11 +295,11 @@
     },
     {
       "name": "create_handoff_token",
-      "description": "Create handoff token"
+      "description": "Show a handoff code"
     },
     {
       "name": "verify_handoff_token",
-      "description": "Verify handoff token"
+      "description": "Confirm a pickup or return"
     },
     {
       "name": "get_security_status",

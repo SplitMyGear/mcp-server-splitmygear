@@ -161,11 +161,9 @@ describe('accountSecurityTools (backend module)', () => {
     expect(lastCall().opts.body).toEqual({ marketingEmails: false, profilingOptOut: true });
   });
 
-  it('terms status, accept terms (no body fields), resend verification', async () => {
+  it('terms status, resend verification', async () => {
     await accountSecurityTools.getTermsStatus(T);
     expect(lastCall()).toMatchObject({ method: 'GET', path: '/users/tos-status', opts: { token: T } });
-    await accountSecurityTools.acceptTerms(T);
-    expect(lastCall()).toMatchObject({ method: 'POST', path: '/users/accept-terms', opts: { token: T, body: {} } });
     await accountSecurityTools.resendVerificationEmail(T);
     expect(lastCall()).toMatchObject({ method: 'POST', path: '/users/resend-verification', opts: { token: T, body: {} } });
   });
@@ -241,11 +239,12 @@ describe('accountSecurityTools (defs)', () => {
     }
     expect(byName.sign_out_all_sessions.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
     expect(byName.sign_out_all_sessions.description).toMatch(/confirm/i);
-    for (const n of ['set_notification_preference', 'set_email_preferences', 'accept_terms']) {
-      expect(byName[n].annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
-    }
+    expect(byName.set_notification_preference.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, idempotentHint: true });
+    // profilingOptOut clears the interest profile for good.
+    expect(byName.set_email_preferences.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, idempotentHint: true });
+    expect(byName.accept_terms.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
     expect(byName.resend_verification_email.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: false });
-    expect(byName.accept_terms.description).toMatch(/explicitly/);
+    expect(byName.accept_terms.description).toMatch(/does NOT accept anything/);
     expect(byName.get_identity_verification_status.description).toMatch(/out of scope/);
   });
 

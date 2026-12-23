@@ -29,8 +29,9 @@ import type { z } from 'zod';
 import type { PrincipalKind } from '@/middleware/auth';
 import { canActAsVendor, canBookRentals, canManageVendorPayouts, canViewVendorFinance } from '@/lib/roles';
 import { aiUnavailableMessage, isAiUnavailable, type AiText, type Result } from './_shared';
-import { toResultText } from './result-budget';
+import { MAX_RESULT_CHARS, toResultText } from './result-budget';
 import { scrubSecrets } from './secrets';
+import { markUntrustedText, UNTRUSTED_NOTE_CHARS } from './untrusted-text';
 
 export type ToolAccess = 'public' | 'user' | 'renter' | 'vendor' | 'vendor_finance' | 'vendor_owner';
 
@@ -155,10 +156,11 @@ const ACCESS_DENIED: Record<Exclude<ToolAccess, 'public'>, string> = {
 
 /**
  * A successful tool result: compact JSON (or the string as is), within the result budget
- * (see result-budget), with bearer secrets replaced by a note (see secrets).
+ * (see result-budget, less the room for the untrusted-text note), with bearer
+ * secrets replaced by a note (see secrets).
  */
 export function ok(data: unknown): CallToolResult {
-  return { content: [{ type: 'text', text: toResultText(scrubSecrets(data)) }] };
+  return { content: [{ type: 'text', text: toResultText(scrubSecrets(data), MAX_RESULT_CHARS - UNTRUSTED_NOTE_CHARS) }] };
 }
 
 export function fail(message: string, details?: unknown): CallToolResult {
@@ -211,7 +213,7 @@ export function registerTools(server: McpServer, ctx: ToolContext, defs: Readonl
         }
         if (!hasScope(ctx, def.scope)) return fail(scopeDeniedMessage(def.scope, def.name));
         try {
-          return await def.handler(args, ctx);
+          return markUntrustedText(def.name, await def.handler(args, ctx));
         } catch (error) {
           console.error(`[mcp] ${def.name} failed:`, error instanceof Error ? error.message : error);
           return fail(`${def.name} failed unexpectedly. Please try again.`);

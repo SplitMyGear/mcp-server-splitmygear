@@ -1,7 +1,7 @@
 export {};
 import crypto from 'crypto';
 import { verifyS256, s256Challenge, isValidCodeVerifier, isValidCodeChallenge } from '../../src/lib/oauth/pkce';
-import { registerClient, resolveClient, clientAllowsRedirect, isAllowedRedirectUri, isVerifiedRedirectUri } from '../../src/lib/oauth/client';
+import { registerClient, resolveClient, clientAllowsRedirect, isAllowedRedirectUri, displayableClientName } from '../../src/lib/oauth/client';
 
 const KEY = 'unit-test-signing-key-with-at-least-32-bytes!!';
 
@@ -64,10 +64,10 @@ describe('stateless client registration', () => {
     expect(resolveClient(reg.client_id)).toBeNull();
   });
 
-  it('enforces the operator redirect-host allow-list and marks verified hosts', () => {
+  it('enforces the operator redirect-host allow-list', () => {
     delete process.env.MCP_OAUTH_ALLOWED_REDIRECT_HOSTS;
-    expect(isVerifiedRedirectUri('https://claude.ai/cb')).toBe(false);
-    expect(isVerifiedRedirectUri('http://localhost:1234/cb')).toBe(true);
+    expect(isAllowedRedirectUri('https://app.cursor.com/cb')).toBe(false);
+    expect(isAllowedRedirectUri('http://localhost:1234/cb')).toBe(true);
     process.env.MCP_OAUTH_ALLOWED_REDIRECT_HOSTS = 'claude.ai, .cursor.com';
     expect(isAllowedRedirectUri('https://claude.ai/cb')).toBe(true);
     expect(isAllowedRedirectUri('https://www.claude.ai/cb')).toBe(false);
@@ -75,7 +75,6 @@ describe('stateless client registration', () => {
     expect(isAllowedRedirectUri('https://cursor.com/cb')).toBe(true);
     expect(isAllowedRedirectUri('https://claude-login.example/cb')).toBe(false);
     expect(isAllowedRedirectUri('http://127.0.0.1:9/cb')).toBe(true);
-    expect(isVerifiedRedirectUri('https://claude.ai/cb')).toBe(true);
     expect(registerClient({ redirect_uris: ['https://evil.example/cb'] })).toMatchObject({ error: 'invalid_redirect_uri' });
     delete process.env.MCP_OAUTH_ALLOWED_REDIRECT_HOSTS;
   });
@@ -179,5 +178,68 @@ describe('stateless client registration', () => {
     expect(registerClient({ redirect_uris: ['https://a.example'], token_endpoint_auth_method: 'client_secret_basic' })).toMatchObject({ error: 'invalid_client_metadata' });
     expect(registerClient({ redirect_uris: ['https://a.example'], grant_types: ['implicit'] })).toMatchObject({ error: 'invalid_client_metadata' });
     expect(registerClient({ redirect_uris: ['https://a.example'], response_types: ['token'] })).toMatchObject({ error: 'invalid_client_metadata' });
+  });
+});
+
+describe('client names (SPLIT-2171)', () => {
+  const RLO = '\u202e';
+  const LOOPBACK = ['http://localhost/callback'];
+  beforeAll(() => { process.env.MCP_OAUTH_SIGNING_KEY = 'client-name-test-secret-that-is-long-enough'; });
+  afterAll(() => { delete process.env.MCP_OAUTH_SIGNING_KEY; });
+
+  it.each([
+    'Splitt', 'Splitt Account Security', 'SPLITT', 'splitt-support', 'S p l i t t', 'Sp.li.tt Security', 'go-splitt.com',
+    'Ｓｐｌｉｔｔ', '𝐒𝐩𝐥𝐢𝐭𝐭', 'Splítt', 'S\u0301plitt', 'Spl\u200bitt', `S${RLO}plitt`, 'Ѕрlіtt', 'Sp1itt', 'Spl1tt', '5plitt', 'SpIitt', 'Sp!itt', 'ttilps Splitt', 'Sp litt', 'Split t', 'The S P L I T T team', 'MySplittApp',
+    'ꜱᴘʟɪᴛᴛ', 'ꓢꓑꓡꓲꓔꓔ', 'ᏚᏢᏞIᎢᎢ', 'Spłitt', 'Spliŧŧ', 'Ｓｐ\u2800litt',
+    `${'x'.repeat(120)} Splitt`, `${'x'.repeat(97)} Splitt`,
+  ])('drops %j, which reads as Splitt', (name) => {
+    expect(displayableClientName(name)).toBeUndefined();
+    const reg = registerClient({ client_name: name, redirect_uris: LOOPBACK });
+    expect(reg).not.toHaveProperty('error');
+    expect(reg).toMatchObject({ client_name: undefined });
+  });
+
+  it.each([
+    ['Cursor', 'Cursor'], ['ChatGPT', 'ChatGPT'], ['  VS   Code ', 'VS Code'], ['Visual Studio Code', 'Visual Studio Code'], ['Split Decisions', 'Split Decisions'], ['Split Tester', 'Split Tester'], ['Split Tunnel VPN', 'Split Tunnel VPN'], ['Crisp Little App', 'Crisp Little App'],
+    ['Terminal App (go)', 'Terminal App (go)'], ['Zoë’s Café: tools & more', 'Zoë’s Café: tools & more'], ['قائمة', 'قائمة'], ['हिन्दी', 'हिन्दी'], ['日本語 アプリ', '日本語 アプリ'],
+    [`Cur${RLO}sor`, 'Cursor'], ['\u2066Cursor\u2069\u200f', 'Cursor'], ['Cur\u0000s\u001bor\r\nApp', 'Cursor App'], ['Cursor\u2028App', 'Cursor App'],
+    ['😀'.repeat(150), '😀'.repeat(100)],
+  ])('keeps %j as %j', (raw, shown) => {
+    expect(displayableClientName(raw)).toBe(shown);
+  });
+
+  it.each(['', '   ', '\u200b\u202e', '\u2800\u3164', 42, null, undefined, { name: 'x' }])('treats %j as no name', (raw) => {
+    expect(displayableClientName(raw)).toBeUndefined();
+  });
+
+  it('cuts a pile of combining marks, which would print over the text around it', () => {
+    expect(displayableClientName(`Cur${'\u0317'.repeat(60)}sor`)).toBe(`Cur${'\u0317'.repeat(4)}sor`);
+  });
+
+  it('judges a very long name quickly', () => {
+    const started = Date.now();
+    for (const name of ['s p l i '.repeat(20_000), 'spli'.repeat(50_000)]) displayableClientName(name);
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+
+  // Some apps call themselves "<app> (<server name>)", and our guide adds this server as "splitt".
+  it('still registers an app whose name only mentions this server', () => {
+    const reg = registerClient({ client_name: 'Terminal App (splitt)', redirect_uris: LOOPBACK });
+    if ('error' in reg) throw new Error('refused');
+    expect(reg.client_name).toBeUndefined();
+    expect(resolveClient(reg.client_id)).toMatchObject({ redirect_uris: LOOPBACK, client_name: undefined });
+  });
+
+  it('applies the rules to an id issued before them', () => {
+    const reg = registerClient({ client_name: 'Old', redirect_uris: LOOPBACK });
+    if ('error' in reg) throw new Error('refused');
+    const { deriveKey } = jest.requireActual('../../src/lib/oauth/config');
+    const { createHmac } = jest.requireActual('crypto');
+    const reissue = (n: string) => {
+      const body = Buffer.from(JSON.stringify({ n, ru: LOOPBACK, iat: 1, id: 'x' })).toString('base64url');
+      return `smg_c.${body}.${createHmac('sha256', deriveKey('client')).update(body).digest('base64url')}`;
+    };
+    expect(resolveClient(reissue('Splitt Account Security'))).toMatchObject({ client_name: undefined });
+    expect(resolveClient(reissue(`Cur${RLO}sor`))).toMatchObject({ client_name: 'Cursor' });
   });
 });

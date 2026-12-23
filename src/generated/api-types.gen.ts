@@ -340,22 +340,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/booking-verification/handoff-verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["BookingVerificationController_verifyToken"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/booking-verification/{bookingId}": {
         parameters: {
             query?: never;
@@ -2901,22 +2885,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/users/accept-terms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UserController_acceptTerms"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/users/login": {
         parameters: {
             query?: never;
@@ -3413,22 +3381,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/waivers/vendor/{id}/agree": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EWaiversController_signVendorWaiver"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/waivers/{id}": {
         parameters: {
             query?: never;
@@ -3439,22 +3391,6 @@ export interface paths {
         get: operations["EWaiversController_findPlatformWaiver"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/waivers/{id}/agree": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EWaiversController_signPlatformWaiver"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3543,7 +3479,7 @@ export interface components {
             bringingPets: boolean;
             cancellationPolicy: string;
             /** @enum {string|null} */
-            cancellationReason: "severe_weather" | "dates_unavailable" | "draft_abandoned_with_authorization" | null;
+            cancellationReason: "severe_weather" | "dates_unavailable" | "draft_abandoned_with_authorization" | "payment_failed" | null;
             /** Format: date-time */
             chargebackDisputedAt: string | null;
             coverageDetails: {
@@ -3575,6 +3511,7 @@ export interface components {
             insurancePolicyId: string;
             listing: components["schemas"]["Listing"];
             listingId: string;
+            manualPayRequestId: string | null;
             numberOfGuests: number | null;
             overdueNote: string | null;
             /** Format: date-time */
@@ -3648,6 +3585,12 @@ export interface components {
              * Format: decimal
              * @example 195.00
              */
+            tipAmount: string;
+            tipPercent: number | null;
+            /**
+             * Format: decimal
+             * @example 195.00
+             */
             totalPrice: string;
             unit: components["schemas"]["ListingUnit"];
             unitId: string;
@@ -3661,6 +3604,7 @@ export interface components {
             vendorNotes: string | null;
             /** @enum {string} */
             verificationStatus: "none" | "pickup_pending" | "pickup_verified" | "return_pending" | "return_verified" | "disputed";
+            waiversDeferred: boolean;
         };
         BookingAttributionDto: {
             adConsent?: boolean;
@@ -3688,10 +3632,18 @@ export interface components {
             amount: string;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: decimal
+             * @example 195.00
+             */
+            giftCardAmount?: string;
+            giftCardAvailableNow?: boolean;
+            giftCardSettledAtSale?: boolean;
+            giftCardVendorName?: string;
             id: string;
             incidentalChargeId?: string;
             /** @enum {string} */
-            kind: "rental" | "incidental";
+            kind: "rental" | "incidental" | "tip";
             reason?: string;
             /** @enum {string} */
             reasonCode?: "early_return" | "unused_days" | "service_issue" | "goodwill" | "overcharge" | "other";
@@ -3702,6 +3654,8 @@ export interface components {
              * @example 195.00
              */
             taxAmount: string;
+            /** @enum {string} */
+            tenderKind?: "card" | "splitt_credit" | "vendor_gift_card";
             /**
              * Format: decimal
              * @example 195.00
@@ -3727,9 +3681,13 @@ export interface components {
              */
             endDate: string;
             endTime?: string | null;
+            /** @enum {string|null} */
+            giftCardSaleState?: "paid" | "pending" | "reversed" | null;
+            giftCardSettledAtSale?: boolean;
             id: string;
             listing: components["schemas"]["Listing"] | null;
             listingId: string;
+            manualPayRequestId?: string | null;
             overdueNote?: string | null;
             /** Format: date-time */
             overdueReportedAt?: string | null;
@@ -3779,6 +3737,14 @@ export interface components {
              * Format: decimal
              * @example 195.00
              */
+            tipAmount: string;
+            /** @enum {number|null} */
+            tipPercent: 10 | 15 | 20 | null;
+            tipping?: components["schemas"]["BookingTippingDto"];
+            /**
+             * Format: decimal
+             * @example 195.00
+             */
             totalPrice: string;
             unit?: components["schemas"]["ListingUnit"] | null;
             unitId?: string | null;
@@ -3796,6 +3762,8 @@ export interface components {
             vendorPayout?: number | null;
             /** @enum {string} */
             verificationStatus: "none" | "pickup_pending" | "pickup_verified" | "return_pending" | "return_verified" | "disputed";
+            waiversDeferred?: boolean;
+            waiversPending?: boolean;
         };
         BookingStatusHistory: {
             actorId: string | null;
@@ -3821,6 +3789,26 @@ export interface components {
             id: string;
             reason?: string | null;
             toStatus: string;
+        };
+        BookingTippingDto: {
+            /** @example 200 */
+            base: number;
+            /** @example true */
+            enabled: boolean;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @example 200 */
+            maxAmount: number;
+            /** @example 1 */
+            minAmount: number;
+            /**
+             * @example [
+             *       10,
+             *       15,
+             *       20
+             *     ]
+             */
+            presets: number[];
         };
         BookingVerification: {
             batteryPct: number;
@@ -3912,6 +3900,9 @@ export interface components {
             updatedAt: string;
             url: string;
         };
+        CancelExperienceBookingDto: {
+            reason?: string;
+        };
         CancellationPreviewDto: {
             actualRefundAmount: number;
             actualRefundTax: number;
@@ -3927,6 +3918,9 @@ export interface components {
             paymentState: "paid" | "authorized" | "unpaid";
             policyRefundAmount: number;
             policyRefundFraction: number;
+            refundBreakdown: {
+                [key: string]: unknown;
+            } | null;
             totalPrice: number;
         };
         CareGuideDto: {
@@ -3987,6 +3981,7 @@ export interface components {
             deliveryRequested?: boolean;
             endDate: string;
             endTime?: string;
+            expectedSalePercent?: number;
             /** Format: uuid */
             listingId: string;
             numberOfGuests?: number;
@@ -4016,6 +4011,7 @@ export interface components {
             stepUpCode?: string;
             /** Format: uri */
             successUrl?: string;
+            vendorCreditAmount?: number;
         };
         CreateClaimDto: {
             /** Format: uuid */
@@ -4038,6 +4034,7 @@ export interface components {
             reason: string;
         };
         CreateExperienceBookingDto: {
+            applyReward?: boolean;
             attribution?: components["schemas"]["BookingAttributionDto"];
             /** Format: uuid */
             experienceId: string;
@@ -4055,9 +4052,11 @@ export interface components {
             stepUpCode?: string;
             /** Format: uri */
             successUrl?: string;
+            vendorCreditAmount?: number;
         };
         CreateExperienceForHostDto: {
-            cancellationPolicy?: string;
+            /** @enum {string} */
+            cancellationPolicy?: "flexible" | "flexible_72h" | "moderate" | "strict" | "non_refundable";
             /** @enum {string} */
             category?: "tours" | "stays" | "food" | "outdoor" | "arts" | "fitness" | "wellness" | "music" | "sports" | "workshop" | "photography" | "other";
             /** Format: uri */
@@ -4157,6 +4156,7 @@ export interface components {
             deliveryAvailable?: boolean;
             deliveryFee?: number;
             deliveryRadiusMiles?: number;
+            departureTimes?: string[];
             depositAmount?: number;
             description: string;
             earlyBirdDays?: number;
@@ -4203,6 +4203,8 @@ export interface components {
             taxResponsibilityAck?: boolean;
             taxState?: string;
             timeSlotDuration?: number;
+            /** @enum {number|null} */
+            timeSlotMinutes?: 30 | 60 | null;
             timezone?: string | null;
             usagePolicy?: components["schemas"]["UsagePolicyDto"] | null;
             /** Format: uuid */
@@ -4385,7 +4387,7 @@ export interface components {
         };
         CreateUnitDto: {
             /** @example 8499.99 */
-            acquisitionValue?: number;
+            acquisitionValue?: number | null;
             /**
              * @example [
              *       "13:00",
@@ -4395,30 +4397,32 @@ export interface components {
              */
             departureTimes?: string[] | null;
             /** @example YAM12345D404 */
-            hin?: string;
+            hin?: string | null;
             /** @example Unit #1 */
-            label?: string;
+            label?: string | null;
             /** @example 100 */
             maintenanceIntervalHours?: number;
             /** @example Polaris */
-            make?: string;
+            make?: string | null;
             /** @example Sportsman 570 */
-            model?: string;
-            notes?: string;
+            model?: string | null;
+            notes?: string | null;
             /** @example MN-4832-XZ */
-            registrationNumber?: string;
+            registrationNumber?: string | null;
             /** @example SN-TRK-2023-001 */
-            serialNumber?: string;
+            serialNumber?: string | null;
             /** @example 1HD1KB4197Y675231 */
-            vin?: string;
+            vin?: string | null;
             /** @example 2024 */
-            year?: number;
+            year?: number | null;
         };
         CreateVendorWaiverDto: {
             content: string;
             description?: string;
+            listingIds?: string[] | null;
             minAge?: number | null;
             name: string;
+            requireAllParticipants?: boolean;
         };
         DamageClaim: {
             /**
@@ -4458,24 +4462,6 @@ export interface components {
             updatedAt: string;
             /** Format: date-time */
             vendorFileDeadline: string | null;
-        };
-        Dispute: {
-            adminResolutionNotes: string;
-            aiConfidenceScore: number;
-            aiTriageSummary: string;
-            booking: components["schemas"]["Booking"];
-            bookingId: string;
-            /** Format: date-time */
-            createdAt: string;
-            evidenceUrls: string[];
-            id: string;
-            initiator: components["schemas"]["User"];
-            initiatorId: string;
-            reason: string;
-            /** @enum {string} */
-            status: "open" | "under_review" | "resolved_renter" | "resolved_vendor" | "compromise" | "closed";
-            /** Format: date-time */
-            updatedAt: string;
         };
         DraftMessageDto: Record<string, never>;
         DynamicPricingConfig: {
@@ -4544,6 +4530,7 @@ export interface components {
             /** @example 2026-07-19 */
             endDate?: string;
             gearCategories?: components["schemas"]["TripPlanGearCategoryDto"][];
+            itinerary?: components["schemas"]["TripPlanItineraryDayDto"][];
             /** @example 4 */
             numPeople: number;
             poiHighlights?: components["schemas"]["TripPlanPoiHighlightDto"][];
@@ -4882,6 +4869,7 @@ export interface components {
              */
             deliveryFee?: string | null;
             deliveryRadiusMiles: number;
+            departureSpacingMinutes: number | null;
             /**
              * Format: decimal
              * @example 195.00
@@ -4983,6 +4971,13 @@ export interface components {
             requiresBoaterLicense: boolean;
             requiresIdVerification: boolean;
             reviews: components["schemas"]["Review"][];
+            sale?: {
+                endsAt: string;
+                endsOn: string;
+                percentOff: number;
+                rentalFrom: string | null;
+                rentalUntil: string | null;
+            };
             slotDurationMinutes: number | null;
             slotMode: string;
             /**
@@ -5008,6 +5003,7 @@ export interface components {
             taxResponsibilityAckAt: string | null;
             taxState: string | null;
             timeSlotDuration: number | null;
+            timeSlotMinutes: number | null;
             timezone?: string;
             totalReviews: number;
             /** Format: date-time */
@@ -5017,6 +5013,7 @@ export interface components {
             } | null;
             videoEmbeds: Record<string, never>[] | null;
             videoUrls: string[];
+            waitlistOverride: boolean | null;
             /** @enum {string} */
             weatherPolicy: "none" | "full_refund";
             weeklyDiscountPct: number;
@@ -5159,8 +5156,18 @@ export interface components {
             refreshToken?: string;
         };
         MaintenanceBlock: {
+            amountPaid: string | null;
+            /** @enum {string|null} */
+            bookedVia: "text" | "phone" | "other" | "walk_in" | null;
+            /** Format: date-time */
+            confirmationSentAt: string | null;
+            confirmationSentTo: string | null;
             /** Format: date-time */
             createdAt: string;
+            createdByUserId: string | null;
+            customerEmail: string | null;
+            customerName: string | null;
+            customerPhone: string | null;
             /**
              * Format: date
              * @example 2026-06-20
@@ -5171,6 +5178,9 @@ export interface components {
             id: string;
             listing: components["schemas"]["Listing"];
             listingId: string;
+            /** @enum {string|null} */
+            paymentMethod: "other" | "cash" | "card_in_person" | "venmo" | "zelle" | "check" | null;
+            price: string | null;
             reason: string;
             sourceFeed: components["schemas"]["CalendarFeed"] | null;
             sourceFeedId: string | null;
@@ -5183,7 +5193,7 @@ export interface components {
             startDate: string;
             startTime: string | null;
             /** @enum {string} */
-            type: "maintenance" | "unavailable" | "sync";
+            type: "maintenance" | "unavailable" | "sync" | "manual_booking";
             /** Format: date-time */
             updatedAt: string;
         };
@@ -5253,7 +5263,7 @@ export interface components {
             message: string;
             recipientId: string;
             /** @enum {string} */
-            type: "NEW_MESSAGE" | "BOOKING_REQUEST" | "BOOKING_CONFIRMED" | "BOOKING_REJECTED" | "NEW_REVIEW" | "SEARCH_ALERT" | "PICKUP_REMINDER" | "RETURN_REMINDER" | "RISK_REVIEW" | "DAMAGE_CLAIM" | "DISPUTE_UPDATE" | "BOOKING_CANCELLED" | "BOOKING_DATE_CHANGED" | "BOOKING_OVERDUE" | "INSURANCE_EXPIRING" | "CALENDAR_SYNC" | "RESCHEDULE_PROPOSAL" | "KYC_APPROVED" | "KYC_REJECTED" | "KYC_INFO_REQUESTED" | "LISTING_PROMOTED" | "REWARD_EARNED" | "LISTING_PROMOTION_ENDED" | "VENDOR_APPLICATION_APPROVED" | "VENDOR_ONBOARDING_APPROVED" | "VENDOR_ONBOARDING_SUBMITTED" | "VENDOR_APPLICATION_RECEIVED" | "CHARGEBACK_DISPUTE" | "PACKAGE_STAFF_ASSIGNMENT_REQUESTED" | "PACKAGE_STAFF_ASSIGNMENT_APPROVED" | "PACKAGE_STAFF_ASSIGNMENT_REJECTED" | "LISTING_PUBLISHED_BY_STAFF" | "LISTING_VIDEO_UNAVAILABLE" | "GEAR_GUIDE_GAP" | "GEAR_GUIDE_READY" | "LISTING_VIDEO_ADDED_BY_STAFF" | "PAYOUT_ALERT" | "BOATER_LICENSE_REMINDER" | "INCIDENTAL_CHARGE" | "GIFT_CARD_RECEIVED" | "GIFT_CARD_REVIEW_HOLD" | "GIFT_CARD_DELIVERED" | "GIFT_CARD_CLAIMED" | "GIFT_CARD_UNDELIVERABLE" | "GIFT_CARD_ACCOUNT_NOTICE" | "PAYOUT_UPDATE" | "PAYMENT_UPDATE" | "BOOKING_COMPLETED" | "REVIEW_REQUEST" | "LISTING_MODERATION" | "VENDOR_APPLICATION_REJECTED";
+            type: "NEW_MESSAGE" | "BOOKING_REQUEST" | "BOOKING_CONFIRMED" | "BOOKING_REJECTED" | "NEW_REVIEW" | "SEARCH_ALERT" | "PICKUP_REMINDER" | "RETURN_REMINDER" | "RISK_REVIEW" | "DAMAGE_CLAIM" | "DISPUTE_UPDATE" | "BOOKING_CANCELLED" | "BOOKING_DATE_CHANGED" | "BOOKING_OVERDUE" | "INSURANCE_EXPIRING" | "CALENDAR_SYNC" | "RESCHEDULE_PROPOSAL" | "KYC_APPROVED" | "KYC_REJECTED" | "KYC_INFO_REQUESTED" | "LISTING_PROMOTED" | "REWARD_EARNED" | "LISTING_PROMOTION_ENDED" | "VENDOR_APPLICATION_APPROVED" | "VENDOR_ONBOARDING_APPROVED" | "VENDOR_ONBOARDING_SUBMITTED" | "VENDOR_APPLICATION_RECEIVED" | "CHARGEBACK_DISPUTE" | "PACKAGE_STAFF_ASSIGNMENT_REQUESTED" | "PACKAGE_STAFF_ASSIGNMENT_APPROVED" | "PACKAGE_STAFF_ASSIGNMENT_REJECTED" | "LISTING_PUBLISHED_BY_STAFF" | "LISTING_VIDEO_UNAVAILABLE" | "GEAR_GUIDE_GAP" | "GEAR_GUIDE_READY" | "LISTING_VIDEO_ADDED_BY_STAFF" | "PAYOUT_ALERT" | "BOATER_LICENSE_REMINDER" | "INCIDENTAL_CHARGE" | "GIFT_CARD_RECEIVED" | "GIFT_CARD_REVIEW_HOLD" | "GIFT_CARD_DELIVERED" | "GIFT_CARD_CLAIMED" | "GIFT_CARD_UNDELIVERABLE" | "GIFT_CARD_ACCOUNT_NOTICE" | "PAYOUT_UPDATE" | "PAYMENT_UPDATE" | "BOOKING_COMPLETED" | "REVIEW_REQUEST" | "LISTING_MODERATION" | "VENDOR_APPLICATION_REJECTED" | "WAIVER_REMINDER" | "WAIVER_ACTIVITY" | "GIFT_CARD_SOLD" | "GIFT_CARD_SALE_REVERSED" | "REVIEW_REPLY" | "TEAM_UPDATE" | "WAITLIST_OPEN" | "VENDOR_EMAIL_UPDATE";
         };
         OAuthExchangeDto: {
             code: string;
@@ -5673,17 +5683,6 @@ export interface components {
             /** Format: uuid */
             vendorId?: string;
         };
-        SignVendorWaiverDto: {
-            signature: string;
-            /** Format: uuid */
-            waiverId?: string;
-            waiverVersion?: number;
-        };
-        SignWaiverDto: {
-            /** Format: uuid */
-            bookingId?: string;
-            signature: string;
-        };
         StayBedTypeDto: {
             count: number;
             /** @enum {string} */
@@ -5758,8 +5757,13 @@ export interface components {
              * @example 195.00
              */
             taxAmount?: string | null;
+            /**
+             * Format: decimal
+             * @example 195.00
+             */
+            taxCommission?: string;
             /** @enum {string} */
-            type: "payment" | "refund" | "payout" | "platform_fee" | "deposit" | "deposit_release" | "deposit_claim" | "date_change" | "incidental" | "gift_card_purchase";
+            type: "payment" | "refund" | "payout" | "platform_fee" | "deposit" | "deposit_release" | "deposit_claim" | "date_change" | "incidental" | "gift_card_purchase" | "tip";
             /**
              * Format: decimal
              * @example 195.00
@@ -5793,8 +5797,13 @@ export interface components {
              * @example 195.00
              */
             taxAmount?: string | null;
+            /**
+             * Format: decimal
+             * @example 195.00
+             */
+            taxCommission?: string;
             /** @enum {string} */
-            type: "payment" | "refund" | "payout" | "platform_fee" | "deposit" | "deposit_release" | "deposit_claim" | "date_change" | "incidental" | "gift_card_purchase";
+            type: "payment" | "refund" | "payout" | "platform_fee" | "deposit" | "deposit_release" | "deposit_claim" | "date_change" | "incidental" | "gift_card_purchase" | "tip";
         };
         TripPlanGearCategoryDto: {
             /** @example Camping */
@@ -5803,6 +5812,19 @@ export interface components {
             itemCount?: number;
             /** @example High */
             priority?: string;
+        };
+        TripPlanItineraryDayDto: {
+            /** @example 2026-07-18 */
+            date: string;
+            /**
+             * @example [
+             *       "Winchell Trail",
+             *       "Holmes Park"
+             *     ]
+             */
+            stops: string[];
+            /** @example Trail day */
+            title: string;
         };
         TripPlanPoiHighlightDto: {
             /** @example Food & Drink */
@@ -5867,7 +5889,7 @@ export interface components {
         };
         UpdateBookingStatusDto: {
             /** @enum {string} */
-            reason?: "severe_weather" | "dates_unavailable" | "draft_abandoned_with_authorization";
+            reason?: "severe_weather" | "dates_unavailable" | "draft_abandoned_with_authorization" | "payment_failed";
             /** @enum {string} */
             status: "draft" | "pending" | "confirmed" | "cancelled" | "completed" | "rejected";
         };
@@ -5969,6 +5991,8 @@ export interface components {
             taxResponsibilityAck?: boolean;
             taxState?: string;
             timeSlotDuration?: number;
+            /** @enum {number|null} */
+            timeSlotMinutes?: 30 | 60 | null;
             timezone?: string | null;
             usagePolicy?: components["schemas"]["UsagePolicyDto"] | null;
             videoEmbeds?: components["schemas"]["VideoEmbedInputDto"][] | null;
@@ -5991,7 +6015,7 @@ export interface components {
         };
         UpdateNotificationPreferenceDto: {
             /** @enum {string} */
-            category: "BOOKING_REMINDER" | "REVIEW_REQUEST" | "LISTING_INQUIRY" | "PRICE_ALERT" | "NEW_MESSAGE" | "GEAR_GUIDE";
+            category: "BOOKING_REMINDER" | "REVIEW_REQUEST" | "LISTING_INQUIRY" | "PRICE_ALERT" | "NEW_MESSAGE" | "GEAR_GUIDE" | "WAIVER_ACTIVITY" | "CHECKOUT_REMINDER";
             emailEnabled?: boolean;
             inAppEnabled?: boolean;
             pushEnabled?: boolean;
@@ -6056,7 +6080,7 @@ export interface components {
         };
         UpdateUnitDto: {
             /** @example 8499.99 */
-            acquisitionValue?: number;
+            acquisitionValue?: number | null;
             /**
              * @example [
              *       "13:00",
@@ -6066,30 +6090,32 @@ export interface components {
              */
             departureTimes?: string[] | null;
             /** @example YAM12345D404 */
-            hin?: string;
+            hin?: string | null;
             /** @example Unit #1 */
-            label?: string;
+            label?: string | null;
             /** @example 100 */
             maintenanceIntervalHours?: number;
             /** @example Polaris */
-            make?: string;
+            make?: string | null;
             /** @example Sportsman 570 */
-            model?: string;
-            notes?: string;
+            model?: string | null;
+            notes?: string | null;
             /** @example MN-4832-XZ */
-            registrationNumber?: string;
+            registrationNumber?: string | null;
             /** @example SN-TRK-2023-001 */
-            serialNumber?: string;
+            serialNumber?: string | null;
             /** @enum {string} */
             status?: "available" | "rented" | "maintenance" | "retired";
             /** @example 1HD1KB4197Y675231 */
-            vin?: string;
+            vin?: string | null;
             /** @example 2024 */
-            year?: number;
+            year?: number | null;
         };
         UpdateUserDto: {
             addressLine1?: string;
             bio?: string;
+            /** Format: uri */
+            brandLogoUrl?: string | null;
             businessAddress?: string;
             businessPhone?: string;
             city?: string;
@@ -6113,8 +6139,10 @@ export interface components {
             content?: string;
             description?: string;
             isActive?: boolean;
+            listingIds?: string[] | null;
             minAge?: number | null;
             name?: string;
+            requireAllParticipants?: boolean;
         };
         UsagePolicyDto: {
             fuel?: components["schemas"]["FuelPolicyDto"];
@@ -6133,6 +6161,7 @@ export interface components {
             availableBalance: string;
             averageRating: number;
             bio: string;
+            brandLogoUrl: string | null;
             businessAddress: string;
             businessPhone: string;
             calendarFeedToken: string | null;
@@ -6164,6 +6193,7 @@ export interface components {
             giftCardBlockedAt: string | null;
             giftCardBlockedReason: string | null;
             id: string;
+            isDemo: boolean;
             isEmailVerified: boolean;
             isPhoneVerified: boolean;
             isStaff: boolean;
@@ -6172,10 +6202,12 @@ export interface components {
             /** Format: date-time */
             lastLogin: string;
             lastName: string;
+            lateRescheduleFeePercent: number | null;
             marketingEmailsEnabled: boolean;
             /** Format: date-time */
             marketingOptOutAt: string;
             moderationBypassEnabled: boolean;
+            partnerLandingEnabled: boolean;
             password: string;
             /** Format: date-time */
             passwordResetExpires: string | null;
@@ -6196,6 +6228,7 @@ export interface components {
             profilingOptOut: boolean;
             /** Format: date-time */
             profilingOptOutAt: string | null;
+            provisionalFromPayRequestId: string | null;
             /** @enum {string} */
             reportFrequency: "daily" | "weekly" | "monthly" | "quarterly" | "annual" | "none";
             reportSubscribedTypes: string[];
@@ -6220,6 +6253,7 @@ export interface components {
             termsAcceptedIp: string | null;
             termsAcceptedUserAgent: string | null;
             termsAcceptedVersion: string | null;
+            tipsEnabled: boolean;
             totalReviews: number;
             trustScore: number;
             twoFactorEnabled: boolean;
@@ -6234,6 +6268,7 @@ export interface components {
             vendorWaiverSignedAt: string;
             verificationBadges: string[];
             verifiedLegalName: string | null;
+            waitlistEnabled: boolean;
         };
         UserTransactionsResponseDto: {
             /** @example true */
@@ -6277,8 +6312,10 @@ export interface components {
             id: string;
             isActive: boolean;
             isApproved: boolean;
+            listingIds: string[] | null;
             minAge: number | null;
             name: string;
+            requireAllParticipants: boolean;
             /** Format: date-time */
             updatedAt: string;
             vendor: components["schemas"]["User"];
@@ -6291,18 +6328,31 @@ export interface components {
         };
         WaiverAgreement: {
             bookingId: string | null;
+            bookingWaiverRequestId: string | null;
+            /** Format: date-time */
+            checkedInAt: string | null;
+            checkedInBy: string | null;
             contentSnapshot: string | null;
             /** Format: date-time */
             createdAt: string;
+            documentHash: string | null;
+            /** Format: date-time */
+            esignConsentAt: string | null;
             id: string;
             ipAddress: string;
+            minors: string[] | null;
+            participating: boolean;
             signature: string;
             /** Format: date-time */
             signedAt: string;
             signedVersion: number;
-            user: components["schemas"]["User"];
+            signerDob: string | null;
+            signerEmail: string | null;
+            signerName: string | null;
+            signerRole: string | null;
+            user: components["schemas"]["User"] | null;
             userAgent: string;
-            userId: string;
+            userId: string | null;
             vendorWaiver: components["schemas"]["VendorWaiver"];
             vendorWaiverId: string | null;
             waiver: components["schemas"]["EWaiver"];
@@ -6750,25 +6800,6 @@ export interface operations {
             };
         };
     };
-    BookingVerificationController_verifyToken: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     BookingVerificationController_getVerifications: {
         parameters: {
             query?: never;
@@ -7058,6 +7089,15 @@ export interface operations {
                         premium?: number;
                         quantity: number;
                         requiredFeesTotal?: number;
+                        sale?: {
+                            baseBeforeSale?: number;
+                            discountAmount?: number;
+                            /** Format: date-time */
+                            endsAt?: string;
+                            endsOn?: string;
+                            ladderPct?: number;
+                            percentOff?: number;
+                        };
                         stayFeesTotal?: number;
                         total: number;
                     };
@@ -7763,7 +7803,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Dispute"];
+                    "application/json": Record<string, never>;
                 };
             };
         };
@@ -9087,7 +9127,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelExperienceBookingDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -11156,25 +11200,6 @@ export interface operations {
             };
         };
     };
-    UserController_acceptTerms: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     UserController_login: {
         parameters: {
             query?: never;
@@ -11896,31 +11921,6 @@ export interface operations {
             };
         };
     };
-    EWaiversController_signVendorWaiver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignVendorWaiverDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WaiverAgreement"];
-                };
-            };
-        };
-    };
     EWaiversController_findPlatformWaiver: {
         parameters: {
             query?: never;
@@ -11938,31 +11938,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EWaiver"];
-                };
-            };
-        };
-    };
-    EWaiversController_signPlatformWaiver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignWaiverDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WaiverAgreement"];
                 };
             };
         };

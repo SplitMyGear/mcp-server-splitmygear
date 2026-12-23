@@ -9,7 +9,7 @@
 import { z } from 'zod';
 import { defineTool, fail, fromResult } from '../registry';
 import { vendorExtrasApi, REPORT_FREQUENCIES, REPORT_TYPES, SPONSOR_TIERS } from '../vendor-extras';
-import { uuid, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, token } from './common';
+import { uuid, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, DESTRUCTIVE_EACH_CALL, token } from './common';
 
 // SPLIT-1608: the old shared note said every seat may change these. Auto-approve
 // needs the pricing capability, and report emails are stored per seat.
@@ -29,7 +29,7 @@ export const setAutoApprove = defineTool({
   access: 'vendor',
   scope: 'vendor_bookings',
   inputSchema: { enabled: z.boolean().describe('true: auto-confirm new bookings on all listings; false: require manual acceptance.') },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ enabled }, ctx) => fromResult(await vendorExtrasApi.setAutoApprove(token(ctx), enabled)),
 });
 
@@ -60,7 +60,7 @@ export const setReportSubscription = defineTool({
     frequency: z.enum(REPORT_FREQUENCIES).optional().describe('How often the report email goes out; "none" turns it off.'),
     subscribedTypes: z.array(z.enum(REPORT_TYPES)).max(REPORT_TYPES.length).optional().describe('Report sections to include; "all" covers everything.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ frequency, subscribedTypes }, ctx) => {
     if (frequency === undefined && subscribedTypes === undefined) return fail('Pass frequency and/or subscribedTypes.');
     return fromResult(await vendorExtrasApi.updateReportSubscription(token(ctx), { frequency, subscribedTypes }));
@@ -126,7 +126,7 @@ export const requestPayout = defineTool({
   },
   // SPLIT-2171: this one still writes. The web payouts page shows balances and history but has no way to request
   // a payout, so a confirmUrl would be a dead end. The money can only go to the vendor's own connected account.
-  annotations: DESTRUCTIVE,
+  annotations: DESTRUCTIVE_EACH_CALL,
   handler: async ({ amount, description }, ctx) => fromResult(await vendorExtrasApi.requestPayout(token(ctx), { amount, description })),
 });
 

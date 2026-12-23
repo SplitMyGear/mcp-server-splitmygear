@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { defineTool, fail, fromResult } from '../registry';
 import { pricingRulesApi } from '../pricing-rules';
 import { dateError, dateRangeError } from '../_shared';
-import { uuid, isoDate, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, LISTING_CATEGORIES, token } from './common';
+import { uuid, isoDate, READ, WRITE, DESTRUCTIVE, DESTRUCTIVE_EACH_CALL, LISTING_CATEGORIES, token } from './common';
 
 const STAFF_NOTE = 'Vendor owner and manager seats can change pricing; vendor_staff seats cannot (Splitt returns 403).';
 /**
@@ -152,7 +152,7 @@ export const updateRateRule = defineTool({
     endDate: isoDate('New EXCLUSIVE end (first day the rule no longer applies to)').optional(),
     ...rateRuleFields,
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ ruleId, ...input }, ctx) => {
     if (Object.values(input).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     if (input.startDate !== undefined && input.endDate !== undefined) {
@@ -195,7 +195,7 @@ export const applyStarterSeasons = defineTool({
     year: z.number().int().min(2000).max(2200).describe('Calendar year to generate the pack for (current year up to 3 years ahead).'),
     replaceExisting: z.boolean().optional().describe('Delete this listing\'s existing starter rules for that year first (default false).'),
   },
-  annotations: WRITE,
+  annotations: DESTRUCTIVE_EACH_CALL,
   handler: async ({ listingId, year, replaceExisting }, ctx) => {
     const currentYear = new Date().getUTCFullYear();
     if (year < currentYear || year > currentYear + STARTER_SEASON_YEARS_AHEAD) {
@@ -243,7 +243,7 @@ export const setDynamicPricingConfig = defineTool({
     applyLengthDiscounts: z.boolean().optional().describe('Discount longer rentals.'),
     applyWeatherAdjustments: z.boolean().optional(),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ listingId, ...input }, ctx) => {
     if (Object.values(input).every((v) => v === undefined)) return fail('Pass at least one setting to change.');
     if (typeof input.minPrice === 'number' && typeof input.maxPrice === 'number' && input.minPrice > input.maxPrice) return fail('minPrice must not exceed maxPrice.');

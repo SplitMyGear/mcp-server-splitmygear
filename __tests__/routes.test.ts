@@ -309,7 +309,9 @@ describe('routeTools defs', () => {
       }
     }
     const destructive = routeTools.filter((t) => t.annotations.destructiveHint).map((t) => t.name).sort();
-    expect(destructive).toEqual(['delete_listing_route', 'delete_route', 'detach_route_from_listing']);
+    expect(destructive).toEqual([
+      'attach_route_to_listing', 'delete_listing_route', 'delete_route', 'detach_route_from_listing', 'set_listing_routes', 'update_listing_route', 'update_route',
+    ]);
     expect(ROUTE_ACTIVITY_TYPES).toContain('kayak_paddle');
   });
 

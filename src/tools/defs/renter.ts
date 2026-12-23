@@ -12,7 +12,7 @@ import { experienceTools } from '../experiences';
 import { listingTools } from '../listings';
 import { contentTools } from '../content';
 import { dateRangeError } from '../_shared';
-import { confirmInWebApp, bookingConfirmUrl, confirmHostCancel, answerProposalInApp } from '../confirm-in-web';
+import { confirmInWebApp, bookingsPageUrl, confirmCancel, confirmHostCancel, answerProposalInApp } from '../confirm-in-web';
 import { isAdmin, isVendorFamily } from '@/lib/roles';
 import { uuid, isoDate, HHMM, pagination, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, PROTECTION_PLANS, UNTRUSTED_NOTE, token } from './common';
 
@@ -49,7 +49,7 @@ export const updateMyProfile = defineTool({
     businessPhone: z.string().max(40).optional().describe('Vendors only.'),
     businessAddress: z.string().max(300).optional().describe('Vendors only.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async (args, ctx) => {
     if (Object.values(args).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     return fromResult(await accountTools.updateMyProfile(token(ctx), args));
@@ -185,7 +185,7 @@ export const setBookingProtection = defineTool({
   access: 'user',
   scope: 'bookings',
   inputSchema: { bookingId: uuid('booking'), plan: z.enum(PROTECTION_PLANS) },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ bookingId, plan }, ctx) => fromResult(await bookingTools.setProtectionPlan(bookingId, plan, token(ctx))),
 });
 
@@ -255,26 +255,24 @@ export const cancelBooking = defineTool({
     'Get the link where the signed-in user cancels a rental booking. This tool does NOT cancel anything: a cancellation is final (the renter forfeits per the listing\'s policy, or a vendor\'s ' +
     'confirmed booking is cancelled and the renter refunded), so it is completed by the person in the Splitt web app. It makes no change and returns requiresUserConfirmation: true with a confirmUrl ' +
     'to give the user. For a renter, call preview_cancellation first and tell the user what they would get back. Vendors cancel bookings on their listings from their bookings page, where ' +
-    'the severe-weather option is offered. An unpaid checkout (status "draft") cannot be cancelled: it is released automatically if not paid.',
+    'the severe-weather option is offered. A vendor account cancelling a rental it booked as a renter, and an admin cancelling someone else\'s rental, get a supportUrl instead, because no page of theirs can do it. An unpaid checkout (status "draft") cannot be cancelled: it is released automatically if not paid.',
   access: 'user',
   scope: 'bookings',
   inputSchema: {
     bookingId: uuid('booking'),
     reason: z.enum(['severe_weather']).optional().describe('Vendor/admin only.'),
   },
-  // SPLIT-1924: no backend call is made, so this is a read, not a destructive write.
+  // SPLIT-1924: nothing is written, so this is a read, not a destructive write.
   annotations: READ,
   handler: async ({ bookingId }, ctx) => {
     // SPLIT-1924: the cancel itself runs in the web app, never from the agent (see ../confirm-in-web).
-    const vendor = isVendorFamily(ctx.role);
-    return confirmInWebApp(
-      bookingConfirmUrl(ctx.role, bookingId),
-      vendor
-        ? 'Nothing was cancelled. Cancelling a booking is final and refunds the renter, so it can only be done by the vendor in Splitt. ' +
-            'Give the user this link to open the booking and cancel it there if they agree.'
-        : 'Nothing was cancelled. Cancelling a booking is final and the renter may forfeit part of the payment under the cancellation policy, so it can only be done by the renter in Splitt. ' +
-            'Call preview_cancellation to tell the user what they would get back, then give them this link to open the booking and cancel it there if they agree.',
-    );
+    if (!isVendorFamily(ctx.role) && !isAdmin(ctx.role)) return confirmCancel('renter', bookingId);
+    // A vendor or admin account can also have booked the rental itself, and then another page (or none) shows it.
+    const found = await bookingTools.getBookingStatus(bookingId, token(ctx));
+    if (!found.success) return fail(`Could not look up this booking, so there is no link to cancel it yet. (${found.error ?? 'Failed to fetch booking'})`);
+    const bookedIt = !!ctx.userId && found.booking?.renterId === ctx.userId;
+    if (isAdmin(ctx.role)) return confirmCancel(bookedIt ? 'renter' : 'admin', bookingId);
+    return confirmCancel(bookedIt ? 'vendor_as_renter' : 'vendor', bookingId);
   },
 });
 
@@ -296,7 +294,7 @@ export const respondToRescheduleProposal = defineTool({
       return answerProposalInApp(action === 'accept' ? 'Nothing was accepted.' : 'Nothing was declined and the booking was not cancelled.');
     }
     return confirmInWebApp(
-      bookingConfirmUrl('renter', bookingId),
+      bookingsPageUrl(bookingId),
       action === 'accept'
         ? 'Nothing was accepted. Accepting moves the booking to the proposed dates and can charge the renter\'s saved card, ' +
             'so it is done by the renter in Splitt. Give the user this link to check the dates and price and accept there if they agree.'
@@ -433,7 +431,7 @@ export const updateReview = defineTool({
   access: 'user',
   scope: 'reviews',
   inputSchema: { reviewId: uuid('review'), rating: z.number().int().min(1).max(5).optional(), comment: z.string().max(2000).optional() },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ reviewId, rating, comment }, ctx) => {
     if (rating === undefined && comment === undefined) return fail('Pass a new rating and/or comment.');
     return fromResult(await reviewTools.updateReview(token(ctx), reviewId, { rating, comment }));
@@ -471,7 +469,7 @@ export const toggleFavorite = defineTool({
   access: 'user',
   scope: 'favorites',
   inputSchema: { listingId: uuid('listing') },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: WRITE,
   handler: async ({ listingId }, ctx) => fromResult(await favoriteTools.toggle(token(ctx), listingId)),
 });
 

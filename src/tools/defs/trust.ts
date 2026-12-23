@@ -18,7 +18,7 @@ import {
   type ClaimEvidenceItem,
 } from '../trust';
 import { confirmInWebApp, SITE_URL } from '../confirm-in-web';
-import { uuid, pagination, READ, WRITE, DESTRUCTIVE, UNTRUSTED_NOTE, token } from './common';
+import { uuid, pagination, READ, WRITE, DESTRUCTIVE, DESTRUCTIVE_EACH_CALL, UNTRUSTED_NOTE, token } from './common';
 
 const FORMAL_NOTE = 'This is a formal process that affects money; confirm the details with the user before calling it.';
 
@@ -120,7 +120,7 @@ export const openDispute = defineTool({
     reason: z.string().min(10).max(2000).describe('What happened and what outcome the user wants (max 2000 characters).'),
     evidenceUrls: z.array(evidenceUrl).max(20).optional().describe('URLs from upload_file with folder "disputes".'),
   },
-  annotations: DESTRUCTIVE,
+  annotations: DESTRUCTIVE_EACH_CALL,
   handler: async ({ bookingId, reason, evidenceUrls }, ctx) => fromResult(await trustApi.openDispute(token(ctx), { bookingId, reason, evidenceUrls })),
 });
 
@@ -174,7 +174,7 @@ export const fileDamageClaim = defineTool({
     claimedAmount: z.number().positive().max(1_000_000).multipleOf(0.01).describe('Amount claimed against the deposit, in USD (2 decimals).'),
     evidence: z.array(claimEvidenceItem).min(1).max(30).describe('At least one photo or receipt_pdf item; statements are optional extras.'),
   },
-  annotations: DESTRUCTIVE,
+  annotations: DESTRUCTIVE_EACH_CALL,
   handler: async ({ bookingId, description, claimedAmount, evidence }, ctx) => {
     const err = claimEvidenceError(evidence, true);
     if (err) return fail(err);
@@ -279,7 +279,7 @@ export const fileIncidentalCharge = defineTool({
     description: z.string().min(10).max(2000).describe('Itemized, renter-facing explanation of the charge (max 2000 characters).'),
     evidence: z.array(chargeEvidenceItem).max(30).optional().describe('Renter-visible photos / receipts; required for damage.'),
   },
-  annotations: DESTRUCTIVE,
+  annotations: DESTRUCTIVE_EACH_CALL,
   handler: async ({ bookingId, type, amount, description, evidence }, ctx) => {
     if (type === 'damage' && !evidence?.length) return fail('A damage charge needs at least one evidence item (upload it first with upload_file, folder "incidental-charges").');
     return fromResult(await trustApi.fileIncidentalCharge(token(ctx), { bookingId, type, amount, description, evidence }), withChargeNextStep);

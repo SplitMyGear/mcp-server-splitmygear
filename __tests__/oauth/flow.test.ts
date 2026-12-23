@@ -139,12 +139,12 @@ describe('OAuth 2.1 flow', () => {
     const html = await page.text();
     expect(html).toContain('Test Client');
     expect(html).toContain('https://client.example/callback');
-    // SPLIT-1420: only allow-listed hosts can register at all, so a client that
-    // got this far is by definition operator-vetted and carries no warning.
-    expect(html).not.toContain('unverified app');
-    expect(html).not.toContain('Splitt has not verified this app');
-    // No `scope` requested: the consent card says so and lists everything the app gets.
-    expect(html).toContain('is asking for full access to your Splitt account');
+    // SPLIT-2171: an allow-listed host says where the code goes, not who chose the name.
+    expect(html).toContain('unverified app');
+    // No `scope` requested: the page says so before anything the user has to open, and the card lists everything the app gets.
+    const open = html.slice(0, html.indexOf('<details'));
+    expect(open).toContain('is asking for full access to your Splitt account');
+    expect(open).toContain('<b>client.example</b>');
     for (const s of TOOL_SCOPES) expect(html).toContain(SCOPE_DESCRIPTIONS[s]);
     const req = hidden(html, 'req');
 

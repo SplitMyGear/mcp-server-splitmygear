@@ -20,8 +20,8 @@ export type { ToolScope };
 /** One plain sentence per scope: what the connected app will be able to do. */
 export const SCOPE_DESCRIPTIONS: Record<ToolScope, string> = {
   read: 'Search and read public listings, experiences, availability, prices and reviews.',
-  profile: 'See and update your account profile, settings, notifications, trust score and personalised recommendations, accept Splitt terms, apply to become a vendor and sign out your sessions.',
-  bookings: 'See, create, change and cancel bookings you are part of as renter or as the gear owner (rentals, experiences, services), pay through Stripe links, sign waivers and complete pickup and return checks.',
+  profile: 'See and update your account profile, settings, notifications, trust score and personalised recommendations, apply to become a vendor and sign out your sessions.',
+  bookings: 'See, create, change and cancel bookings you are part of as renter or as the gear owner (rentals, experiences, services), pay through Stripe links, see your waivers, and submit pickup and return photos and inspections.',
   favorites: 'See and manage your saved listings, searches and trips.',
   messaging: 'Read your conversations and send messages on your behalf, including saved templates that keep being sent automatically after you disconnect the app.',
   reviews: 'Write, edit and delete your reviews and, for vendors, respond to reviews of your listings.',

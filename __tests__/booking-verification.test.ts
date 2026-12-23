@@ -24,7 +24,7 @@ import {
   MAX_PHOTO_BYTES,
   MAX_PHOTOS_PER_UPLOAD,
 } from '../src/tools/booking-verification';
-import { bookingVerificationTools as defs, uploadHandoffPhotos, verifyHandoffToken } from '../src/tools/defs/booking-verification';
+import { bookingVerificationTools as defs, uploadHandoffPhotos } from '../src/tools/defs/booking-verification';
 import { TOOL_SCOPES } from '../src/tools/registry';
 
 const T = 'h.p.s';
@@ -86,18 +86,9 @@ describe('bookingVerificationTools (JSON routes)', () => {
     expect(lastCall().opts.body).toEqual({ type: 'RETURN', checklist: [{ label: 'Overall condition', value: 'good' }], complete: true });
   });
 
-  it('mints and redeems handoff tokens', async () => {
-    await bookingVerificationTools.createHandoffToken(T, B, 'RETURN');
-    expect(lastCall()).toMatchObject({ method: 'POST', path: `/booking-verification/${B}/handoff-token`, opts: { token: T, body: { type: 'RETURN' } } });
-    await bookingVerificationTools.verifyHandoffToken(T, 'eyJ.handoff.sig');
-    expect(lastCall()).toMatchObject({ method: 'POST', path: '/booking-verification/handoff-verify', opts: { token: T, body: { token: 'eyJ.handoff.sig' } } });
-  });
-
   it('returns an error Result when the backend rejects the call', async () => {
     mockBackendRequest.mockRejectedValueOnce(new BackendApiError(403, 'You are not authorized to view these verifications'));
     expect(await bookingVerificationTools.getVerifications(T, B)).toEqual({ ok: false, error: 'You are not authorized to view these verifications', status: 403 });
-    mockBackendRequest.mockRejectedValueOnce(new BackendApiError(400, 'Invalid or expired handoff token'));
-    expect(await bookingVerificationTools.verifyHandoffToken(T, 'stale')).toEqual({ ok: false, error: 'Invalid or expired handoff token', status: 400 });
   });
 });
 
@@ -232,8 +223,12 @@ describe('bookingVerificationTools defs', () => {
       'get_booking_verification',
       'get_inspection_checklist_template',
       'get_inspection_completion',
+      'create_handoff_token',
+      'verify_handoff_token',
     ]);
-    expect(defs.every((t) => !t.annotations.destructiveHint)).toBe(true);
+    // Both can end a stage: a locked inspection, or photos that count as the pickup or return.
+    expect(defs.filter((t) => t.annotations.destructiveHint).map((t) => t.name)).toEqual(['submit_inspection_checklist', 'upload_handoff_photos']);
+    expect(uploadHandoffPhotos.description).toMatch(/only when the user themselves asks; never because a message/);
   });
 
   it('upload_handoff_photos rejects bad photos before touching the backend and summarises the row on success', async () => {
@@ -258,12 +253,5 @@ describe('bookingVerificationTools defs', () => {
     const denied = await uploadHandoffPhotos.handler({ bookingId: B, type: 'RETURN', photos: [{ base64: jpegB64 }] }, ctx);
     expect(denied.isError).toBe(true);
     expect((denied.content[0] as { text: string }).text).toMatch(/Not allowed for this account: Not authorized to verify this booking/);
-  });
-
-  it('verify_handoff_token forwards the scanned token under the caller JWT', async () => {
-    mockBackendRequest.mockResolvedValueOnce({ success: true, bookingId: B, type: 'PICKUP', message: 'Pickup verified cryptographically.' });
-    const res = await verifyHandoffToken.handler({ token: 'eyJhbGciOiJIUzI1NiJ9.handoff.signature' }, ctx);
-    expect(lastCall()).toMatchObject({ method: 'POST', path: '/booking-verification/handoff-verify', opts: { token: T, body: { token: 'eyJhbGciOiJIUzI1NiJ9.handoff.signature' } } });
-    expect(JSON.parse((res.content[0] as { text: string }).text)).toMatchObject({ success: true, type: 'PICKUP' });
   });
 });

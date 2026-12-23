@@ -149,7 +149,9 @@ describe('calendar feed tool defs', () => {
       expect(t.annotations).toHaveProperty('readOnlyHint');
       expect(typeof t.handler).toBe('function');
     }
-    expect(calendarFeedTools.filter((t) => t.annotations.destructiveHint).map((t) => t.name)).toEqual(['remove_calendar_feed', 'rotate_calendar_subscription_url']);
+    expect(calendarFeedTools.filter((t) => t.annotations.destructiveHint).map((t) => t.name)).toEqual([
+      'add_calendar_feed', 'update_calendar_feed', 'remove_calendar_feed', 'clear_feed_suppression', 'rotate_calendar_subscription_url',
+    ]);
     expect(calendarFeedTools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name)).toEqual(['list_calendar_feeds', 'get_listing_ical_export_url']);
     expect(addCalendarFeed.annotations.idempotentHint).toBe(false);
     expect(getCalendarSubscriptionUrl.description).toMatch(/secret/i);

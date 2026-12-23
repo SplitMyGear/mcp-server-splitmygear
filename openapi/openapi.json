@@ -130,7 +130,6 @@
             "type": "string"
           },
           "businessName": {
-            "maxLength": 120,
             "type": "string"
           },
           "email": {
@@ -139,7 +138,6 @@
             "type": "string"
           },
           "firstName": {
-            "maxLength": 100,
             "type": "string"
           },
           "inviteToken": {
@@ -147,7 +145,6 @@
             "type": "string"
           },
           "lastName": {
-            "maxLength": 100,
             "type": "string"
           },
           "password": {
@@ -234,7 +231,8 @@
             "enum": [
               "severe_weather",
               "dates_unavailable",
-              "draft_abandoned_with_authorization"
+              "draft_abandoned_with_authorization",
+              "payment_failed"
             ],
             "nullable": true,
             "type": "string"
@@ -314,6 +312,10 @@
             "$ref": "#/components/schemas/Listing"
           },
           "listingId": {
+            "type": "string"
+          },
+          "manualPayRequestId": {
+            "nullable": true,
             "type": "string"
           },
           "numberOfGuests": {
@@ -464,6 +466,15 @@
           "stripeDepositPaymentIntentId": {
             "type": "string"
           },
+          "tipAmount": {
+            "example": "195.00",
+            "format": "decimal",
+            "type": "string"
+          },
+          "tipPercent": {
+            "nullable": true,
+            "type": "number"
+          },
           "totalPrice": {
             "example": "195.00",
             "format": "decimal",
@@ -513,6 +524,9 @@
               "disputed"
             ],
             "type": "string"
+          },
+          "waiversDeferred": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -523,11 +537,14 @@
           "unitSnapshots",
           "depositAmount",
           "protectionPremium",
+          "tipAmount",
           "selectedAddOns",
           "priceBreakdown",
           "staySnapshot",
           "pendingDateChange",
           "id",
+          "manualPayRequestId",
+          "waiversDeferred",
           "startTime",
           "endTime",
           "durationHours",
@@ -544,6 +561,7 @@
           "insurancePolicyId",
           "depositStatus",
           "protectionPlan",
+          "tipPercent",
           "coverageDetails",
           "riskScore",
           "riskSignals",
@@ -647,6 +665,20 @@
             "format": "date-time",
             "type": "string"
           },
+          "giftCardAmount": {
+            "example": "195.00",
+            "format": "decimal",
+            "type": "string"
+          },
+          "giftCardAvailableNow": {
+            "type": "boolean"
+          },
+          "giftCardSettledAtSale": {
+            "type": "boolean"
+          },
+          "giftCardVendorName": {
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -656,7 +688,8 @@
           "kind": {
             "enum": [
               "rental",
-              "incidental"
+              "incidental",
+              "tip"
             ],
             "type": "string"
           },
@@ -684,6 +717,14 @@
           "taxAmount": {
             "example": "195.00",
             "format": "decimal",
+            "type": "string"
+          },
+          "tenderKind": {
+            "enum": [
+              "card",
+              "splitt_credit",
+              "vendor_gift_card"
+            ],
             "type": "string"
           },
           "totalAmount": {
@@ -749,6 +790,18 @@
             "nullable": true,
             "type": "string"
           },
+          "giftCardSaleState": {
+            "enum": [
+              "paid",
+              "pending",
+              "reversed"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "giftCardSettledAtSale": {
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
           },
@@ -762,6 +815,10 @@
             "type": "object"
           },
           "listingId": {
+            "type": "string"
+          },
+          "manualPayRequestId": {
+            "nullable": true,
             "type": "string"
           },
           "overdueNote": {
@@ -889,6 +946,27 @@
             "nullable": true,
             "type": "string"
           },
+          "tipAmount": {
+            "example": "195.00",
+            "format": "decimal",
+            "type": "string"
+          },
+          "tipPercent": {
+            "enum": [
+              10,
+              15,
+              20
+            ],
+            "nullable": true,
+            "type": "number"
+          },
+          "tipping": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingTippingDto"
+              }
+            ]
+          },
           "totalPrice": {
             "example": "195.00",
             "format": "decimal",
@@ -963,6 +1041,12 @@
               "disputed"
             ],
             "type": "string"
+          },
+          "waiversDeferred": {
+            "type": "boolean"
+          },
+          "waiversPending": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -984,6 +1068,8 @@
           "depositStatus",
           "protectionPlan",
           "protectionPremium",
+          "tipAmount",
+          "tipPercent",
           "selectedAddOns",
           "priceBreakdown",
           "createdAt",
@@ -1082,6 +1168,50 @@
           "entityId",
           "toStatus",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "BookingTippingDto": {
+        "properties": {
+          "base": {
+            "example": 200,
+            "type": "number"
+          },
+          "enabled": {
+            "example": true,
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxAmount": {
+            "example": 200,
+            "type": "number"
+          },
+          "minAmount": {
+            "example": 1,
+            "type": "number"
+          },
+          "presets": {
+            "example": [
+              10,
+              15,
+              20
+            ],
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "base",
+          "presets",
+          "minAmount",
+          "maxAmount",
+          "expiresAt"
         ],
         "type": "object"
       },
@@ -1398,6 +1528,15 @@
         ],
         "type": "object"
       },
+      "CancelExperienceBookingDto": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "CancellationPreviewDto": {
         "properties": {
           "actualRefundAmount": {
@@ -1444,6 +1583,11 @@
           "policyRefundFraction": {
             "type": "number"
           },
+          "refundBreakdown": {
+            "additionalProperties": true,
+            "nullable": true,
+            "type": "object"
+          },
           "totalPrice": {
             "type": "number"
           }
@@ -1459,7 +1603,8 @@
           "totalPrice",
           "isFullRefund",
           "currency",
-          "cancellable"
+          "cancellable",
+          "refundBreakdown"
         ],
         "type": "object"
       },
@@ -1714,6 +1859,11 @@
           "endTime": {
             "type": "string"
           },
+          "expectedSalePercent": {
+            "maximum": 90,
+            "minimum": 1,
+            "type": "number"
+          },
           "listingId": {
             "format": "uuid",
             "type": "string"
@@ -1820,6 +1970,11 @@
             "format": "uri",
             "maxLength": 2048,
             "type": "string"
+          },
+          "vendorCreditAmount": {
+            "maximum": 20000,
+            "minimum": 0,
+            "type": "number"
           }
         },
         "required": [
@@ -1901,6 +2056,9 @@
       },
       "CreateExperienceBookingDto": {
         "properties": {
+          "applyReward": {
+            "type": "boolean"
+          },
           "attribution": {
             "allOf": [
               {
@@ -1958,6 +2116,11 @@
             "format": "uri",
             "maxLength": 2048,
             "type": "string"
+          },
+          "vendorCreditAmount": {
+            "maximum": 20000,
+            "minimum": 0,
+            "type": "number"
           }
         },
         "type": "object"
@@ -1965,6 +2128,13 @@
       "CreateExperienceForHostDto": {
         "properties": {
           "cancellationPolicy": {
+            "enum": [
+              "flexible",
+              "flexible_72h",
+              "moderate",
+              "strict",
+              "non_refundable"
+            ],
             "type": "string"
           },
           "category": {
@@ -1989,6 +2159,7 @@
             "type": "string"
           },
           "description": {
+            "maxLength": 10000,
             "type": "string"
           },
           "duration": {
@@ -2078,6 +2249,7 @@
             "type": "string"
           },
           "title": {
+            "maxLength": 200,
             "type": "string"
           },
           "videoUrls": {
@@ -2409,11 +2581,18 @@
             "minimum": 0,
             "type": "number"
           },
+          "departureTimes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "depositAmount": {
             "minimum": 0,
             "type": "number"
           },
           "description": {
+            "maxLength": 10000,
             "type": "string"
           },
           "earlyBirdDays": {
@@ -2592,6 +2771,14 @@
           "timeSlotDuration": {
             "maximum": 24,
             "minimum": 1,
+            "type": "number"
+          },
+          "timeSlotMinutes": {
+            "enum": [
+              30,
+              60
+            ],
+            "nullable": true,
             "type": "number"
           },
           "timezone": {
@@ -3231,6 +3418,7 @@
             "type": "string"
           },
           "description": {
+            "maxLength": 10000,
             "type": "string"
           },
           "imageUrls": {
@@ -3261,6 +3449,7 @@
             "type": "string"
           },
           "title": {
+            "maxLength": 200,
             "type": "string"
           },
           "videoUrls": {
@@ -3305,6 +3494,7 @@
         "properties": {
           "acquisitionValue": {
             "example": 8499.99,
+            "nullable": true,
             "type": "number"
           },
           "departureTimes": {
@@ -3321,10 +3511,12 @@
           },
           "hin": {
             "example": "YAM12345D404",
+            "nullable": true,
             "type": "string"
           },
           "label": {
             "example": "Unit #1",
+            "nullable": true,
             "type": "string"
           },
           "maintenanceIntervalHours": {
@@ -3333,29 +3525,36 @@
           },
           "make": {
             "example": "Polaris",
+            "nullable": true,
             "type": "string"
           },
           "model": {
             "example": "Sportsman 570",
+            "nullable": true,
             "type": "string"
           },
           "notes": {
+            "nullable": true,
             "type": "string"
           },
           "registrationNumber": {
             "example": "MN-4832-XZ",
+            "nullable": true,
             "type": "string"
           },
           "serialNumber": {
             "example": "SN-TRK-2023-001",
+            "nullable": true,
             "type": "string"
           },
           "vin": {
             "example": "1HD1KB4197Y675231",
+            "nullable": true,
             "type": "string"
           },
           "year": {
             "example": 2024,
+            "nullable": true,
             "type": "number"
           }
         },
@@ -3369,6 +3568,15 @@
           "description": {
             "type": "string"
           },
+          "listingIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "nullable": true,
+            "type": "array"
+          },
           "minAge": {
             "minimum": 1,
             "nullable": true,
@@ -3377,6 +3585,9 @@
           "name": {
             "maxLength": 200,
             "type": "string"
+          },
+          "requireAllParticipants": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3492,78 +3703,6 @@
           "resolutionNotes",
           "settledAt",
           "evidence",
-          "createdAt",
-          "updatedAt"
-        ],
-        "type": "object"
-      },
-      "Dispute": {
-        "properties": {
-          "adminResolutionNotes": {
-            "type": "string"
-          },
-          "aiConfidenceScore": {
-            "type": "number"
-          },
-          "aiTriageSummary": {
-            "type": "string"
-          },
-          "booking": {
-            "$ref": "#/components/schemas/Booking"
-          },
-          "bookingId": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "evidenceUrls": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "id": {
-            "type": "string"
-          },
-          "initiator": {
-            "$ref": "#/components/schemas/User"
-          },
-          "initiatorId": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "open",
-              "under_review",
-              "resolved_renter",
-              "resolved_vendor",
-              "compromise",
-              "closed"
-            ],
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "bookingId",
-          "booking",
-          "initiatorId",
-          "initiator",
-          "reason",
-          "evidenceUrls",
-          "status",
-          "aiTriageSummary",
-          "aiConfidenceScore",
-          "adminResolutionNotes",
           "createdAt",
           "updatedAt"
         ],
@@ -3764,6 +3903,13 @@
               "$ref": "#/components/schemas/TripPlanGearCategoryDto"
             },
             "maxItems": 12,
+            "type": "array"
+          },
+          "itinerary": {
+            "items": {
+              "$ref": "#/components/schemas/TripPlanItineraryDayDto"
+            },
+            "maxItems": 30,
             "type": "array"
           },
           "numPeople": {
@@ -5070,6 +5216,10 @@
           "deliveryRadiusMiles": {
             "type": "number"
           },
+          "departureSpacingMinutes": {
+            "nullable": true,
+            "type": "number"
+          },
           "depositAmount": {
             "example": "195.00",
             "format": "decimal",
@@ -5314,6 +5464,35 @@
             },
             "type": "array"
           },
+          "sale": {
+            "properties": {
+              "endsAt": {
+                "type": "string"
+              },
+              "endsOn": {
+                "type": "string"
+              },
+              "percentOff": {
+                "type": "number"
+              },
+              "rentalFrom": {
+                "nullable": true,
+                "type": "string"
+              },
+              "rentalUntil": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "percentOff",
+              "endsAt",
+              "endsOn",
+              "rentalFrom",
+              "rentalUntil"
+            ],
+            "type": "object"
+          },
           "slotDurationMinutes": {
             "nullable": true,
             "type": "number"
@@ -5386,6 +5565,10 @@
             "nullable": true,
             "type": "number"
           },
+          "timeSlotMinutes": {
+            "nullable": true,
+            "type": "number"
+          },
           "timezone": {
             "type": "string"
           },
@@ -5414,6 +5597,10 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "waitlistOverride": {
+            "nullable": true,
+            "type": "boolean"
           },
           "weatherPolicy": {
             "enum": [
@@ -5447,12 +5634,15 @@
           "category",
           "bookingType",
           "timeSlotDuration",
+          "timeSlotMinutes",
           "minimumHours",
           "maximumHours",
           "availableStartTime",
           "availableEndTime",
           "slotMode",
+          "waitlistOverride",
           "slotDurationMinutes",
+          "departureSpacingMinutes",
           "hasRateRules",
           "checkInTime",
           "checkInEndTime",
@@ -5949,8 +6139,47 @@
       },
       "MaintenanceBlock": {
         "properties": {
+          "amountPaid": {
+            "nullable": true,
+            "type": "string"
+          },
+          "bookedVia": {
+            "enum": [
+              "text",
+              "phone",
+              "other",
+              "walk_in"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "confirmationSentAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "confirmationSentTo": {
+            "nullable": true,
+            "type": "string"
+          },
           "createdAt": {
             "format": "date-time",
+            "type": "string"
+          },
+          "createdByUserId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerEmail": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "customerPhone": {
+            "nullable": true,
             "type": "string"
           },
           "endDate": {
@@ -5973,6 +6202,22 @@
             "$ref": "#/components/schemas/Listing"
           },
           "listingId": {
+            "type": "string"
+          },
+          "paymentMethod": {
+            "enum": [
+              "other",
+              "cash",
+              "card_in_person",
+              "venmo",
+              "zelle",
+              "check"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "price": {
+            "nullable": true,
             "type": "string"
           },
           "reason": {
@@ -6012,7 +6257,8 @@
             "enum": [
               "maintenance",
               "unavailable",
-              "sync"
+              "sync",
+              "manual_booking"
             ],
             "type": "string"
           },
@@ -6034,6 +6280,16 @@
           "heldUnits",
           "type",
           "reason",
+          "customerName",
+          "customerPhone",
+          "customerEmail",
+          "price",
+          "amountPaid",
+          "paymentMethod",
+          "bookedVia",
+          "createdByUserId",
+          "confirmationSentAt",
+          "confirmationSentTo",
           "sourceFeed",
           "sourceFeedId",
           "createdAt",
@@ -6331,7 +6587,15 @@
               "BOOKING_COMPLETED",
               "REVIEW_REQUEST",
               "LISTING_MODERATION",
-              "VENDOR_APPLICATION_REJECTED"
+              "VENDOR_APPLICATION_REJECTED",
+              "WAIVER_REMINDER",
+              "WAIVER_ACTIVITY",
+              "GIFT_CARD_SOLD",
+              "GIFT_CARD_SALE_REVERSED",
+              "REVIEW_REPLY",
+              "TEAM_UPDATE",
+              "WAITLIST_OPEN",
+              "VENDOR_EMAIL_UPDATE"
             ],
             "type": "string"
           }
@@ -7697,41 +7961,6 @@
         ],
         "type": "object"
       },
-      "SignVendorWaiverDto": {
-        "properties": {
-          "signature": {
-            "maxLength": 200,
-            "type": "string"
-          },
-          "waiverId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "waiverVersion": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "signature"
-        ],
-        "type": "object"
-      },
-      "SignWaiverDto": {
-        "properties": {
-          "bookingId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "signature": {
-            "maxLength": 255,
-            "type": "string"
-          }
-        },
-        "required": [
-          "signature"
-        ],
-        "type": "object"
-      },
       "StayBedTypeDto": {
         "properties": {
           "count": {
@@ -7969,6 +8198,11 @@
             "nullable": true,
             "type": "string"
           },
+          "taxCommission": {
+            "example": "195.00",
+            "format": "decimal",
+            "type": "string"
+          },
           "type": {
             "enum": [
               "payment",
@@ -7980,7 +8214,8 @@
               "deposit_claim",
               "date_change",
               "incidental",
-              "gift_card_purchase"
+              "gift_card_purchase",
+              "tip"
             ],
             "type": "string"
           },
@@ -8055,6 +8290,11 @@
             "nullable": true,
             "type": "string"
           },
+          "taxCommission": {
+            "example": "195.00",
+            "format": "decimal",
+            "type": "string"
+          },
           "type": {
             "enum": [
               "payment",
@@ -8066,7 +8306,8 @@
               "deposit_claim",
               "date_change",
               "incidental",
-              "gift_card_purchase"
+              "gift_card_purchase",
+              "tip"
             ],
             "type": "string"
           }
@@ -8102,6 +8343,37 @@
         },
         "required": [
           "category"
+        ],
+        "type": "object"
+      },
+      "TripPlanItineraryDayDto": {
+        "properties": {
+          "date": {
+            "example": "2026-07-18",
+            "type": "string"
+          },
+          "stops": {
+            "example": [
+              "Winchell Trail",
+              "Holmes Park"
+            ],
+            "items": {
+              "maxLength": 80,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "type": "array"
+          },
+          "title": {
+            "example": "Trail day",
+            "maxLength": 60,
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "title",
+          "stops"
         ],
         "type": "object"
       },
@@ -8316,7 +8588,8 @@
             "enum": [
               "severe_weather",
               "dates_unavailable",
-              "draft_abandoned_with_authorization"
+              "draft_abandoned_with_authorization",
+              "payment_failed"
             ],
             "type": "string"
           },
@@ -8594,6 +8867,7 @@
             "type": "number"
           },
           "description": {
+            "maxLength": 10000,
             "type": "string"
           },
           "earlyBirdDays": {
@@ -8781,6 +9055,14 @@
             "minimum": 1,
             "type": "number"
           },
+          "timeSlotMinutes": {
+            "enum": [
+              30,
+              60
+            ],
+            "nullable": true,
+            "type": "number"
+          },
           "timezone": {
             "nullable": true,
             "type": "string"
@@ -8876,7 +9158,9 @@
               "LISTING_INQUIRY",
               "PRICE_ALERT",
               "NEW_MESSAGE",
-              "GEAR_GUIDE"
+              "GEAR_GUIDE",
+              "WAIVER_ACTIVITY",
+              "CHECKOUT_REMINDER"
             ],
             "type": "string"
           },
@@ -9045,6 +9329,7 @@
             "type": "string"
           },
           "description": {
+            "maxLength": 10000,
             "type": "string"
           },
           "imageUrls": {
@@ -9083,6 +9368,7 @@
             "type": "string"
           },
           "title": {
+            "maxLength": 200,
             "type": "string"
           },
           "videoUrls": {
@@ -9099,6 +9385,7 @@
         "properties": {
           "acquisitionValue": {
             "example": 8499.99,
+            "nullable": true,
             "type": "number"
           },
           "departureTimes": {
@@ -9115,10 +9402,12 @@
           },
           "hin": {
             "example": "YAM12345D404",
+            "nullable": true,
             "type": "string"
           },
           "label": {
             "example": "Unit #1",
+            "nullable": true,
             "type": "string"
           },
           "maintenanceIntervalHours": {
@@ -9127,21 +9416,26 @@
           },
           "make": {
             "example": "Polaris",
+            "nullable": true,
             "type": "string"
           },
           "model": {
             "example": "Sportsman 570",
+            "nullable": true,
             "type": "string"
           },
           "notes": {
+            "nullable": true,
             "type": "string"
           },
           "registrationNumber": {
             "example": "MN-4832-XZ",
+            "nullable": true,
             "type": "string"
           },
           "serialNumber": {
             "example": "SN-TRK-2023-001",
+            "nullable": true,
             "type": "string"
           },
           "status": {
@@ -9155,10 +9449,12 @@
           },
           "vin": {
             "example": "1HD1KB4197Y675231",
+            "nullable": true,
             "type": "string"
           },
           "year": {
             "example": 2024,
+            "nullable": true,
             "type": "number"
           }
         },
@@ -9172,6 +9468,12 @@
           },
           "bio": {
             "maxLength": 1000,
+            "type": "string"
+          },
+          "brandLogoUrl": {
+            "format": "uri",
+            "maxLength": 2048,
+            "nullable": true,
             "type": "string"
           },
           "businessAddress": {
@@ -9247,6 +9549,15 @@
           "isActive": {
             "type": "boolean"
           },
+          "listingIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "nullable": true,
+            "type": "array"
+          },
           "minAge": {
             "minimum": 1,
             "nullable": true,
@@ -9255,6 +9566,9 @@
           "name": {
             "maxLength": 200,
             "type": "string"
+          },
+          "requireAllParticipants": {
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -9296,6 +9610,10 @@
             "type": "number"
           },
           "bio": {
+            "type": "string"
+          },
+          "brandLogoUrl": {
+            "nullable": true,
             "type": "string"
           },
           "businessAddress": {
@@ -9384,6 +9702,9 @@
           "id": {
             "type": "string"
           },
+          "isDemo": {
+            "type": "boolean"
+          },
           "isEmailVerified": {
             "type": "boolean"
           },
@@ -9406,6 +9727,10 @@
           "lastName": {
             "type": "string"
           },
+          "lateRescheduleFeePercent": {
+            "nullable": true,
+            "type": "number"
+          },
           "marketingEmailsEnabled": {
             "type": "boolean"
           },
@@ -9414,6 +9739,9 @@
             "type": "string"
           },
           "moderationBypassEnabled": {
+            "type": "boolean"
+          },
+          "partnerLandingEnabled": {
             "type": "boolean"
           },
           "password": {
@@ -9462,6 +9790,10 @@
           },
           "profilingOptOutAt": {
             "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "provisionalFromPayRequestId": {
             "nullable": true,
             "type": "string"
           },
@@ -9554,6 +9886,9 @@
             "nullable": true,
             "type": "string"
           },
+          "tipsEnabled": {
+            "type": "boolean"
+          },
           "totalReviews": {
             "type": "number"
           },
@@ -9592,6 +9927,9 @@
           "verifiedLegalName": {
             "nullable": true,
             "type": "string"
+          },
+          "waitlistEnabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -9637,6 +9975,7 @@
           "phone",
           "isPhoneVerified",
           "moderationBypassEnabled",
+          "isDemo",
           "isSuspended",
           "suspendedAt",
           "suspensionReason",
@@ -9644,15 +9983,21 @@
           "giftCardBlockedReason",
           "bio",
           "profileImageUrl",
+          "brandLogoUrl",
+          "partnerLandingEnabled",
           "verificationBadges",
           "phoneVerificationCode",
           "phoneVerificationExpires",
           "reportFrequency",
           "reportSubscribedTypes",
           "lastLogin",
+          "provisionalFromPayRequestId",
           "marketingEmailsEnabled",
           "productUpdateEmailsEnabled",
           "autoApproveBookings",
+          "tipsEnabled",
+          "waitlistEnabled",
+          "lateRescheduleFeePercent",
           "marketingOptOutAt",
           "personalizationConsent",
           "consentVersion",
@@ -9778,12 +10123,22 @@
           "isApproved": {
             "type": "boolean"
           },
+          "listingIds": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
           "minAge": {
             "nullable": true,
             "type": "number"
           },
           "name": {
             "type": "string"
+          },
+          "requireAllParticipants": {
+            "type": "boolean"
           },
           "updatedAt": {
             "format": "date-time",
@@ -9810,6 +10165,8 @@
           "isActive",
           "isApproved",
           "minAge",
+          "listingIds",
+          "requireAllParticipants",
           "createdAt",
           "updatedAt"
         ],
@@ -9834,6 +10191,19 @@
             "nullable": true,
             "type": "string"
           },
+          "bookingWaiverRequestId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "checkedInAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "checkedInBy": {
+            "nullable": true,
+            "type": "string"
+          },
           "contentSnapshot": {
             "nullable": true,
             "type": "string"
@@ -9842,11 +10212,30 @@
             "format": "date-time",
             "type": "string"
           },
+          "documentHash": {
+            "nullable": true,
+            "type": "string"
+          },
+          "esignConsentAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
           "ipAddress": {
             "type": "string"
+          },
+          "minors": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "participating": {
+            "type": "boolean"
           },
           "signature": {
             "type": "string"
@@ -9858,13 +10247,36 @@
           "signedVersion": {
             "type": "number"
           },
+          "signerDob": {
+            "nullable": true,
+            "type": "string"
+          },
+          "signerEmail": {
+            "nullable": true,
+            "type": "string"
+          },
+          "signerName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "signerRole": {
+            "nullable": true,
+            "type": "string"
+          },
           "user": {
-            "$ref": "#/components/schemas/User"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
           },
           "userAgent": {
             "type": "string"
           },
           "userId": {
+            "nullable": true,
             "type": "string"
           },
           "vendorWaiver": {
@@ -9897,6 +10309,17 @@
           "userAgent",
           "signedAt",
           "bookingId",
+          "bookingWaiverRequestId",
+          "signerName",
+          "signerEmail",
+          "signerDob",
+          "signerRole",
+          "participating",
+          "minors",
+          "documentHash",
+          "esignConsentAt",
+          "checkedInAt",
+          "checkedInBy",
           "createdAt"
         ],
         "type": "object"
@@ -10474,32 +10897,6 @@
         ]
       }
     },
-    "/api/v1/booking-verification/handoff-verify": {
-      "post": {
-        "operationId": "BookingVerificationController_verifyToken",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "booking-verification"
-        ]
-      }
-    },
     "/api/v1/booking-verification/{bookingId}": {
       "get": {
         "operationId": "BookingVerificationController_getVerifications",
@@ -11036,6 +11433,32 @@
                     },
                     "requiredFeesTotal": {
                       "type": "number"
+                    },
+                    "sale": {
+                      "properties": {
+                        "baseBeforeSale": {
+                          "type": "number"
+                        },
+                        "discountAmount": {
+                          "type": "number"
+                        },
+                        "endsAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "endsOn": {
+                          "type": "string"
+                        },
+                        "ladderPct": {
+                          "type": "number"
+                        },
+                        "percentOff": {
+                          "maximum": 90,
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      },
+                      "type": "object"
                     },
                     "stayFeesTotal": {
                       "type": "number"
@@ -12100,7 +12523,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Dispute"
+                  "type": "object"
                 }
               }
             },
@@ -14341,6 +14764,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelExperienceBookingDto"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": ""
@@ -17657,27 +18090,6 @@
         ]
       }
     },
-    "/api/v1/users/accept-terms": {
-      "post": {
-        "operationId": "UserController_acceptTerms",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "tags": [
-          "User"
-        ]
-      }
-    },
     "/api/v1/users/login": {
       "post": {
         "operationId": "UserController_login",
@@ -18594,51 +19006,6 @@
         ]
       }
     },
-    "/api/v1/waivers/vendor/{id}/agree": {
-      "post": {
-        "operationId": "EWaiversController_signVendorWaiver",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SignVendorWaiverDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WaiverAgreement"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "EWaivers"
-        ]
-      }
-    },
     "/api/v1/waivers/{id}": {
       "get": {
         "operationId": "EWaiversController_findPlatformWaiver",
@@ -18658,51 +19025,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EWaiver"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "EWaivers"
-        ]
-      }
-    },
-    "/api/v1/waivers/{id}/agree": {
-      "post": {
-        "operationId": "EWaiversController_signPlatformWaiver",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SignWaiverDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WaiverAgreement"
                 }
               }
             },

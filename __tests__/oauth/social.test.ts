@@ -10,12 +10,13 @@ export {};
 import crypto from 'crypto';
 
 const mockBackendRequest = jest.fn();
+const mockBaseUrl = jest.fn(() => 'http://backend.test/api/v1');
 jest.mock('../../src/lib/backend-client', () => {
   class BackendApiError extends Error {
     status: number;
     constructor(status: number, message: string) { super(message); this.name = 'BackendApiError'; this.status = status; }
   }
-  return { BackendApiError, backendRequest: (...args: unknown[]) => mockBackendRequest(...args), backendBaseUrl: () => 'http://backend.test/api/v1' };
+  return { BackendApiError, backendRequest: (...args: unknown[]) => mockBackendRequest(...args), backendBaseUrl: () => mockBaseUrl() };
 });
 
 import { POST as register } from '../../src/app/oauth/register/route';
@@ -139,6 +140,17 @@ describe('social sign-in on the hosted page', () => {
   });
 
   describe('start leg', () => {
+    it('shows the error page, not a bare 500, on a deployment without a backend address (SPLIT-2171)', async () => {
+      const { req } = await signInPage();
+      mockBaseUrl.mockImplementationOnce(() => { throw new BackendApiError(503, 'This server is not connected to Splitt right now.'); });
+      const res = await socialStart(startRequest(`/oauth/social/start?provider=google&req=${encodeURIComponent(req)}`));
+      expect(res.status).toBe(503);
+      expect(res.headers.get('content-type')).toMatch(/text\/html/);
+      expect(res.headers.get('location')).toBeNull();
+      expect(res.headers.get('set-cookie')).toBeNull();
+      expect(await res.text()).toContain('Sign-in unavailable');
+    });
+
     it('sends the browser to the backend provider flow with a return_to at our callback and binds the browser with a nonce cookie', async () => {
       const { req, html } = await signInPage();
       // The page links carry the very request the password form posts.

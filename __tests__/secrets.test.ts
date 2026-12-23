@@ -4,7 +4,7 @@ jest.mock('../src/lib/backend-client', () => {
   return { ...actual, backendRequest: (...args: unknown[]) => mockBackendRequest(...args) };
 });
 
-import { ICAL_URL_REDACTED, scrubSecrets } from '../src/tools/secrets';
+import { ICAL_KEY_REDACTED, ICAL_URL_REDACTED, LINK_REDACTED, scrubSecrets } from '../src/tools/secrets';
 import { fail, ok, type ToolContext } from '../src/tools/registry';
 import { createListing, duplicateListing, listMyListings, setListingPublished, updateListing } from '../src/tools/defs/vendor';
 import { applyDynamicPricing, updateRateRule } from '../src/tools/defs/pricing-rules';
@@ -38,6 +38,26 @@ describe('scrubSecrets', () => {
     expect(input.icalUrl).toBe(FEED);
     expect(scrubSecrets('icalUrl')).toBe('icalUrl');
     expect(scrubSecrets(null)).toBeNull();
+  });
+});
+
+describe('links and keys that act for whoever holds them (SPLIT-2171)', () => {
+  it.each([
+    ['payUrl', LINK_REDACTED], ['shareUrl', LINK_REDACTED], ['shareToken', LINK_REDACTED], ['signUrl', LINK_REDACTED], ['calendarFeedToken', ICAL_KEY_REDACTED],
+  ])('%s is replaced at any depth', (field, note) => {
+    const out = JSON.stringify(scrubSecrets({ [field]: 'secret-1', rows: [{ booking: { [field]: 'secret-1' } }] }));
+    expect(out).not.toContain('secret-1');
+    expect(JSON.parse(out)).toEqual({ [field]: note, rows: [{ booking: { [field]: note } }] });
+    expect(scrubSecrets({ id: 1, [field]: null })).toEqual({ id: 1 });
+  });
+
+  it.each(['password', 'passwordResetToken', 'passwordResetExpires', 'emailVerificationToken'])('%s never appears', (field) => {
+    expect(scrubSecrets({ user: { id: 'u', [field]: 'x' } })).toEqual({ user: { id: 'u' } });
+  });
+
+  it('leaves the links that a tool exists to hand over', () => {
+    const links = { paymentUrl: 'https://checkout.stripe.com/a', checkoutUrl: 'https://checkout.stripe.com/b', sessionId: 'cs_1', hostedInvoiceUrl: 'https://invoice.stripe.com/i', url: 'https://x', webcalUrl: 'webcal://x', confirmUrl: 'https://go-splitt.com/terms' };
+    expect(scrubSecrets(links)).toEqual(links);
   });
 });
 

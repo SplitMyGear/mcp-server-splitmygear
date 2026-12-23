@@ -8,11 +8,14 @@
  *
  *   node scripts/trim-openapi.mjs <backend openapi.json>   write openapi/openapi.json
  *   node scripts/trim-openapi.mjs --check                  exit 1 unless the committed file is exact
+ *   node scripts/trim-openapi.mjs --list                   print the operations the source calls, as JSON
  *
  * The list of operations is read from the source, not kept by hand: every call
  * that passes an HTTP method and a path (`call('GET', `/bookings/${id}`)`), and
  * every path built on `backendBaseUrl()`. After adding a tool that calls a new
  * route, run the first form with a fresh backend document, then `npm run gen:api`.
+ * A call whose path cannot be read this way stops the script: skipping it would
+ * leave a route out of the contract and out of the admin check without a word.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,6 +27,10 @@ const SRC = path.join(ROOT, 'src');
 const TARGET = path.join(ROOT, 'openapi', 'openapi.json');
 const PREFIX = '/api/v1';
 const METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
+/** Functions that pass on a method and a path they are given: their callers are read instead. */
+const WRAPPERS = new Set(['call', 'backendRequest', 'postMultipart']);
+/** Takes a Redis command that is also an HTTP method; no backend call. */
+const NOT_BACKEND = new Set(['warnUnavailable']);
 
 function sourceFiles(dir) {
   return fs
@@ -36,23 +43,27 @@ function sourceFiles(dir) {
     });
 }
 
-/** The strings an expression can be, with `{}` for each interpolated path segment. */
+/** What pathsOf answers for a part it cannot read. */
+const UNKNOWN = null;
+
+/** The strings an expression can be, with `{}` for each interpolated path segment, or UNKNOWN. */
 function pathsOf(node, file) {
   if (ts.isStringLiteralLike(node)) return [node.text];
   if (ts.isParenthesizedExpression(node)) return pathsOf(node.expression, file);
   if (ts.isConditionalExpression(node)) return [...pathsOf(node.whenTrue, file), ...pathsOf(node.whenFalse, file)];
   if (ts.isIdentifier(node)) {
     const initializer = localConst(node);
-    return initializer ? pathsOf(initializer, file) : literalsOfParameter(node);
+    const values = initializer ? pathsOf(initializer, file) : literalsOfParameter(node);
+    return values.length > 0 ? values : [UNKNOWN];
   }
-  if (!ts.isTemplateExpression(node)) return [];
+  if (!ts.isTemplateExpression(node)) return [UNKNOWN];
   let heads = [node.head.text];
   for (const span of node.templateSpans) {
     // Anything glued onto a segment (`/rentals${qs(...)}`) is the query string.
     const literal = ts.isConditionalExpression(span.expression) || ts.isIdentifier(span.expression) ? pathsOf(span.expression, file) : [];
     heads = heads.flatMap((head) => {
       if (head.includes('?') || (head !== '' && !head.endsWith('/'))) return [head.includes('?') ? head : `${head}?`];
-      const values = literal.length > 0 ? literal : ['{}'];
+      const values = literal.length > 0 && !literal.includes(UNKNOWN) ? literal : ['{}'];
       return values.map((value) => `${head}${value}${span.literal.text}`);
     });
   }
@@ -95,37 +106,51 @@ function methodsOf(node) {
 function fetchMethod(init) {
   if (!init || !ts.isObjectLiteralExpression(init)) return 'GET';
   const property = init.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText() === 'method');
-  return property ? (methodsOf(property.initializer)[0] ?? 'GET') : 'GET';
+  return property ? (methodsOf(property.initializer)[0] ?? UNKNOWN) : 'GET';
 }
 
 /** Every operation the source calls, as { method, path, where }. */
 function calledOperations() {
   const operations = [];
+  const unreadable = [];
   for (const file of sourceFiles(SRC)) {
     const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
     const add = (method, raw, node) => {
-      const clean = raw.split('?')[0];
-      if (!clean.startsWith('/') || clean === '/') return;
       const { line } = source.getLineAndCharacterOfPosition(node.getStart());
-      operations.push({ method, path: `${PREFIX}${clean}`, where: `${path.relative(ROOT, file)}:${line + 1}` });
+      const where = `${path.relative(ROOT, file)}:${line + 1}`;
+      const clean = raw?.split('?')[0];
+      if (!method || !clean || !/^\/[^/{]/.test(clean)) unreadable.push(`${node.getText().split('\n')[0].slice(0, 100)} (${where})`);
+      else operations.push({ method, path: `${PREFIX}${clean}`, where });
     };
     const visit = (node) => {
       if (ts.isCallExpression(node)) {
         const [first, second] = node.arguments;
-        if (first && second) for (const method of methodsOf(first)) for (const raw of pathsOf(second, source)) add(method, raw, node);
-        if (ts.isIdentifier(node.expression) && node.expression.text === 'postMultipart') for (const raw of pathsOf(first, source)) add('POST', raw, node);
+        const callee = ts.isIdentifier(node.expression) ? node.expression.text : undefined;
+        if (first && second && !NOT_BACKEND.has(callee)) {
+          const methods = methodsOf(first);
+          for (const method of methods) for (const raw of pathsOf(second, source)) add(method, raw, node);
+          const sendsRequest = callee === 'call' || callee === 'backendRequest';
+          if (sendsRequest && methods.length === 0 && !WRAPPERS.has(enclosingFunctionName(node))) add(UNKNOWN, UNKNOWN, node);
+        }
+        if (callee === 'postMultipart') for (const raw of pathsOf(first, source)) add('POST', raw, node);
       }
       // `${backendBaseUrl()}/upload`: called with fetch, or handed out as a link.
       if (ts.isTemplateExpression(node) && node.head.text === '' && node.templateSpans[0].expression.getText().startsWith('backendBaseUrl()')) {
         const isFetch = ts.isCallExpression(node.parent) && node.parent.expression.getText() === 'fetch';
         const method = isFetch ? fetchMethod(node.parent.arguments[1]) : 'GET';
-        for (const raw of pathsOf(node, source)) add(method, raw.replace(/^\{\}/, ''), node);
+        if (!WRAPPERS.has(enclosingFunctionName(node))) for (const raw of pathsOf(node, source)) add(method, raw?.replace(/^\{\}/, ''), node);
       }
       ts.forEachChild(node, visit);
     };
     visit(source);
   }
+  if (unreadable.length > 0) throw new Error(`Cannot tell which route these calls use; write the path as a literal or a template:\n  ${unreadable.join('\n  ')}`);
   return operations;
+}
+
+function enclosingFunctionName(node) {
+  for (let scope = node.parent; scope; scope = scope.parent) if (ts.isFunctionLike(scope)) return scope.name?.getText();
+  return undefined;
 }
 
 /**
@@ -214,7 +239,11 @@ function trim(document) {
 
 function main() {
   const [argument] = process.argv.slice(2);
-  if (!argument) throw new Error('Usage: node scripts/trim-openapi.mjs <backend openapi.json> | --check');
+  if (!argument) throw new Error('Usage: node scripts/trim-openapi.mjs <backend openapi.json> | --check | --list');
+  if (argument === '--list') {
+    process.stdout.write(`${JSON.stringify(calledOperations())}\n`);
+    return;
+  }
   const check = argument === '--check';
   const input = fs.readFileSync(check ? TARGET : argument, 'utf8');
   const output = `${JSON.stringify(trim(JSON.parse(input)), null, 2)}\n`;

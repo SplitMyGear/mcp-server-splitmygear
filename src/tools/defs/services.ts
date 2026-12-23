@@ -20,7 +20,7 @@ import {
   SERVICE_MEDIA_HOST_SUFFIXES,
 } from '../services';
 import { dateError } from '../_shared';
-import { uuid, isoDate, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, UNTRUSTED_NOTE, token } from './common';
+import { uuid, isoDate, READ, WRITE, DESTRUCTIVE, UNTRUSTED_NOTE, token } from './common';
 
 const MEDIA_HOSTS_HINT = `https URLs on ${SERVICE_MEDIA_HOST_SUFFIXES.join(', ')} (or their subdomains); the URL returned by upload_file with folder "services" qualifies.`;
 
@@ -215,7 +215,7 @@ export const reviewService = defineTool({
     rating: z.number().int().min(1).max(5).describe('1 (poor) to 5 (excellent).'),
     comment: z.string().max(2000).optional().describe('Public review text (max 2000 characters).'),
   },
-  annotations: WRITE,
+  annotations: DESTRUCTIVE,
   handler: async ({ serviceId, rating, comment }, ctx) => {
     const text = comment?.trim();
     return fromResult(await servicesApi.createReview(token(ctx), { serviceId, rating, comment: text ? text : undefined }));
@@ -238,7 +238,7 @@ export const updateServiceBookingStatus = defineTool({
     action: z.enum(SERVICE_HOST_ACTIONS).optional().describe('confirm: pending to confirmed; complete: pending/confirmed to completed. Omit to only update vendorNotes.'),
     vendorNotes: z.string().max(2000).optional().describe('Host-only notes on the booking (replaces the previous text).'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ bookingId, action, vendorNotes }, ctx) => {
     if (action === undefined && vendorNotes === undefined) return fail('Pass an action (confirm or complete) and/or vendorNotes.');
     return fromResult(await servicesApi.updateBookingStatus(token(ctx), bookingId, { status: action ? SERVICE_BOOKING_ACTION_STATUS[action] : undefined, vendorNotes }));
@@ -295,7 +295,7 @@ export const updateService = defineTool({
     ...serviceFields,
     status: z.enum(SERVICE_STATUSES).optional().describe('published: bookable; archived: offline but kept; draft: hidden while editing.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ serviceId, ...rest }, ctx) => {
     if (Object.values(rest).every((v) => v === undefined)) return fail('Pass at least one field to update (title, description, price, status, ...).');
     const err = coordinatesError(rest.latitude, rest.longitude);

@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { defineTool, fail, fromResult } from '../registry';
 import { vendorOnboardingApi, onboardingNextStep, type OnboardingStatusView } from '../vendor-onboarding';
 import { confirmInWebApp, SITE_URL } from '../confirm-in-web';
-import { READ, WRITE, WRITE_IDEMPOTENT, token } from './common';
+import { READ, WRITE_IDEMPOTENT, DESTRUCTIVE, DESTRUCTIVE_EACH_CALL, token } from './common';
 
 const PIPELINE =
   'Become-a-vendor pipeline, in order: apply_to_become_vendor (or start_vendor_onboarding), complete_vendor_business_profile, ' +
@@ -40,7 +40,7 @@ export const applyToBecomeVendor = defineTool({
     businessInterest: z.string().min(1).max(1000).optional().describe('Free text: what gear or services the user wants to list. Shown to the Splitt team reviewing the application.'),
     inviteToken: z.string().min(1).max(500).optional().describe('Invite token from a Splitt partner invitation link (?invite=...). Skips admission.'),
   },
-  annotations: WRITE,
+  annotations: DESTRUCTIVE_EACH_CALL,
   handler: async (args, ctx) =>
     fromResult(await vendorOnboardingApi.apply(token(ctx), args), (d) => ({
       status: d?.status,
@@ -60,7 +60,7 @@ export const startVendorOnboarding = defineTool({
   access: 'user',
   scope: 'profile',
   inputSchema: {},
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async (_args, ctx) => fromResult(await vendorOnboardingApi.start(token(ctx)), withNextStep),
 });
 
@@ -79,7 +79,7 @@ export const completeVendorBusinessProfile = defineTool({
     businessAddress: z.string().min(1).max(300).describe('Business address (street, city, state).'),
     storeDescription: z.string().min(20).max(2000).describe('Public description of the store and what it rents; at least 20 characters.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async (args, ctx) => {
     const input = {
       storeName: args.storeName.trim(),

@@ -42,12 +42,6 @@ export interface VendorWaiverInput {
 export type VendorWaiverUpdate = Partial<VendorWaiverInput> & { isActive?: boolean };
 
 export const WAIVER_KINDS = ['platform', 'vendor'] as const;
-export type WaiverKind = (typeof WAIVER_KINDS)[number];
-
-export interface SignWaiverInput {
-  signature: string;
-  bookingId?: string;
-}
 
 /** GET /waivers/required returns a bare array; GET /waivers/listing/:id wraps it with the booking gate. */
 export type RequiredWaiversResponse = unknown[] | { hasRequiredWaivers: boolean; waivers: unknown[] };
@@ -102,7 +96,7 @@ export const complianceApi = {
     return call<{ outcome?: 'deleted' | 'deactivated' } | undefined>('DELETE', `/vendors/waivers/${waiverId}`, { token });
   },
 
-  // ── Waiver signing (any signed-in user; /waivers) ─────────────────────────
+  // ── Waivers to sign (any signed-in user; /waivers). Signing itself is done in the web app. ──
 
   /**
    * Without a listing: the platform waivers that apply to the user's role
@@ -121,11 +115,5 @@ export const complianceApi = {
   /** One platform waiver; `requiredFor` is 'vendor' for the vendor agreement. */
   getPlatformWaiver(token: string, waiverId: string) {
     return call<{ requiredFor?: string }>('GET', `/waivers/${waiverId}`, { token });
-  },
-
-  /** Records a legally binding e-signature. Idempotent per waiver version + booking on the backend. */
-  signWaiver(token: string, kind: WaiverKind, waiverId: string, input: SignWaiverInput) {
-    const path = kind === 'vendor' ? `/waivers/vendor/${waiverId}/agree` : `/waivers/${waiverId}/agree`;
-    return call('POST', path, { token, body: compact(input) });
   },
 };

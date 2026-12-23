@@ -2,7 +2,7 @@
  * Compliance tools: vendor insurance certificates and liability waivers.
  *
  *   vendor family  → insurance policy registry + the vendor's own waivers (scope `listings`)
- *   any user       → required / signed waivers and e-signing (scope `bookings`)
+ *   any user       → required / signed waivers and where to sign them (scope `bookings`)
  *
  * Insurance documents are uploaded with the `upload_file` tool (folder
  * "insurance"); this module only stores the returned URL.
@@ -11,9 +11,8 @@ import { z } from 'zod';
 import { defineTool, fail, fromResult, ok } from '../registry';
 import { complianceApi, INSURANCE_COVERAGE_TYPES, WAIVER_KINDS } from '../compliance';
 import { dateError } from '../_shared';
-import { confirmInWebApp, SITE_URL } from '../confirm-in-web';
-import { isVendorFamily } from '@/lib/roles';
-import { uuid, isoDate, httpsUrl, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, UNTRUSTED_NOTE, token } from './common';
+import { confirmPlatformWaiver, confirmVendorAgreement, confirmVendorWaiver } from '../confirm-in-web';
+import { uuid, isoDate, httpsUrl, READ, WRITE, DESTRUCTIVE, UNTRUSTED_NOTE, token } from './common';
 
 // ── Insurance policies ───────────────────────────────────────────────────────
 
@@ -101,7 +100,7 @@ export const updateInsurancePolicy = defineTool({
     expiryDate: isoDate('New expiry date').optional(),
     documentUrl: documentUrl.optional(),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ policyId, ...rest }, ctx) => {
     if (Object.values(rest).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     const err = policyDatesError(rest.effectiveDate, rest.expiryDate);
@@ -218,7 +217,7 @@ export const updateWaiver = defineTool({
     minAge: waiverMinAge.optional(),
     isActive: z.boolean().optional().describe('false hides the waiver from renters (no new signatures required); true reactivates it.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ waiverId, ...rest }, ctx) => {
     if (Object.values(rest).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     return fromResult(await complianceApi.updateWaiver(token(ctx), waiverId, rest));
@@ -271,7 +270,7 @@ function summarizeRequired(list: unknown[], scope: string) {
     unsigned,
     waivers,
     nextStep: unsigned.length
-      ? 'Show the user each unsigned waiver\'s full text; once they have read it and typed their full legal name, call sign_waiver with that name as the signature.'
+      ? 'The user signs these themselves in Splitt: call sign_waiver for each unsigned waiver to get the link, and give it to them.'
       : 'Nothing to sign.',
   };
 }
@@ -315,34 +314,23 @@ export const signWaiver = defineTool({
   name: 'sign_waiver',
   title: 'Sign a waiver',
   description:
-    'Record the signed-in user\'s legally binding electronic signature on a waiver from get_required_waivers: kind "platform" for a Splitt waiver, "vendor" for a listing owner\'s waiver (the `type` field). ' +
-    'Only call this after the user has been shown the full waiver text, has confirmed they agree, and has themselves provided their full legal name to use as the signature; never sign on the user\'s behalf or invent a name. ' +
-    'Pass bookingId when signing for a specific booking. Splitt records the signer, time, version and frozen text; it refuses if the user is under the waiver\'s minimum age or the waiver is not yet approved. ' +
-    'Re-signing the same version is harmless (returns the existing agreement). ' +
-    'The Splitt vendor agreement is not signed here: for that one the tool signs nothing and returns a confirmUrl to the page where the vendor signs.',
+    'Get the link where the signed-in user reads and signs a waiver from get_required_waivers: kind "platform" for a Splitt waiver, "vendor" for a listing owner\'s waiver (the `type` field). ' +
+    'This tool does NOT sign anything: a signature is legally binding, so the person makes it themselves in Splitt. It makes no change and returns requiresUserConfirmation: true with a confirmUrl to give the user. ' +
+    'Never ask the user for a signature here. A vendor waiver is signed after the booking is confirmed, so pass bookingId for it to open that booking.',
   access: 'user',
   scope: 'bookings',
   inputSchema: {
     kind: z.enum(WAIVER_KINDS).describe('"platform" for a Splitt platform waiver, "vendor" for a vendor\'s own waiver (matches the `type` of the required waiver).'),
     waiverId: uuid('waiver'),
-    signature: z.string().min(2).max(200).describe('The user\'s full legal name, exactly as they typed it, as their electronic signature.'),
     bookingId: z.guid().optional().describe('Booking this signature is for, if any.'),
   },
-  annotations: WRITE,
-  handler: async ({ kind, waiverId, signature, bookingId }, ctx) => {
-    const trimmed = signature.trim();
-    if (trimmed.length < 2) return fail('signature must be the user\'s full name (at least 2 characters).');
-    if (kind === 'platform') {
-      const waiver = await complianceApi.getPlatformWaiver(token(ctx), waiverId);
-      if (!waiver.ok) return fromResult(waiver);
-      if (waiver.data?.requiredFor === 'vendor') {
-        return confirmInWebApp(
-          `${SITE_URL}${isVendorFamily(ctx.role) ? '/vendor' : '/vendor/onboarding'}`,
-          'Nothing was signed. The vendor agreement is signed by the vendor in Splitt. Give the user this link to read it and sign there if they agree.',
-        );
-      }
-    }
-    return fromResult(await complianceApi.signWaiver(token(ctx), kind, waiverId, { signature: trimmed, bookingId }));
+  annotations: READ,
+  handler: async ({ kind, waiverId, bookingId }, ctx) => {
+    if (kind === 'vendor') return confirmVendorWaiver(ctx.role, bookingId);
+    // The vendor agreement is a platform waiver too, but it is signed on another page.
+    const waiver = await complianceApi.getPlatformWaiver(token(ctx), waiverId);
+    if (!waiver.ok) return fromResult(waiver);
+    return waiver.data?.requiredFor === 'vendor' ? confirmVendorAgreement(ctx.role) : confirmPlatformWaiver(ctx.role);
   },
 });
 
