@@ -50,6 +50,7 @@ import { listFleetUnits, getUnitStats, getUnitMaintenanceHistory, addFleetUnits,
 import { addCalendarFeed, updateCalendarFeed, syncCalendarFeed } from '../src/tools/defs/calendar-feeds';
 import { deleteService, updateService } from '../src/tools/defs/services';
 import { categoryWithCount } from '../src/tools/discovery-extras';
+import { ALL_TOOLS } from '../src/tools/defs';
 
 const LISTING = '11111111-1111-4111-8111-111111111111';
 const EXPERIENCE = '33333333-3333-4333-8333-333333333333';
@@ -121,13 +122,22 @@ describe('location is public and there is no private address field', () => {
   });
 });
 
-describe('instantBook is an update_listing-only setting', () => {
-  it('create_listing does not offer instantBook; update_listing does, describing the PENDING/auto-confirm behavior', () => {
-    expect(Object.keys(createListing.inputSchema)).not.toContain('instantBook');
-    expect(Object.keys(updateListing.inputSchema)).toContain('instantBook');
-    expect(updateListing.inputSchema.instantBook.description).toMatch(/confirmed automatically/);
-    expect(updateListing.inputSchema.instantBook.description).toMatch(/lands as PENDING/);
-    expect(updateListing.inputSchema.instantBook.description).toContain('set_auto_approve');
+describe('no tool turns instant book off (SPLIT-1610)', () => {
+  it('no tool takes instantBook, and update_listing says bookings confirm on payment', () => {
+    expect(ALL_TOOLS.filter((tool) => 'instantBook' in tool.inputSchema).map((tool) => tool.name)).toEqual([]);
+    expect(updateListing.description).toMatch(/confirm as soon as the renter pays; there is no setting to approve them first/);
+  });
+
+  it('a client still holding the old tool list cannot switch it off, or be told that it did', async () => {
+    const parse = (args: Record<string, unknown>) => z.object(updateListing.inputSchema).parse({ listingId: LISTING, ...args });
+
+    const alone = await updateListing.handler(parse({ instantBook: false }), ctx);
+    expect(text(alone)).toBe('Pass at least one field to update.');
+    expect(mockBackendRequest).not.toHaveBeenCalled();
+
+    mockBackendRequest.mockResolvedValue({ id: LISTING });
+    await updateListing.handler(parse({ instantBook: false, pricePerDay: 50 }), ctx);
+    expect(lastCall()[2].body).toEqual({ pricePerDay: 50 });
   });
 });
 

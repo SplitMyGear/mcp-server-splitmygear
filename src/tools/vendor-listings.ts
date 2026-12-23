@@ -24,7 +24,6 @@ export interface ListingInput {
   maxGuests?: number;
   checkInTime?: string;
   checkOutTime?: string;
-  instantBook?: boolean;
   requiresIdVerification?: boolean;
   cancellationPolicy?: 'flexible' | 'flexible_72h' | 'moderate' | 'strict' | 'non_refundable';
   depositAmount?: number;

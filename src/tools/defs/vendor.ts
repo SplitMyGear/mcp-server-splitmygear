@@ -206,6 +206,7 @@ export const updateListing = defineTool({
     'Change any fields of one of the vendor\'s listings (only the fields you pass are changed). Use get_listing_details to see current values. ' +
     'The number of units is not a listing field: use add_fleet_units and delete_fleet_unit. ' +
     'Fixed departures: set slotMode fixed with slotDurationMinutes and slotPrice on an hourly listing, then give each unit its departure times with update_fleet_unit (departureTimes); slotMode flexible switches back. ' +
+    'Rental bookings confirm as soon as the renter pays; there is no setting to approve them first. ' +
     'Changing the name or description can take up to about 30 seconds (Splitt re-indexes it for search).',
   access: 'vendor',
   scope: 'listings',
@@ -213,15 +214,8 @@ export const updateListing = defineTool({
     listingId: uuid('listing'),
     name: z.string().min(3).max(200).optional(),
     description: z.string().min(20).max(5000).optional(),
-    // Not offered on create_listing: the backend forces it to true there, so a
-    // value sent on create is silently ignored (SPLIT-1608).
-    instantBook: z
-      .boolean()
-      .optional()
-      .describe(
-        'true: a booking on this listing is confirmed automatically once the renter\'s payment is authorized. false: the booking lands as PENDING and waits for the vendor to accept or reject it. ' +
-          'create_listing always creates a listing with this forced to true (a value sent there is ignored); use update_listing to change it afterwards. set_auto_approve instead sets it on every listing the vendor owns at once.',
-      ),
+    // No instantBook, here or on create_listing (SPLIT-1610): every rental confirms once it is paid,
+    // and nothing released lets a vendor approve one, so switching it off only loses the booking.
     ...listingFields,
   },
   annotations: WRITE_IDEMPOTENT,
