@@ -422,7 +422,7 @@ export const listIncomingBookings = defineTool({
   title: 'Bookings on my listings',
   description:
     'Rental bookings renters have made on the signed-in vendor\'s listings (upcoming, active, overdue, completed), one summary row each: id, status, paymentStatus, ' +
-    'dates and times, the listing (id, name, category, timezone), the renter and renter card, guests, units, totals, deposit, notes and the pending-request expiry ' +
+    'dates and times, the listing (id, name, category, timezone), the renter and renter card, guests, units, totals, deposit, notes and when a pending booking expires ' +
     '(empty fields are left out). get_booking_status returns one booking in full (price breakdown, coverage, snapshots). ' +
     'status filters the fetched page only: when the result has nextOffset, call again with that offset to see the rest.',
   access: 'vendor',
