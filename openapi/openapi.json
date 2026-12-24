@@ -5772,6 +5772,13 @@
           "limit": {
             "type": "number"
           },
+          "nearby": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NearbyRentalsDto"
+              }
+            ]
+          },
           "page": {
             "type": "number"
           },
@@ -6511,6 +6518,78 @@
           "includedPerDay",
           "overageRate",
           "unit"
+        ],
+        "type": "object"
+      },
+      "NearbyPlaceDto": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "count": {
+            "type": "number"
+          },
+          "distanceKm": {
+            "nullable": true,
+            "type": "number"
+          },
+          "label": {
+            "example": "Eden Prairie, Minnesota",
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "region": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "region",
+          "lat",
+          "lng",
+          "count",
+          "categories",
+          "distanceKm"
+        ],
+        "type": "object"
+      },
+      "NearbyRentalsDto": {
+        "properties": {
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyPlaceDto"
+            },
+            "type": "array"
+          },
+          "placesMatchFilters": {
+            "type": "boolean"
+          },
+          "regions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rentalsAtPlace": {
+            "type": "number"
+          },
+          "totalRentals": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rentalsAtPlace",
+          "places",
+          "placesMatchFilters"
         ],
         "type": "object"
       },

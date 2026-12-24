@@ -5034,6 +5034,7 @@ export interface components {
             data: components["schemas"]["Listing"][];
             geo?: components["schemas"]["BrowseGeoDto"];
             limit: number;
+            nearby?: components["schemas"]["NearbyRentalsDto"];
             page: number;
             suggestions?: components["schemas"]["ListingBrowseSuggestionDto"][];
             total: number;
@@ -5253,6 +5254,23 @@ export interface components {
             overageRate: number;
             /** @enum {string} */
             unit: "mi" | "km";
+        };
+        NearbyPlaceDto: {
+            categories: string[];
+            count: number;
+            distanceKm: number | null;
+            /** @example Eden Prairie, Minnesota */
+            label: string;
+            lat: number;
+            lng: number;
+            region: string | null;
+        };
+        NearbyRentalsDto: {
+            places: components["schemas"]["NearbyPlaceDto"][];
+            placesMatchFilters: boolean;
+            regions?: string[];
+            rentalsAtPlace: number;
+            totalRentals?: number;
         };
         Notification: {
             /** Format: date-time */
