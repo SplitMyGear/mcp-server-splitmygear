@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { defineTool, fail, fromAiResult, fromResult, ok } from '../registry';
 import { discoveryExtrasTools as extras, POI_RECIPES, SEARCH_ALERT_FREQUENCIES } from '../discovery-extras';
 import { dateError } from '../_shared';
-import { uuid, isoDate, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, UNTRUSTED_NOTE, token, LISTING_CATEGORIES } from './common';
+import { uuid, isoDate, READ, WRITE, DESTRUCTIVE, UNTRUSTED_NOTE, token, LISTING_CATEGORIES } from './common';
 
 /**
  * The backend's canonical listing categories (listing/listing-categories.ts),
@@ -151,7 +151,7 @@ export const updateSearchAlert = defineTool({
     ...alertCriteria,
     isActive: z.boolean().optional(),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ alertId, ...fields }, ctx) => {
     if (Object.values(fields).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     const err = priceRangeError(fields.minPrice, fields.maxPrice) ?? geoError(fields.latitude, fields.longitude, fields.radiusKm);
@@ -172,7 +172,7 @@ export const toggleSearchAlert = defineTool({
     alertId: uuid('search alert'),
     isActive: z.boolean().optional().describe('Desired state. Omit to flip whatever it is now.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: WRITE,
   handler: async ({ alertId, isActive }, ctx) =>
     isActive === undefined
       ? fromResult(await extras.toggleSearchAlert(token(ctx), alertId), (d) => ({ alertId, isActive: (d as { isActive?: boolean })?.isActive }))

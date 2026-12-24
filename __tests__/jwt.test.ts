@@ -67,6 +67,25 @@ describe('verifyBackendJwt', () => {
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
+    it('rejects a token with no usable exp on both paths, however it is signed (SPLIT-2171)', async () => {
+      // `1e999` is valid JSON and parses to Infinity: a session that never ends.
+      const infinite = (secret?: string) => {
+        const input = `${b64url({ alg: 'HS256', typ: 'JWT' })}.${Buffer.from('{"sub":"u1","typ":"access","exp":1e999}').toString('base64url')}`;
+        return `${input}.${secret ? crypto.createHmac('sha256', secret).update(input).digest('base64url') : 'sig'}`;
+      };
+      const noExp = [{ sub: 'u1', typ: 'access' }, { sub: 'u1', exp: null }, { sub: 'u1', exp: String(FUTURE) }];
+      mockFetch.mockResolvedValue(profileResponse({ id: 'u1', role: 'renter' }));
+
+      process.env.MCP_BACKEND_JWT_SECRET = 'shared-secret';
+      for (const claims of noExp) await expect(verifyBackendJwt(makeToken(claims, 'shared-secret'))).resolves.toBeNull();
+      await expect(verifyBackendJwt(infinite('shared-secret'))).resolves.toBeNull();
+
+      delete process.env.MCP_BACKEND_JWT_SECRET;
+      for (const claims of noExp) await expect(verifyBackendJwt(makeToken(claims))).resolves.toBeNull();
+      await expect(verifyBackendJwt(infinite())).resolves.toBeNull();
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
     it('rejects a non-access token type on both paths (only access tokens mint a session)', async () => {
       process.env.MCP_BACKEND_JWT_SECRET = 'shared-secret';
       await expect(verifyBackendJwt(makeToken({ sub: 'u1', typ: 'handoff', exp: FUTURE }, 'shared-secret'))).resolves.toBeNull();

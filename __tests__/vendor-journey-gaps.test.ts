@@ -699,11 +699,11 @@ describe('generate_care_guide replaces the listing care guide', () => {
     expect(text(result)).toBe("Splitt's AI is unavailable right now; the current guide was kept.");
   });
 
-  it('is a registered, WRITE-annotated vendor tool that warns it replaces an edited guide', () => {
+  it('is a registered, destructive vendor tool that warns it replaces an edited guide', () => {
     expect(vendorTools.some((t) => t.name === 'generate_care_guide')).toBe(true);
     expect(generateCareGuide.description).toMatch(/REPLACES whatever guide is there now, including one the vendor wrote or edited by hand/);
     expect(generateCareGuide.description).toMatch(/confirm with the user/);
-    expect(generateCareGuide.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+    expect(generateCareGuide.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
   });
 });
 

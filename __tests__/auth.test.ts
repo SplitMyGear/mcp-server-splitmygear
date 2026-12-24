@@ -51,6 +51,55 @@ describe('Auth Middleware', () => {
     expect(result.error).toBe('Server auth not configured');
   });
 
+  // Unsetting MCP_BACKEND_JWT_SECRET is what the warning asks for: it must not close the door.
+  it('with no key of its own, still lets the backend verify a raw bearer (SPLIT-2171)', async () => {
+    delete process.env.MCP_API_KEY;
+    delete process.env.MCP_BACKEND_JWT_SECRET;
+    const fetchSpy = jest.spyOn(global, 'fetch');
+    try {
+      const good = makeJwt({ sub: 'claims-someone-else', role: 'admin', exp: FUTURE, n: 'no-keys' }, 'key-only-the-backend-has');
+      fetchSpy.mockResolvedValueOnce(new Response(JSON.stringify({ id: 'user-9', role: 'renter' }), { status: 200, headers: { 'content-type': 'application/json' } }));
+      expect(await authMiddleware(bearerRequest(good))).toMatchObject({ success: true, userId: 'user-9', role: 'renter', kind: 'jwt' });
+
+      fetchSpy.mockResolvedValueOnce(new Response('{}', { status: 401 }));
+      const forged = makeJwt({ sub: 'u', role: 'admin', exp: FUTURE, n: 'forged' }, null);
+      expect(await authMiddleware(bearerRequest(forged))).toMatchObject({ success: false, invalidCredentials: true });
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+      const operator = { headers: new Headers({ 'x-api-key': 'anything' }), nextUrl: { pathname: '/api/mcp' } } as any;
+      expect(await authMiddleware(operator)).toEqual({ success: false, error: 'Server auth not configured' });
+      expect(await authMiddleware(bearerRequest('smg_at.x.y'))).toMatchObject({ success: false });
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it('warns once per instance when the backend signing key is configured, without printing it, and keeps working (SPLIT-2171)', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const request = () => new Request('https://mcp.test/api/mcp', { headers: { 'x-api-key': 'test-operator-key' } }) as any;
+    const load = async () => {
+      let fresh!: typeof import('../src/middleware/auth');
+      await jest.isolateModulesAsync(async () => { fresh = await import('../src/middleware/auth'); });
+      return fresh.authMiddleware;
+    };
+    try {
+      const withKey = await load();
+      expect((await withKey(request())).success).toBe(true);
+      expect((await withKey(request())).success).toBe(true);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toMatch(/MCP_BACKEND_JWT_SECRET is set/);
+      expect(JSON.stringify(warn.mock.calls)).not.toContain(JWT_SECRET);
+
+      warn.mockClear();
+      delete process.env.MCP_BACKEND_JWT_SECRET;
+      const withoutKey = await load();
+      expect((await withoutKey(request())).success).toBe(true);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('accepts the operator API key as admin', async () => {
     const mockRequest = {
       headers: new Headers({ 'x-api-key': 'test-operator-key' }),

@@ -10,7 +10,8 @@
 import { z } from 'zod';
 import { defineTool, fail, fromResult, TOOL_SCOPES } from '../registry';
 import { accountSecurityTools as backend, NOTIFICATION_CATEGORIES } from '../account-security';
-import { READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, token } from './common';
+import { confirmTerms } from '../confirm-in-web';
+import { READ, WRITE, DESTRUCTIVE, token } from './common';
 
 const SETTINGS_URL = 'https://go-splitt.com/profile';
 
@@ -116,7 +117,7 @@ export const setNotificationPreference = defineTool({
     inAppEnabled: z.boolean().optional().describe('Show this category in the in-app notification list.'),
     pushEnabled: z.boolean().optional().describe('Receive this category as a mobile push notification.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ category, emailEnabled, inAppEnabled, pushEnabled }, ctx) => {
     if (emailEnabled === undefined && inAppEnabled === undefined && pushEnabled === undefined) {
       return fail('Pass at least one of emailEnabled, inAppEnabled or pushEnabled.');
@@ -153,7 +154,7 @@ export const setEmailPreferences = defineTool({
     productUpdateEmails: z.boolean().optional().describe('Receive product update / new feature emails.'),
     profilingOptOut: z.boolean().optional().describe('true = opt OUT of browsing-based personalisation; false = opt back in.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ marketingEmails, productUpdateEmails, profilingOptOut }, ctx) => {
     if (marketingEmails === undefined && productUpdateEmails === undefined && profilingOptOut === undefined) {
       return fail('Pass at least one of marketingEmails, productUpdateEmails or profilingOptOut.');
@@ -182,15 +183,13 @@ export const acceptTerms = defineTool({
   name: 'accept_terms',
   title: 'Accept Terms of Service',
   description:
-    'Record the signed-in user\'s acceptance of the CURRENT Splitt Terms of Service (https://go-splitt.com/terms). This is a legal assent recorded with ' +
-    'the version, time, IP and client, and it is audited. Only call it after the user has explicitly said they agree to the current terms; never ' +
-    'accept on their behalf silently. Check get_terms_status first; calling when nothing is owed is harmless and just re-stamps the same version. ' +
-    'Returns the updated terms status.',
+    'Get the link where the signed-in user reads and accepts the current Splitt Terms of Service. This tool does NOT accept anything: agreeing is a legal act, so the person does it themselves in Splitt. ' +
+    'It makes no change and returns requiresUserConfirmation: true with a confirmUrl to give the user. Check get_terms_status first: when needsReacceptance is false there is nothing to accept.',
   access: 'user',
   scope: 'profile',
   inputSchema: {},
-  annotations: WRITE_IDEMPOTENT,
-  handler: async (_args, ctx) => fromResult(await backend.acceptTerms(token(ctx))),
+  annotations: READ,
+  handler: async () => confirmTerms(),
 });
 
 export const resendVerificationEmail = defineTool({

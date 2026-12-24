@@ -1,6 +1,6 @@
 /**
  * Booking handoff verification: pickup/return condition photos, the structured
- * inspection checklist, and the QR/NFC handoff token, for BOTH parties of a
+ * inspection checklist and its completion state, for BOTH parties of a
  * rental booking (the backend's `assertBookingParty` decides who may act; the
  * MCP only ever forwards the signed-in user's own JWT).
  *
@@ -216,19 +216,6 @@ export const bookingVerificationTools = {
       `/booking-verification/${bookingId}/inspection-completion`,
       { token },
     );
-  },
-
-  /** Mint a 15-minute handoff token (signed JWT, typ=handoff) for the other party to scan. */
-  createHandoffToken(token: string, bookingId: string, type: HandoffType) {
-    return call<{ token: string }>('POST', `/booking-verification/${bookingId}/handoff-token`, { token, body: { type } });
-  },
-
-  /** Redeem a token scanned from the counterparty; flips the booking to PICKUP/RETURN_VERIFIED and records the scan. */
-  verifyHandoffToken(token: string, handoffToken: string) {
-    return call<{ success: boolean; bookingId: string; type: HandoffType; message: string }>('POST', '/booking-verification/handoff-verify', {
-      token,
-      body: { token: handoffToken },
-    });
   },
 
   /** Multipart upload of 1..10 already-decoded condition photos to the pickup or return stage. */

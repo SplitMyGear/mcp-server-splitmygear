@@ -12,8 +12,8 @@ import { experienceTools } from '../experiences';
 import { listingTools } from '../listings';
 import { contentTools } from '../content';
 import { dateRangeError } from '../_shared';
-import { confirmInWebApp, bookingConfirmUrl } from '../confirm-in-web';
-import { isVendorFamily } from '@/lib/roles';
+import { confirmInWebApp, bookingsPageUrl, confirmCancel, confirmHostCancel, answerProposalInApp } from '../confirm-in-web';
+import { isAdmin, isVendorFamily } from '@/lib/roles';
 import { uuid, isoDate, HHMM, pagination, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, PROTECTION_PLANS, UNTRUSTED_NOTE, token } from './common';
 
 // ── Account ──────────────────────────────────────────────────────────────────
@@ -49,7 +49,7 @@ export const updateMyProfile = defineTool({
     businessPhone: z.string().max(40).optional().describe('Vendors only.'),
     businessAddress: z.string().max(300).optional().describe('Vendors only.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async (args, ctx) => {
     if (Object.values(args).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     return fromResult(await accountTools.updateMyProfile(token(ctx), args));
@@ -185,7 +185,7 @@ export const setBookingProtection = defineTool({
   access: 'user',
   scope: 'bookings',
   inputSchema: { bookingId: uuid('booking'), plan: z.enum(PROTECTION_PLANS) },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ bookingId, plan }, ctx) => fromResult(await bookingTools.setProtectionPlan(bookingId, plan, token(ctx))),
 });
 
@@ -255,26 +255,24 @@ export const cancelBooking = defineTool({
     'Get the link where the signed-in user cancels a rental booking. This tool does NOT cancel anything: a cancellation is final (the renter forfeits per the listing\'s policy, or a vendor\'s ' +
     'confirmed booking is cancelled and the renter refunded), so it is completed by the person in the Splitt web app. It makes no change and returns requiresUserConfirmation: true with a confirmUrl ' +
     'to give the user. For a renter, call preview_cancellation first and tell the user what they would get back. Vendors cancel bookings on their listings from their bookings page, where ' +
-    'the severe-weather option is offered. An unpaid checkout (status "draft") cannot be cancelled: it is released automatically if not paid.',
+    'the severe-weather option is offered. A vendor account cancelling a rental it booked as a renter, and an admin cancelling someone else\'s rental, get a supportUrl instead, because no page of theirs can do it. An unpaid checkout (status "draft") cannot be cancelled: it is released automatically if not paid.',
   access: 'user',
   scope: 'bookings',
   inputSchema: {
     bookingId: uuid('booking'),
     reason: z.enum(['severe_weather']).optional().describe('Vendor/admin only.'),
   },
-  // SPLIT-1924: no backend call is made, so this is a read, not a destructive write.
+  // SPLIT-1924: nothing is written, so this is a read, not a destructive write.
   annotations: READ,
   handler: async ({ bookingId }, ctx) => {
     // SPLIT-1924: the cancel itself runs in the web app, never from the agent (see ../confirm-in-web).
-    const vendor = isVendorFamily(ctx.role);
-    return confirmInWebApp(
-      bookingConfirmUrl(ctx.role, bookingId),
-      vendor
-        ? 'Nothing was cancelled. Cancelling a booking is final and refunds the renter, so it can only be done by the vendor in Splitt. ' +
-            'Give the user this link to open the booking and cancel it there if they agree.'
-        : 'Nothing was cancelled. Cancelling a booking is final and the renter may forfeit part of the payment under the cancellation policy, so it can only be done by the renter in Splitt. ' +
-            'Call preview_cancellation to tell the user what they would get back, then give them this link to open the booking and cancel it there if they agree.',
-    );
+    if (!isVendorFamily(ctx.role) && !isAdmin(ctx.role)) return confirmCancel('renter', bookingId);
+    // A vendor or admin account can also have booked the rental itself, and then another page (or none) shows it.
+    const found = await bookingTools.getBookingStatus(bookingId, token(ctx));
+    if (!found.success) return fail(`Could not look up this booking, so there is no link to cancel it yet. (${found.error ?? 'Failed to fetch booking'})`);
+    const bookedIt = !!ctx.userId && found.booking?.renterId === ctx.userId;
+    if (isAdmin(ctx.role)) return confirmCancel(bookedIt ? 'renter' : 'admin', bookingId);
+    return confirmCancel(bookedIt ? 'vendor_as_renter' : 'vendor', bookingId);
   },
 });
 
@@ -282,25 +280,27 @@ export const respondToRescheduleProposal = defineTool({
   name: 'respond_to_reschedule_proposal',
   title: 'Respond to reschedule proposal',
   description:
-    'Accept or decline new dates a vendor proposed for the renter\'s booking. "accept" moves the booking to the proposed dates. ' +
-    '"decline" is NOT performed here: declining CANCELS the booking and refunds the renter in full, and that is final, so the tool makes no change and returns a confirmUrl ' +
-    'for the renter to open and decline in the Splitt web app. Only the renter who booked can respond.',
+    'Answer new dates a vendor proposed for the renter\'s booking. This tool does NOT accept or decline anything: it returns a confirmUrl for the renter to open in the Splitt web app, ' +
+    'where the proposed dates and any price difference are shown before they decide. "accept" moves the booking and can charge the saved card; ' +
+    '"decline" CANCELS the booking and refunds the renter in full. Only the renter who booked can respond. ' +
+    'A vendor account that booked as a renter gets a supportUrl instead, because the website does not show it the proposal: it answers in the Splitt phone app.',
   access: 'user',
   scope: 'bookings',
   inputSchema: { bookingId: uuid('booking'), action: z.enum(['accept', 'decline']) },
-  // Kept destructive: "accept" still writes (it can settle a price difference).
-  annotations: DESTRUCTIVE,
+  // No write here: the web page shows the current dates and price, and accepts only what it showed.
+  annotations: READ,
   handler: async ({ bookingId, action }, ctx) => {
-    // SPLIT-1924: the backend's decline cancels the booking with a full refund (SPLIT-911) and only the
-    // renter may call it, so it always goes to the renter's list. Accepting is unchanged.
-    if (action === 'decline') {
-      return confirmInWebApp(
-        bookingConfirmUrl('renter', bookingId),
-        'Nothing was declined and the booking was not cancelled. Declining the proposed dates cancels the booking and refunds the renter in full, and that is final, ' +
-          'so it can only be done by the renter in Splitt. Give the user this link to open the booking and decline the new dates there if they agree.',
-      );
+    if (isVendorFamily(ctx.role)) {
+      return answerProposalInApp(action === 'accept' ? 'Nothing was accepted.' : 'Nothing was declined and the booking was not cancelled.');
     }
-    return fromResult(await bookingTools.respondToRescheduleProposal(bookingId, action, token(ctx)));
+    return confirmInWebApp(
+      bookingsPageUrl(bookingId),
+      action === 'accept'
+        ? 'Nothing was accepted. Accepting moves the booking to the proposed dates and can charge the renter\'s saved card, ' +
+            'so it is done by the renter in Splitt. Give the user this link to check the dates and price and accept there if they agree.'
+        : 'Nothing was declined and the booking was not cancelled. Declining the proposed dates cancels the booking and refunds the renter in full, and that is final, ' +
+            'so it can only be done by the renter in Splitt. Give the user this link to open the booking and decline the new dates there if they agree.',
+    );
   },
 });
 
@@ -321,13 +321,13 @@ export const bookExperience = defineTool({
   name: 'book_experience',
   title: 'Book an experience',
   description:
-    'Reserve spots on an experience (optionally a specific schedule slot from get_experience_details) for the signed-in user. ' +
+    'Reserve spots on one departure of an experience for the signed-in user. Call get_experience_details first and pass the scheduleId of the slot the user chose. ' +
     'Returns the booking and, by default, a Stripe Checkout `paymentUrl` for the guest to pay.',
   access: 'user',
   scope: 'bookings',
   inputSchema: {
     experienceId: uuid('experience'),
-    scheduleId: z.guid().optional().describe('A schedule slot id from get_experience_details.'),
+    scheduleId: z.guid().describe('The departure to book: a schedule slot id from get_experience_details.'),
     guests: z.number().int().min(1).max(50).describe('Number of adult guests.'),
     children: z.number().int().min(0).max(50).optional(),
     guestNotes: z.string().max(1000).optional(),
@@ -366,12 +366,26 @@ export const getExperienceBooking = defineTool({
 export const cancelExperienceBooking = defineTool({
   name: 'cancel_experience_booking',
   title: 'Cancel experience booking',
-  description: 'Cancel an experience booking (guest, or host for bookings on their experiences). Confirm with the user first.',
+  description:
+    'Cancel an experience booking. A guest\'s own booking is cancelled here, so confirm with the user first. ' +
+    'A Splitt admin can cancel any booking here; that is final and refunds the guest, so an admin must confirm the exact booking first. ' +
+    'A host cancelling a guest\'s booking gets a confirmUrl to finish in the Splitt web app; nothing is cancelled by the tool in that case.',
   access: 'user',
   scope: 'bookings',
   inputSchema: { bookingId: uuid('experience booking') },
   annotations: DESTRUCTIVE,
-  handler: async ({ bookingId }, ctx) => fromResult(await experienceTools.transitionExperienceBooking(bookingId, 'cancel', token(ctx))),
+  handler: async ({ bookingId }, ctx) => {
+    // No admin web page can cancel a package booking (/admin/bookings lists rentals only), so an admin still cancels here.
+    if (isAdmin(ctx.role)) return fromResult(await experienceTools.transitionExperienceBooking(bookingId, 'cancel', token(ctx)));
+    // Otherwise only a guest's own booking is cancelled here, so find out which side of it the caller is on first.
+    const found = await experienceTools.getExperienceBooking(bookingId, token(ctx));
+    if (!found.ok) return fromResult(found);
+    const data = found.data as { booking?: { experience?: { hostId?: string } | null } } | undefined;
+    const hostId = data?.booking?.experience?.hostId;
+    if (!ctx.userId || !hostId) return fail('Could not tell whose booking this is, so nothing was cancelled. Cancel it in the Splitt web app.');
+    if (hostId === ctx.userId) return confirmHostCancel();
+    return fromResult(await experienceTools.transitionExperienceBooking(bookingId, 'cancel', token(ctx)));
+  },
 });
 
 // ── Reviews ──────────────────────────────────────────────────────────────────
@@ -417,7 +431,7 @@ export const updateReview = defineTool({
   access: 'user',
   scope: 'reviews',
   inputSchema: { reviewId: uuid('review'), rating: z.number().int().min(1).max(5).optional(), comment: z.string().max(2000).optional() },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ reviewId, rating, comment }, ctx) => {
     if (rating === undefined && comment === undefined) return fail('Pass a new rating and/or comment.');
     return fromResult(await reviewTools.updateReview(token(ctx), reviewId, { rating, comment }));
@@ -455,7 +469,7 @@ export const toggleFavorite = defineTool({
   access: 'user',
   scope: 'favorites',
   inputSchema: { listingId: uuid('listing') },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: WRITE,
   handler: async ({ listingId }, ctx) => fromResult(await favoriteTools.toggle(token(ctx), listingId)),
 });
 

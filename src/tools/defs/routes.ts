@@ -20,7 +20,7 @@ import {
   MAX_LINKED_ROUTES_PER_LISTING,
   MAX_GPX_BYTES,
 } from '../routes';
-import { uuid, httpsUrl, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, UNTRUSTED_NOTE, token } from './common';
+import { uuid, httpsUrl, READ, WRITE, DESTRUCTIVE, UNTRUSTED_NOTE, token } from './common';
 
 const SITE_URL = 'https://go-splitt.com';
 
@@ -188,7 +188,7 @@ export const updateRoute = defineTool({
     destinationId: z.guid().nullable().optional().describe('Curated Splitt destination (park, area) this route belongs to; null clears it.'),
     ...routeOptionalFields,
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ routeId, ...rest }, ctx) => {
     if (Object.values(rest).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     if (rest.geometry) {
@@ -298,7 +298,7 @@ export const attachRouteToListing = defineTool({
   access: 'vendor',
   scope: 'listings',
   inputSchema: { listingId: uuid('listing'), routeId: uuid('library route') },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ listingId, routeId }, ctx) => fromResult(await routesApi.attachToListing(token(ctx), listingId, routeId)),
 });
 
@@ -314,7 +314,7 @@ export const setListingRoutes = defineTool({
     listingId: uuid('listing'),
     routeIds: z.array(z.guid()).max(MAX_LINKED_ROUTES_PER_LISTING).describe('Library route ids in display order; [] clears all attachments.'),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ listingId, routeIds }, ctx) => {
     if (new Set(routeIds).size !== routeIds.length) return fail('Each route may only be listed once.');
     return fromResult(await routesApi.setListingRoutes(token(ctx), listingId, routeIds));
@@ -380,7 +380,7 @@ export const updateListingRoute = defineTool({
   access: 'vendor',
   scope: 'listings',
   inputSchema: { listingId: uuid('listing'), routeId: uuid('legacy route card'), title: z.string().min(1).max(160).optional(), ...legacyRouteFields },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ listingId, routeId, ...rest }, ctx) => {
     if (Object.values(rest).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     return fromResult(await routesApi.updateListingRoute(token(ctx), listingId, routeId, rest));

@@ -63,12 +63,13 @@ describe('escapeHtml', () => {
   });
 });
 
+const APP = { clientName: 'Test Client', redirectUri: 'https://client.example/callback', scopes: ['read'] as const, scopesRequested: true };
+
 describe('sign-in page rendering', () => {
   const base = {
     requestToken: 'req-token',
     clientName: 'Test Client',
     redirectUri: 'https://client.example/callback',
-    verified: true,
     scopes: ['read'] as const,
     scopesRequested: true,
     providers: [] as const,
@@ -93,17 +94,50 @@ describe('sign-in page rendering', () => {
   });
 
   it('escapes untrusted text on the consent card, the OTP page and the error page', () => {
-    expect(renderConsent({ clientName: XSS, verified: false, scopes: ['read'], scopesRequested: true })).not.toContain('<script>');
-    expect(renderOtpPage({ challengeToken: XSS, maskedEmail: XSS, error: XSS })).not.toContain('<script>alert(1)</script>');
+    expect(renderConsent({ clientName: XSS, scopes: ['read'], scopesRequested: true })).not.toContain('<script>');
+    expect(renderOtpPage({ ...APP, clientName: XSS, redirectUri: XSS, challengeToken: XSS, maskedEmail: XSS, error: XSS })).not.toContain('<script>alert(1)</script>');
     expect(renderErrorPage(XSS, XSS)).not.toContain('<script>alert(1)</script>');
     // ...and the page title, which is rendered through the same shell.
     expect(renderErrorPage(XSS, 'ok')).toContain('&lt;script&gt;');
   });
 
-  it('renders the full-access wording only when the client named no scopes', () => {
-    expect(renderConsent({ clientName: 'App', verified: true, scopes: [...TOOL_SCOPES], scopesRequested: false })).toContain('asking for full access');
-    expect(renderConsent({ clientName: 'App', verified: true, scopes: ['read'], scopesRequested: true })).not.toContain('asking for full access');
-    expect(renderConsent({ clientName: 'App', verified: true, scopes: [], scopesRequested: true })).toContain('will not be able to do anything');
+  it('the consent card says what the app asked for', () => {
+    expect(renderConsent({ clientName: 'App', scopes: [...TOOL_SCOPES], scopesRequested: false })).toContain('did not limit its request');
+    expect(renderConsent({ clientName: 'App', scopes: ['read'], scopesRequested: true })).toContain('will be able to:');
+    expect(renderConsent({ clientName: 'App', scopes: [], scopesRequested: true })).toContain('will not be able to do anything');
+  });
+});
+
+describe('what both steps show without a click (SPLIT-2171)', () => {
+  type App = Parameters<typeof renderConsent>[0] & { redirectUri: string; loopback?: boolean };
+  const steps: Array<[string, (app: App) => string]> = [
+    ['sign-in', (app) => renderLoginPage({ ...app, requestToken: 'r', providers: ['google'] })],
+    ['one-time code', (app) => renderOtpPage({ ...app, challengeToken: 'c', maskedEmail: 'r***@x.test' })],
+  ];
+  /** The page without anything a closed <details> hides. */
+  const visible = (html: string) => html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<details[\s\S]*?<\/details>/g, '');
+
+  describe.each(steps)('%s', (_name, render) => {
+    it('names the app, tags it as unverified and says where it returns to', () => {
+      const html = visible(render(APP));
+      expect(html).toContain('Test Client');
+      expect(html).toContain('unverified app');
+      expect(html).toContain('Splitt has not verified it');
+      expect(html).toContain('<b>client.example</b>');
+      expect(visible(render({ ...APP, redirectUri: 'http://localhost:4321/cb', loopback: true }))).toContain('<b>localhost:4321</b>');
+    });
+
+    it('warns about full access when the app named no scope, or named them all', () => {
+      const warning = 'asking for full access to your Splitt account';
+      expect(visible(render({ ...APP, scopes: [...TOOL_SCOPES], scopesRequested: false }))).toContain(warning);
+      expect(visible(render({ ...APP, scopes: [...TOOL_SCOPES], scopesRequested: true }))).toContain(warning);
+      expect(visible(render({ ...APP, scopes: TOOL_SCOPES.slice(1) }))).not.toContain(warning);
+      expect(visible(render(APP))).not.toContain(warning);
+    });
+
+    it('isolates a right-to-left name', () => {
+      expect(render({ ...APP, clientName: 'שלום' })).toContain('<bdi>שלום</bdi>');
+    });
   });
 });
 
@@ -111,8 +145,8 @@ describe('sign-in page response headers', () => {
   const csp = PAGE_HEADERS['Content-Security-Policy'];
 
   it('posts both hosted forms explicitly to /oauth/authorize (never a relative action="")', () => {
-    const login = renderLoginPage({ requestToken: 'smg_rq.x', clientName: 'C', redirectUri: 'https://c.example/cb', verified: true, scopes: ['read'], scopesRequested: true, providers: [] });
-    const otp = renderOtpPage({ challengeToken: 'smg_ch.x', maskedEmail: 'r***@x.test' });
+    const login = renderLoginPage({ requestToken: 'smg_rq.x', clientName: 'C', redirectUri: 'https://c.example/cb', scopes: ['read'], scopesRequested: true, providers: [] });
+    const otp = renderOtpPage({ ...APP, challengeToken: 'smg_ch.x', maskedEmail: 'r***@x.test' });
     for (const html of [login, otp]) {
       expect(html).toContain(`<form method="post" action="${SIGN_IN_FORM_ACTION}"`);
       expect(html).not.toContain('action=""');

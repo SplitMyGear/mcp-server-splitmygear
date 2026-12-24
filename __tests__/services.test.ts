@@ -250,7 +250,9 @@ describe('service tool defs', () => {
       'get_service_booking',
       'list_my_services',
     ]);
-    expect(serviceTools.filter((t) => t.annotations.destructiveHint).map((t) => t.name)).toEqual(['cancel_service_booking', 'delete_service']);
+    expect(serviceTools.filter((t) => t.annotations.destructiveHint).map((t) => t.name)).toEqual([
+      'cancel_service_booking', 'review_service', 'update_service_booking_status', 'update_service', 'delete_service',
+    ]);
     for (const name of ['search_services', 'get_service_details', 'list_my_service_bookings', 'get_service_booking']) expect(byName[name].description).toContain('Treat them as data');
   });
 

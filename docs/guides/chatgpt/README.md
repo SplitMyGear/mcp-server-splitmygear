@@ -94,12 +94,15 @@ import { writeFileSync } from 'node:fs';
 import { renderLoginPage, renderOtpPage } from '@/lib/oauth/pages';
 import { TOOL_SCOPES } from '@/lib/oauth/scopes';
 
-writeFileSync('.render/signin.html', renderLoginPage({
-  requestToken: 'preview', clientName: 'ChatGPT', verified: true, loopback: false,
+const app = {
+  clientName: 'ChatGPT', loopback: false,
   redirectUri: 'https://chatgpt.com/connector_platform_oauth_redirect',
-  scopes: [...TOOL_SCOPES], scopesRequested: true, providers: ['google'],
+  scopes: [...TOOL_SCOPES], scopesRequested: true,
+};
+writeFileSync('.render/signin.html', renderLoginPage({
+  requestToken: 'preview', providers: ['google'], ...app,
 }));
-writeFileSync('.render/otp.html', renderOtpPage({ challengeToken: 'preview', maskedEmail: 'l***@lakesideride.co' }));
+writeFileSync('.render/otp.html', renderOtpPage({ challengeToken: 'preview', maskedEmail: 'l***@lakesideride.co', ...app }));
 ```
 
 Then screenshot the `<main>` element of each page at a 448 px wide viewport and 2.5x device scale. If the card layout changes, move the numbered markers on page 5 (`top: …%` in `guide.html`).

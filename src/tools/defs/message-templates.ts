@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { defineTool, fail, fromResult } from '../registry';
 import { messageTemplateApi, MESSAGE_TEMPLATE_KINDS, MESSAGE_TEMPLATE_TRIGGERS, MESSAGE_TEMPLATE_VARIABLES } from '../message-templates';
-import { uuid, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, token } from './common';
+import { uuid, READ, DESTRUCTIVE, DESTRUCTIVE_EACH_CALL, token } from './common';
 
 const PLACEHOLDERS = MESSAGE_TEMPLATE_VARIABLES.map((v) => `{{${v}}}`).join(', ');
 
@@ -65,7 +65,7 @@ export const createMessageTemplate = defineTool({
     trigger: triggerField.optional(),
     ...templateFields,
   },
-  annotations: WRITE,
+  annotations: DESTRUCTIVE_EACH_CALL,
   handler: async (args, ctx) => {
     const kind = args.kind ?? 'LIFECYCLE';
     if (kind === 'LIFECYCLE' && !args.trigger) {
@@ -92,7 +92,7 @@ export const updateMessageTemplate = defineTool({
     ...templateFields,
     body: templateFields.body.optional(),
   },
-  annotations: WRITE_IDEMPOTENT,
+  annotations: DESTRUCTIVE,
   handler: async ({ templateId, ...rest }, ctx) => {
     if (Object.values(rest).every((v) => v === undefined)) return fail('Pass at least one field to update.');
     const trigger = rest.kind === 'QUICK_REPLY' ? undefined : rest.trigger;

@@ -41,9 +41,10 @@ holds no service-role database client and performs no direct DB writes.**
   backend error-shape parsing → `BackendApiError`).
 - Auth: deny-by-default. A request presents the operator `MCP_API_KEY` (admin,
   no per-user token) or a user backend JWT. `src/lib/jwt.ts` always VERIFIES the
-  JWT before deriving the acting user — locally against `MCP_BACKEND_JWT_SECRET`
-  when it is configured, otherwise by asking the backend to identify the caller
-  (`GET /users/profile`), the same authority every tool forwards to. A token
+  JWT before deriving the acting user, by asking the backend to identify the
+  caller (`GET /users/profile`), the same authority every tool forwards to.
+  (`MCP_BACKEND_JWT_SECRET` still verifies in-process where it is set, but it is
+  the backend's signing key and should be left unset, SPLIT-2171.) A token
   that cannot be verified is rejected; it is never decoded and trusted.
 
 ## Consequences

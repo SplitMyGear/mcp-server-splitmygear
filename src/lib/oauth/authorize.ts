@@ -26,7 +26,7 @@
 import crypto from 'crypto';
 import { backendBaseUrl } from '@/lib/backend-client';
 import { requestUrl } from '@/lib/request-url';
-import { resolveClient, clientAllowsRedirect, isLoopbackRedirectUri, isVerifiedRedirectUri } from './client';
+import { resolveClient, clientAllowsRedirect, isLoopbackRedirectUri } from './client';
 import { isValidCodeChallenge } from './pkce';
 import { open, seal, nowSeconds } from './envelope';
 import { issueAuthorizationCode } from './tokens';
@@ -134,7 +134,6 @@ function loginPage(rq: AuthorizeRequest, opts: { email?: string; error?: string 
       requestToken: sealRequest(rq),
       clientName: rq.cn,
       redirectUri: rq.ru,
-      verified: isVerifiedRedirectUri(rq.ru),
       loopback: isLoopbackRedirectUri(rq.ru),
       scopes: coerceScopes(rq.sc),
       scopesRequested: rq.sr === true,
@@ -150,7 +149,16 @@ function loginPage(rq: AuthorizeRequest, opts: { email?: string; error?: string 
 function otpPage(rq: AuthorizeRequest, challengeToken: string, maskedEmail: string, error?: string, email?: string): Response {
   const iat = nowSeconds();
   const chal = seal<ChallengePayload>('chal', { ct: challengeToken, me: maskedEmail, em: email, rq, iat, exp: iat + REQUEST_TTL_S });
-  return html(renderOtpPage({ challengeToken: chal, maskedEmail, error }), 200, rq.ru);
+  return html(renderOtpPage({
+    challengeToken: chal,
+    maskedEmail,
+    clientName: rq.cn,
+    redirectUri: rq.ru,
+    loopback: isLoopbackRedirectUri(rq.ru),
+    scopes: coerceScopes(rq.sc),
+    scopesRequested: rq.sr === true,
+    error,
+  }), 200, rq.ru);
 }
 
 function successRedirect(rq: AuthorizeRequest, session: BackendSession, iss: string): Response {
@@ -571,7 +579,13 @@ export async function handleSocialStartGet(request: Request): Promise<Response> 
       400,
     );
   }
-  const location = `${backendBaseUrl()}/auth/${provider}?return_to=${encodeURIComponent(returnTo)}`;
+  let location: string;
+  try {
+    location = `${backendBaseUrl()}/auth/${provider}?return_to=${encodeURIComponent(returnTo)}`;
+  } catch {
+    // A production deployment without BACKEND_API_URL (SPLIT-2171). The cause is already in the log.
+    return html(renderErrorPage('Sign-in unavailable', 'This server is not connected to Splitt right now. Try again later.'), 503);
+  }
   return new Response(null, {
     status: 302,
     headers: {

@@ -3,12 +3,13 @@
  * HTML strings with inline CSS only (strict CSP: no scripts, no remote assets),
  * every dynamic value HTML-escaped. Deliberately minimal: email + password,
  * then an email one-time-code step when the account has 2FA on. The sign-in
- * page doubles as the consent screen: it lists what the app will be able to
- * do, one line per requested scope. Below the form, "Continue with Google /
+ * page doubles as the consent screen: it names the app and where it returns
+ * to, warns about full access, and lists what the app will be able to do, one
+ * line per requested scope. Below the form, "Continue with Google /
  * Apple" are plain links (no script) to `/oauth/social/start`, one per
  * provider the backend reports configured.
  */
-import { SCOPE_DESCRIPTIONS, type ToolScope } from './scopes';
+import { SCOPE_DESCRIPTIONS, TOOL_SCOPES, type ToolScope } from './scopes';
 import type { SocialProvider } from './backend-auth';
 
 export function escapeHtml(value: string): string {
@@ -106,7 +107,7 @@ const STYLES = `
   .client[open] summary { margin-bottom: 6px; }
   .lede b { color: #17211b; }
   .client li { margin: 2px 0; }
-  .full { display: block; font-weight: 600; margin-bottom: 4px; }
+  .full { display: block; font-weight: 600; }
   label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
   input { width: 100%; padding: 10px 12px; font-size: 15px; border: 1px solid #b9c4bc; border-radius: 8px; background: #fff; color: inherit; }
   input:focus { outline: 2px solid #1d7a4c; outline-offset: 1px; }
@@ -153,12 +154,11 @@ ${body}
 </html>`;
 }
 
-export interface LoginPageProps {
-  requestToken: string;
+/** The sign-in request, as both hosted steps show it. */
+export interface AppRequestProps {
+  /** The name the app gave itself. Anyone can register one, so it never proves who the app is. */
   clientName: string;
   redirectUri: string;
-  /** Loopback or operator allow-listed redirect host. */
-  verified: boolean;
   /**
    * The redirect goes back to the user's own machine (http://localhost…):
    * a desktop app or CLI. The MCP authorization spec asks for an extra
@@ -170,6 +170,10 @@ export interface LoginPageProps {
   scopes: readonly ToolScope[];
   /** false when the app sent no `scope` at all, i.e. it is asking for full access. */
   scopesRequested: boolean;
+}
+
+export interface LoginPageProps extends AppRequestProps {
+  requestToken: string;
   /** Social providers the backend can serve; one "Continue with ..." link each. */
   providers: readonly SocialProvider[];
   email?: string;
@@ -193,13 +197,24 @@ function renderSocialLinks(p: Pick<LoginPageProps, 'providers' | 'requestToken'>
   return `<div class="or">or</div>\n${links}`;
 }
 
+/**
+ * Every client registers itself, so its name is only its own claim and always carries the tag.
+ * `<bdi>` keeps a right-to-left name from reordering the sentence around it.
+ */
+function appName(clientName: string): string {
+  return `<b><bdi>${escapeHtml(clientName)}</bdi></b> <span class="tag">unverified app</span>`;
+}
+
+/** Everything there is to grant, whether the app named each scope or named none. */
+function asksForEverything(p: Pick<AppRequestProps, 'scopes' | 'scopesRequested'>): boolean {
+  return !p.scopesRequested || TOOL_SCOPES.every((s) => p.scopes.includes(s));
+}
+
 /** The consent card body: what the app asked for, in the user's words. */
-export function renderConsent(p: Pick<LoginPageProps, 'clientName' | 'verified' | 'scopes' | 'scopesRequested'>): string {
-  const app = `<b>${escapeHtml(p.clientName)}</b>${p.verified ? '' : ' <span class="tag">unverified app</span>'}`;
+export function renderConsent(p: Pick<AppRequestProps, 'clientName' | 'scopes' | 'scopesRequested'>): string {
+  const app = appName(p.clientName);
   const items = p.scopes.map((s) => `<li>${escapeHtml(SCOPE_DESCRIPTIONS[s])}</li>`).join('');
-  if (!p.scopesRequested) {
-    return `<span class="full">${app} is asking for full access to your Splitt account.</span>It did not limit its request, so it will be able to do everything you can:<ul>${items}</ul>`;
-  }
+  if (!p.scopesRequested) return `${app} did not limit its request, so it will be able to do everything you can:<ul>${items}</ul>`;
   if (p.scopes.length === 0) return `${app} will not be able to do anything with your account (it requested no usable permissions).`;
   return `${app} will be able to:<ul>${items}</ul>`;
 }
@@ -217,26 +232,36 @@ function returnPlace(redirectUri: string, loopback: boolean): string {
 }
 
 /**
- * The sign-in page doubles as the consent screen. Layout, top to bottom: who
- * is asking and where the browser goes afterwards (always visible: the MCP
- * authorization spec wants the redirect host shown clearly), any warning, the
- * form, the social sign-in links, and the full list of what the app will be
- * able to do, one click away so the form stays above the fold on a phone.
+ * What the user must see on every step without opening anything: who asks, where the browser
+ * goes afterwards (the MCP authorization spec wants the redirect host shown clearly), and
+ * whether the app gets the whole account (SPLIT-2171).
  */
-export function renderLoginPage(p: LoginPageProps): string {
-  const app = `<b>${escapeHtml(p.clientName)}</b>${p.verified ? '' : ' <span class="tag">unverified app</span>'}`;
-  const warnings = [
-    p.verified ? '' : '<div class="warn">Splitt has not verified this app. Only continue if you started this sign-in yourself from an app you trust, and check the address below.</div>',
+function renderAppNotice(p: AppRequestProps): string {
+  return [
+    `<p class="lede">${appName(p.clientName)} wants to use your Splitt account. After you sign in you go back to ${returnPlace(p.redirectUri, p.loopback === true)}.</p>`,
+    asksForEverything(p)
+      ? '<div class="warn"><span class="full">This app is asking for full access to your Splitt account.</span> It could read and send your messages, book and cancel, change your listings, file claims and request payouts, as far as your account can.</div>'
+      : '',
+    '<div class="warn">The app chose its name itself and Splitt has not verified it. Only continue if you started this sign-in yourself from an app you trust and you know the place it returns you to.</div>',
     p.loopback
       ? '<div class="warn">This app runs on your own computer. Only continue if you started this sign-in from an app on this device yourself.</div>'
       : '',
-  ].join('');
+  ].filter(Boolean).join('\n');
+}
+
+/**
+ * The sign-in page doubles as the consent screen. Layout, top to bottom: who
+ * is asking, where the browser goes afterwards and the warnings (always
+ * visible), the full list of what the app will be able to do (one click away,
+ * so the form stays near the top on a phone), the form, and the social
+ * sign-in links.
+ */
+export function renderLoginPage(p: LoginPageProps): string {
   return shell(
     'Sign in',
     `<h1>Sign in to Splitt</h1>
-<p class="lede">${app} wants to use your Splitt account. After you sign in you go back to ${returnPlace(p.redirectUri, p.loopback === true)}.</p>
-${warnings}
-<details class="client"><summary>What ${escapeHtml(p.clientName)} will be able to do</summary>${renderConsent(p)}After sign-in you will be sent to:<br><code>${escapeHtml(p.redirectUri)}</code></details>
+${renderAppNotice(p)}
+<details class="client"><summary>What <bdi>${escapeHtml(p.clientName)}</bdi> will be able to do</summary>${renderConsent(p)}After sign-in you will be sent to:<br><code>${escapeHtml(p.redirectUri)}</code></details>
 ${p.error ? `<div class="error" role="alert">${escapeHtml(p.error)}</div>` : ''}
 <form method="post" action="${SIGN_IN_FORM_ACTION}" autocomplete="on">
 <input type="hidden" name="step" value="login">
@@ -252,7 +277,7 @@ ${renderSocialLinks(p)}`,
   );
 }
 
-export interface OtpPageProps {
+export interface OtpPageProps extends AppRequestProps {
   challengeToken: string;
   maskedEmail: string;
   error?: string;
@@ -263,6 +288,7 @@ export function renderOtpPage(p: OtpPageProps): string {
     'Verify it\'s you',
     `<h1>Check your email</h1>
 <p>We sent a one-time code to <b>${escapeHtml(p.maskedEmail || 'your email')}</b>. Enter it below to finish signing in.</p>
+${renderAppNotice(p)}
 ${p.error ? `<div class="error" role="alert">${escapeHtml(p.error)}</div>` : ''}
 <form method="post" action="${SIGN_IN_FORM_ACTION}" autocomplete="off">
 <input type="hidden" name="step" value="otp">

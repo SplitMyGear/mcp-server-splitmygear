@@ -4,2913 +4,6 @@
  */
 
 export interface paths {
-    "/api/v1": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AppController_getHello"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/access-grants/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminController_getPendingAccessGrants"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/access-grants/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * POST /admin/access-grants/:id/approve — a DIFFERENT admin approves a
-         *     pending sensitive-entitlement grant, applying it through the exact same
-         *     `AdminService.setUserEntitlements`/`setUserAccess` path a non-sensitive
-         *     PATCH uses (see `AccessGrantService.approvePendingGrant`'s docblock).
-         *     Self-approval is rejected with a 400 SERVER-SIDE, not merely hidden in
-         *     the UI. Unknown grant id → 404; already-decided/expired grant → 400.
-         *     Audited as `access.grant.approved` — deliberately the ONLY audit write
-         *     on this path (the apply call's own `access.entitlements.set`/
-         *     `access.set` is NOT also written; `access.grant.approved` is listed in
-         *     `ACCESS_REVIEW_PRIVILEGE_ACTIONS` instead, so SPLIT-1230's access-review
-         *     report still sees this as the privilege change it is, with one
-         *     accurate audit row instead of two).
-         */
-        post: operations["AdminController_approveAccessGrant"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/access-grants/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * POST /admin/access-grants/:id/reject — decline a pending grant. Body:
-         *     { reason?: string }. UNLIKE approval, the requesting admin MAY reject
-         *     their own request (withdrawing a mistaken ask is the safe direction —
-         *     see `AccessGrantService.rejectPendingGrant`'s docblock). Unknown grant
-         *     id → 404; already-decided/expired grant → 400. Audited
-         *     (`access.grant.rejected`).
-         */
-        post: operations["AdminController_rejectAccessGrant"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/audit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /admin/audit — paginated, filterable view of the immutable audit
-         *     trail (SPLIT-192). SPLIT-761: stays admin-ROLE-only — the trail records
-         *     privilege administration itself, so it is not a delegable section.
-         */
-        get: operations["AdminController_getAuditLog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/blog": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["BlogAdminController_findAll"];
-        put?: never;
-        post: operations["BlogAdminController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/blog/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["BlogAdminController_update"];
-        post?: never;
-        delete: operations["BlogAdminController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/bookings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /admin/bookings — paginated bookings across ALL vendors, filterable by
-         *     `vendorId`, `status`, and a `from`/`to` rental window. Bare-array body +
-         *     X-Total-Count header (the codebase's booking-list convention, SPLIT-626).
-         */
-        get: operations["AdminBookingsController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/bookings/by-vendor": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /admin/bookings/by-vendor — one row per vendor with booking activity:
-         *     counts by status, upcoming count, gross booking value. The drill-down for
-         *     a row is GET /admin/bookings?vendorId=<id>.
-         */
-        get: operations["AdminBookingsController_byVendor"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/contact-messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Admin: list submitted contact messages, newest first. */
-        get: operations["ContactController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/distribution/google-things-to-do/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GoogleTtdAdminController_overview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/distribution/google-things-to-do/runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GoogleTtdAdminController_runs"];
-        put?: never;
-        post: operations["GoogleTtdAdminController_trigger"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/distribution/google-things-to-do/runs/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GoogleTtdAdminController_run"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/distribution/google-things-to-do/runs/{id}/payload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GoogleTtdAdminController_payload"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/distribution/google-things-to-do/vendors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GoogleTtdAdminController_vendorList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/distribution/google-things-to-do/vendors/{vendorId}/pause": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["GoogleTtdAdminController_pause"];
-        post?: never;
-        delete: operations["GoogleTtdAdminController_resume"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/distribution/google-things-to-do/vendors/{vendorId}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GoogleTtdAdminController_vendorStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/experiences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminExperiencesController_list"];
-        put?: never;
-        post: operations["AdminExperiencesController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/experiences/vendors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminExperiencesController_listVendors"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/experiences/vendors/{hostId}/listings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminExperiencesController_listVendorListings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/experiences/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["AdminExperiencesController_update"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/experiences/{id}/gear": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["AdminExperiencesController_setGear"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/experiences/{id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminExperiencesController_publish"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/experiences/{id}/schedules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminExperiencesController_addSchedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/finance/1099k": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-492. READ-ONLY per-vendor 1099-K threshold report for a tax year.
-         *     Returns each vendor's gross payment volume + transaction count, flagging
-         *     those at/over the federal $20k gross threshold. Defaults to the current
-         *     year when `year` is omitted. TIN/W-9 + Stripe filing are out of scope
-         *     (SPLIT-304). Inherits the FINANCE-entitlement guard stack from the class.
-         */
-        get: operations["FinanceController_get1099kReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/finance/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** CSV export of the per-vendor breakdown for offline reporting. */
-        get: operations["FinanceController_exportVendors"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/finance/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Company-wide revenue totals, optionally filtered by date + category. */
-        get: operations["FinanceController_getOverview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/finance/tax-report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-903. READ-ONLY sales-tax remittance report: tax collected/refunded/
-         *     net BY JURISDICTION (state), sourced from the Stripe Tax breakdown the
-         *     checkout.session.completed webhook persists. Rows whose jurisdiction
-         *     could not be resolved (a failed breakdown retrieve, or a taxed booking
-         *     that predates SPLIT-903) are broken out separately in `unattributed`
-         *     rather than silently dropped or mis-attributed.
-         */
-        get: operations["FinanceController_getTaxReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/finance/tax-report/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * CSV export of the tax report (one row per state, an Unattributed row when
-         *     relevant, and a Total row). Returns { success, csv, filename } — frontend
-         *     creates a Blob download (mirrors analytics.controller.ts's export shape).
-         */
-        get: operations["FinanceController_exportTaxReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/finance/tax-report/itemized": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-936. Start a Stripe itemized-tax report run (per-LOCALITY rows —
-         *     the state/local split a Minnesota Sales and Use return needs, which the
-         *     aggregate `tax-report` above cannot provide because Checkout persists
-         *     state+local COMBINED). Returns `{ runId, status }`; poll the GET below.
-         *     Works on both modes today (staging-verified end-to-end 2026-07-28); if
-         *     Stripe enforces its historical live-mode-only limit, a clean 400 names
-         *     it.
-         */
-        post: operations["FinanceController_createItemizedTaxExport"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/finance/tax-report/itemized/{runId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-936. Poll an itemized report run; once Stripe finishes, the result
-         *     CSV is proxied back in the established `{ success, csv, filename }`
-         *     envelope (files.stripe.com needs secret-key auth, so the browser can
-         *     never fetch it directly).
-         */
-        get: operations["FinanceController_getItemizedTaxExport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/finance/vendors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Per-vendor revenue breakdown, filterable by date + category. */
-        get: operations["FinanceController_getVendorBreakdown"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-guide/gaps": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Gear Guide gaps across all listings, newest first (default: open) */
-        get: operations["AdminGearGuideController_gaps"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-guide/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Quality and cost dashboard over the last N days (1..90, default 7) */
-        get: operations["AdminGearGuideController_getStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List and search gear models */
-        get: operations["AdminGearModelController_list"];
-        put?: never;
-        /** Create a gear model */
-        post: operations["AdminGearModelController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/_diag/pdf-runtime": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Diagnostic: can this runtime parse and rasterize a PDF? (no input; builds a probe PDF in memory) */
-        get: operations["AdminGearModelController_pdfRuntime"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/category-items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List category-scope knowledge items */
-        get: operations["AdminGearModelController_listCategoryItems"];
-        put?: never;
-        /** Create a category-scope knowledge item */
-        post: operations["AdminGearModelController_createCategoryItem"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/category-items/{itemId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update a category-scope knowledge item */
-        put: operations["AdminGearModelController_updateCategoryItem"];
-        post?: never;
-        /** Delete a category-scope knowledge item */
-        delete: operations["AdminGearModelController_removeCategoryItem"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/seed-baseline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Load the RV and Boating category baseline (idempotent) */
-        post: operations["AdminGearModelController_seedBaseline"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get one gear model */
-        get: operations["AdminGearModelController_get"];
-        /** Update a gear model */
-        put: operations["AdminGearModelController_update"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/build": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The latest build of the model: steps, attempts, errors and cost */
-        get: operations["AdminGearModelController_getBuild"];
-        put?: never;
-        /** Start (or restart, with force) the pack build: one outbox-driven job per step. A running build is returned unchanged. */
-        post: operations["AdminGearModelController_build"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/build/run-next": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Run the next pending build step inline (up to about 240 s); safe alongside the cron drain */
-        post: operations["AdminGearModelController_runNext"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A model's knowledge items (optionally by status), with their review state */
-        get: operations["AdminGearGuideController_listItems"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/items/{itemId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Edit a model's DRAFT item (title, topic, body, steps with their warnings); voids a prior approval */
-        put: operations["AdminGearGuideController_updateItem"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/items/{itemId}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Stamp a draft item as reviewed (reviewedAt, reviewedBy). Publish does not gate on it. */
-        post: operations["AdminGearGuideController_approveItem"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/items/{itemId}/retire": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject a draft item: it is retired and never published */
-        post: operations["AdminGearGuideController_retireItem"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/manual-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Fetch a manufacturer manual (https PDF, up to 50 MB) into the private store */
-        post: operations["AdminGearModelController_manualUrl"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/manuals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List the manuals of the model (never their storage keys) */
-        get: operations["AdminGearModelController_listManuals"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/manuals/{manualId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a manual (its file is deleted from the private store) */
-        delete: operations["AdminGearModelController_removeManual"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/manuals/{manualId}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Accept a vendor's pending manual into one of the model's 3 slots, so the next build reads it (409 when the slots are full) */
-        post: operations["AdminGearModelController_acceptManual"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/manuals/{manualId}/url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A signed read URL for a manual, valid for 300 seconds. The only way a manual is ever opened. */
-        get: operations["AdminGearModelController_manualSignedUrl"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/media": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A model's figures and photos (never storage keys) */
-        get: operations["AdminGearGuideController_listMedia"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/media/{mediaId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Edit a figure caption and/or alt text */
-        put: operations["AdminGearGuideController_updateMedia"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/merge": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Merge a duplicate model into this one (the duplicate is retired) */
-        post: operations["AdminGearModelController_merge"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Publish the draft pack: items go live, packVersion +1, older cached answers are dropped */
-        post: operations["AdminGearModelController_publish"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Set the status of a gear model */
-        patch: operations["AdminGearModelController_setStatus"];
-        trace?: never;
-    };
-    "/api/v1/admin/gear-models/{id}/topics/refresh-questions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Rewrite the model's suggested topic questions in natural wording from the item titles and kinds. No rebuild, no AI; idempotent. Category-list topics keep their written questions. */
-        post: operations["AdminGearModelController_refreshTopicQuestions"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-card-reports/liability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Outstanding gift card liability at each month end (admin) */
-        get: operations["AdminGiftCardReportsController_liability"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-card-reports/liability/csv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Outstanding liability by month, CSV (admin) */
-        get: operations["AdminGiftCardReportsController_liabilityCsv"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-card-reports/sales-by-state": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Gift card sales by purchaser state and month, for escheat (admin) */
-        get: operations["AdminGiftCardReportsController_salesByState"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-card-reports/sales-by-state/csv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Sales by purchaser state, CSV (admin) */
-        get: operations["AdminGiftCardReportsController_salesByStateCsv"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-card-settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List the gift card and Splitt Credit settings (admin) */
-        get: operations["AdminGiftCardSettingsController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Change one or several gift card or credit settings (admin) */
-        patch: operations["AdminGiftCardSettingsController_update"];
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/accounts/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One Splitt Credit account: balances, lots, open holds, recent ledger. 404 no account. */
-        get: operations["AdminGiftCardsController_accountDetail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/accounts/{userId}/cash-out": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * C5: record the cash-out of a whole balance under $15. Body: `reason`,
-         *     `requestId`, `method` (`check`, `ach`, `stripe_refund`, `other`) and
-         *     `reference` (how to find the payment). It moves NO money at Stripe: the
-         *     operator sends the cash by `method`; the answer says so (`moneyMoved:
-         *     false`). 403 `CASH_OUT_SELF` (the account is yours), 404 unknown user, 409 `CASH_OUT_NOTHING_AVAILABLE`,
-         *     `CASH_OUT_OPEN_HOLDS`, `CASH_OUT_FROZEN_CREDIT`, `CASH_OUT_AT_OR_ABOVE_LIMIT`
-         *     or `ADMIN_REQUEST_ID_REUSED`, 400 for a malformed body.
-         */
-        post: operations["AdminGiftCardCreditController_cashOut"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/accounts/{userId}/ledger": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** An account's ledger rows, newest first, `limit` and `offset`. 404 no account. */
-        get: operations["AdminGiftCardsController_accountLedger"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/adjustments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * C4: the adjustment requests, newest first. `?status=pending|approved|
-         *     rejected|expired` (a pending request past its 24 hours reads `expired`),
-         *     `limit` (1 to 100, default 50) and `offset`.
-         */
-        get: operations["AdminGiftCardCreditController_listAdjustments"];
-        put?: never;
-        /**
-         * C4: ask for a manual adjustment. Body: `accountUserId`, `amount` (signed
-         *     dollars, two decimals, never zero, at most 5000 either way), `reason`,
-         *     `requestId` (which becomes the request's id). It sits `pending` for 24
-         *     hours until a DIFFERENT admin approves it. 403 `ADJUSTMENT_SELF_REQUEST` (the
-         *     account is yours), 404 unknown user, 409
-         *     `INSUFFICIENT_CREDIT` for a debit larger than what is available (balance
-         *     less holds and frozen credit), 409 `ADMIN_REQUEST_ID_REUSED` (the id
-         *     belongs to another request), 400 for a malformed body.
-         */
-        post: operations["AdminGiftCardCreditController_requestAdjustment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/adjustments/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * C4: approve a request another admin made; the ledger moves in the same
-         *     transaction. Body: `reason`, `requestId`. 403 `ADJUSTMENT_SELF_APPROVAL` (you
-         *     asked for it), 403 `ADJUSTMENT_BENEFICIARY_APPROVAL` (it credits your own
-         *     account), 404 unknown request, 409 `ADJUSTMENT_REQUEST_NOT_PENDING`
-         *     (already approved, rejected or expired), `ADJUSTMENT_REQUEST_EXPIRED`,
-         *     `INSUFFICIENT_CREDIT` (a debit the account can no longer cover: nothing is
-         *     written and the request stays pending), `ADMIN_REQUEST_ID_REUSED`; 400 for
-         *     a malformed id or body.
-         */
-        post: operations["AdminGiftCardCreditController_approveAdjustment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/adjustments/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * C4: reject a pending request. Any admin may, the requester included (a
-         *     withdrawal): a rejection moves no money. Body: `reason`, `requestId`. 404
-         *     unknown request, 409 `ADJUSTMENT_REQUEST_NOT_PENDING`, 400.
-         */
-        post: operations["AdminGiftCardCreditController_rejectAdjustment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/cards/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One card or lot with its ledger rows and its owner's open holds. 404 unknown. */
-        get: operations["AdminGiftCardsController_cardDetail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/cards/{id}/freeze": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminGiftCardsController_freezeLot"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/cards/{id}/ledger": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A card's ledger rows, newest first, `limit` and `offset`. 404 unknown. */
-        get: operations["AdminGiftCardsController_cardLedger"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/cards/{id}/unfreeze": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1868 (C3): lift the freezes an ADMIN put on a lot. A freeze from a
-         *     dispute, an early fraud warning or a refund is not lifted here. 404 unknown
-         *     card, 409 `GIFT_CARD_LOT_NOT_FROZEN` (nothing to lift) or
-         *     `GIFT_CARD_LOT_NOT_ADMIN_FROZEN` (frozen by the system only), 400, and the
-         *     same `requestId` rules as the freeze.
-         */
-        post: operations["AdminGiftCardsController_unfreezeLot"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/lookup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminGiftCardsController_lookup"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/orders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One order with its card, its card's ledger rows and its owner's open holds. 404 unknown. */
-        get: operations["AdminGiftCardsController_orderDetail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/orders/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Release a held order: the card is issued and delivered when due. */
-        post: operations["AdminGiftCardsController_approve"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/orders/{id}/dispute-refund": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1874: refund the buyer in full instead, after the dispute was won.
-         *     Same 404, 409 and 400 as the reissue; 502 `GIFT_CARD_REFUND_PENDING` when
-         *     Stripe did not finish the refund (the order stays in the queue as a void
-         *     card with a refund pending; reject finishes it).
-         */
-        post: operations["AdminGiftCardsController_refundAfterDispute"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/orders/{id}/recipient": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1871: re-address a gift (a support fix after a typo or a bounce). An
-         *     issued or held card nobody has redeemed, with no limit; the code rotates
-         *     (the old one stops working at once) and an issued, due card is emailed
-         *     now. The reason and both addresses (the body and `previousRecipientEmail`)
-         *     land in the audit row.
-         */
-        post: operations["AdminGiftCardsController_changeRecipient"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/orders/{id}/refund/retry": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1874: ask Stripe to refund a failed gift card refund again. 404
-         *     unknown order, 409 `GIFT_CARD_REFUND_NOT_FAILED` (no failed refund),
-         *     `GIFT_CARD_REFUND_ALREADY_SETTLED` or `GIFT_CARD_REFUND_REFUSED` (Stripe
-         *     will not refund that card again: settle it), 502
-         *     `GIFT_CARD_REFUND_RETRY_FAILED`, 400 for a malformed id or reason.
-         */
-        post: operations["AdminGiftCardsController_retryRefund"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/orders/{id}/refund/settle": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1874: record that a failed gift card refund was paid outside Stripe
-         *     (the SPLIT-1850 pattern): a reference and a reason, kept on the sale row.
-         *     404 unknown order, 409 `GIFT_CARD_REFUND_NOT_FAILED` or
-         *     `GIFT_CARD_REFUND_ALREADY_SETTLED`, 400 for a malformed id, reference or
-         *     reason. A second call is refused, never recorded twice.
-         */
-        post: operations["AdminGiftCardsController_settleRefund"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/orders/{id}/reissue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1874: reissue a card whose dispute was won. The unclaimed card the
-         *     dispute voided is issued again to the same recipient: a fresh code (current
-         *     key) is delivered by the normal path, and the order leaves the queue. 404
-         *     unknown order, 409 `GIFT_CARD_DISPUTE_NOT_RESOLVED` when the order is not
-         *     waiting on this decision, 400 for a malformed id or reason, 500
-         *     `GIFT_CARDS_NOT_CONFIGURED` while the code keys are unusable.
-         */
-        post: operations["AdminGiftCardsController_reissue"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/orders/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject a held order: the card is voided and the sale refunded in full. */
-        post: operations["AdminGiftCardsController_reject"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/orders/{id}/resend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1868 (C3): send the recipient a fresh code at the same address (the
-         *     old code stops working), under the purchaser's resend rules: a delivered,
-         *     unclaimed, issued card with a resend left. To reach another address, or
-         *     one that failed, use the recipient change. 404 unknown order, 409
-         *     `GIFT_CARD_NOT_RESENDABLE` or `GIFT_CARD_RECIPIENT_SUPPRESSED`, 503
-         *     `GIFT_CARD_EMAIL_FAILED` (nothing changed, the old code still works), 400,
-         *     and the same `requestId` rules.
-         */
-        post: operations["AdminGiftCardsController_resend"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/orders/{id}/void": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1868 (C3): void an issued or held card nobody has received or
-         *     claimed and refund the sale in full (the support form of the purchaser's
-         *     cancel). 404 unknown order, 409 `GIFT_CARD_NOT_VOIDABLE` (delivered,
-         *     claimed, or in a state with nothing to void), 502 `GIFT_CARD_REFUND_PENDING`
-         *     (Stripe did not finish the refund: the card IS void; send the same request
-         *     again, or any void of the order, to finish it), 400, and the same
-         *     `requestId` rules.
-         */
-        post: operations["AdminGiftCardsController_voidOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/payout-holds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-1869: vendor payout shares paid with Splitt Credit from a gift card
-         *     under a fraud signal (its sale disputed or flagged by an early fraud
-         *     warning, the card frozen, or bought by the vendor paid), oldest first,
-         *     whether or not a payout was already minted for them.
-         */
-        get: operations["AdminGiftCardsController_listPayoutHolds"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/payout-holds/{transactionId}/release": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1869: release one held share (the credit-funded payment row): the
-         *     next payout run, or the vendor's next withdrawal, may pay it. A signal
-         *     that lands later holds it again. 404 unknown, 409 not held or already
-         *     paid out, 400 for a malformed id or reason.
-         */
-        post: operations["AdminGiftCardsController_releasePayoutHold"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/gift-cards/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Held orders, oldest first, with the reasons the gate held them. */
-        get: operations["AdminGiftCardsController_reviewQueue"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/insurance-policies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List vendor insurance policies (optional status) */
-        get: operations["InsuranceAdminController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/insurance-policies/{id}/document": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream a vendor insurance policy document through the API (admin). Every view is authenticated and audited; no shareable link is issued. */
-        get: operations["InsuranceAdminController_getDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/insurance-policies/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Reject a vendor insurance policy */
-        put: operations["InsuranceAdminController_reject"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/insurance-policies/{id}/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Verify a vendor insurance policy */
-        put: operations["InsuranceAdminController_verify"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/leads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminController_getLeads"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/listings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /admin/listings
-         *     Returns a page of listings (including hidden and test ones).
-         *     SPLIT-401: optional ?limit (≤100, default 50) / ?offset; param-less callers
-         *     still receive the array shape, now bounded.
-         */
-        get: operations["AdminController_getAllListings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/listings/featured": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminController_getFeaturedListings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/listings/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /admin/listings/test
-         *     Returns only test listings (isTest = true).
-         */
-        get: operations["AdminController_getTestListings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/listings/{id}/feature": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * PATCH /admin/listings/:id/feature
-         *     Toggle isFeatured and optional featuredUntil expiry.
-         *     Body: { isFeatured: boolean, featuredUntil?: string | null }
-         */
-        patch: operations["AdminController_featureListing"];
-        trace?: never;
-    };
-    "/api/v1/admin/listings/{id}/visibility": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * PATCH /admin/listings/:id/visibility
-         *     Toggle isHidden on a listing.
-         *     Body: { isHidden: boolean }
-         */
-        patch: operations["AdminController_setListingVisibility"];
-        trace?: never;
-    };
-    "/api/v1/admin/package-refunds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminPackageRefundsController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/package-refunds/{bookingId}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminPackageRefundsController_resolve"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/package-staff": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List staff assignment requests */
-        get: operations["AdminPackageStaffController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/package-staff/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a staff assignment request */
-        post: operations["AdminPackageStaffController_approve"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/package-staff/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject a staff assignment request */
-        post: operations["AdminPackageStaffController_reject"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/payouts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /admin/payouts
-         *     Returns a page of vendor payouts with vendorEmail, ordered by createdAt DESC.
-         *     SPLIT-401: optional ?limit (≤100, default 50) / ?offset; param-less callers
-         *     still receive `{ payouts: [...] }` (shape unchanged), now bounded.
-         */
-        get: operations["AdminController_getAllPayouts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/payouts/totals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /admin/payouts/totals
-         *     SPLIT-1774 (audit G-12): `{ totals: [{ status, count, amount }] }`, one
-         *     entry per payout status over EVERY payout (zeros included), so the finance
-         *     KPIs no longer sum a 50-row page. Same door as GET /admin/payouts.
-         */
-        get: operations["AdminController_getPayoutTotals"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/promo-codes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PromoCodeAdminController_findAll"];
-        put?: never;
-        post: operations["PromoCodeAdminController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/promo-codes/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PromoCodeAdminController_findOne"];
-        put: operations["PromoCodeAdminController_update"];
-        post?: never;
-        delete: operations["PromoCodeAdminController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/publish/experiences-and-services": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * POST /admin/publish/experiences-and-services
-         *     Publishes all DRAFT experiences and services so they appear on the browse pages.
-         *     Idempotent — safe to call multiple times.
-         */
-        post: operations["AdminController_publishDraftExperiencesAndServices"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reconciliation/incidental-missing-credit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-1670 — GET /admin/reconciliation/incidental-missing-credit — captured
-         *     post-trip (incidental) charges whose vendor credit was never written (the
-         *     credit failed after the renter was charged, or the charge predates
-         *     SPLIT-1670). The finance backfill's work list. READ-ONLY. Gated on the
-         *     `finance` read section (mirrors stuck-deposits).
-         */
-        get: operations["ReconciliationController_getIncidentalMissingCredit"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reconciliation/overdue-rentals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-738 — GET /admin/reconciliation/overdue-rentals — bookings a vendor
-         *     flagged as NOT RETURNED (overdue), as admin work items: booking, listing,
-         *     renter, days overdue, and the HELD deposit at risk. READ-ONLY. Gated on the
-         *     `finance` read section (mirrors stuck-deposits/stuck-payouts).
-         */
-        get: operations["ReconciliationController_getOverdueRentals"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reconciliation/reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /admin/reconciliation/reports — recent reconciliation reports, newest
-         *     first. SPLIT-401 pagination: optional ?limit (≤100, default 50) / ?offset.
-         */
-        get: operations["ReconciliationController_getReports"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reconciliation/run": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * POST /admin/reconciliation/run — run the internal-ledger reconciliation now
-         *     and return the persisted report. Audited. READ-ONLY w.r.t. vendor balances.
-         */
-        post: operations["ReconciliationController_run"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reconciliation/stuck-deposits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-725/741 — GET /admin/reconciliation/stuck-deposits — stuck DEPOSIT /
-         *     refund money items (deposit_expired, capture_missing_hold,
-         *     cancelled_refund_owed, held_releasable), as finance-console work items until
-         *     the daily compensation sweeps (or an operator) settle them. READ-ONLY. Gated
-         *     on the `finance` read section (mirrors stuck-payouts).
-         */
-        get: operations["ReconciliationController_getStuckDeposits"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reconciliation/stuck-payouts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-751 — GET /admin/reconciliation/stuck-payouts — payouts stuck PENDING
-         *     past the in-flight window, as finance-console work items. READ-ONLY.
-         *     `committedTransfer` (money moved, completion didn't finalize) is surfaced
-         *     DISTINCTLY from `ambiguous` (a transient transfer failure needing a Stripe
-         *     check before any retry). Gated on the `finance` read section.
-         */
-        get: operations["ReconciliationController_getStuckPayouts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reconciliation/unpayable-balances": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-715 — GET /admin/reconciliation/unpayable-balances — vendors carrying a
-         *     positive accrued/available balance while their Stripe account is not
-         *     payouts-enabled (`stripeAccountStatus !== 'enabled'`). The ops chase-list for
-         *     stuck-KYC vendors under the intentional accept-and-accrue model. READ-ONLY.
-         *     Gated on the `finance` read section (mirrors stuck-payouts / stuck-deposits).
-         */
-        get: operations["ReconciliationController_getUnpayableBalances"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reconciliation/vendor-cancel-rates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-749 — GET /admin/reconciliation/vendor-cancel-rates — per-vendor
-         *     cancellation-reliability over a trailing 90-day window: accepted bookings,
-         *     vendor-initiated cancels, the severe-weather subset (broken out + excluded
-         *     from the penalty), and the resulting penalty cancel-rate. READ-ONLY. Gated on
-         *     the `finance` read section (mirrors overdue-rentals / unpayable-balances).
-         */
-        get: operations["ReconciliationController_getVendorCancelRates"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/rental-refunds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminRentalRefundsController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/rental-refunds/owed/{bookingId}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1862: what a booking owes beyond a bounced row that pays it: Stripe refused
-         *     the refund outright, or it is what a partial lost chargeback left. `partial` is set
-         *     when part of it moved and the rest failed: it is still owed, and still listed.
-         */
-        post: operations["AdminRentalRefundsController_resolveOwed"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/rental-refunds/{refundRowId}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminRentalRefundsController_resolve"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reports/business": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PlatformReportController_getBusinessData"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reports/business/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Send a one-off test business report to the CALLER'S OWN address.
-         *     SPLIT-1486: the CRM twin of `sendFinanceTest` above, same reasoning and
-         *     same service-side re-check.
-         */
-        post: operations["PlatformReportController_sendBusinessTest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reports/finance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PlatformReportController_getFinanceData"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reports/finance/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Send a one-off test finance report to the CALLER'S OWN address.
-         *
-         *     SPLIT-1486: this route was gated on the READ entitlement `FINANCE` while
-         *     DELIVERING the full platform finance report by email to any address the
-         *     body named, so a view-only finance seat could exfiltrate GMV, take rate,
-         *     refunds, Stripe fees, deposits and per-vendor revenue to an attacker
-         *     mailbox as a DKIM-signed message from Splitt's own domain. It now requires
-         *     `FINANCE_WRITE`, exactly like every other send route on the platform
-         *     (`email-templates.controller.ts` test-send, `campaigns.controller.ts`
-         *     campaign run), and `PlatformReportService` independently re-checks the
-         *     write entitlement AND that the recipient is the caller's own address.
-         *     A `FINANCE_WRITE` holder still satisfies the class-level
-         *     `@RequireAnyEntitlements(FINANCE, CRM)` because write implies read
-         *     (`effectiveEntitlements`).
-         */
-        post: operations["PlatformReportController_sendFinanceTest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reports/subscription": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PlatformReportController_getSubscription"];
-        /** Update the caller's report cadence / opt-in flags. */
-        put: operations["PlatformReportController_updateSubscription"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/rewards/grant": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminRewardsController_grant"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/rewards/programs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminRewardsController_listPrograms"];
-        put?: never;
-        post: operations["AdminRewardsController_createProgram"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/rewards/programs/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["AdminRewardsController_updateProgram"];
-        trace?: never;
-    };
-    "/api/v1/admin/rewards/programs/{id}/ledger": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminRewardsController_ledger"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/rewards/{id}/void": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminRewardsController_voidReward"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/routes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["RoutesAdminController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/routes/{id}/moderation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["RoutesAdminController_setModeration"];
-        trace?: never;
-    };
-    "/api/v1/admin/seed/test-data": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * POST /admin/seed/test-data
-         *     Idempotent — safe to call multiple times. Creates test users and listings if they don't exist.
-         */
-        post: operations["AdminController_seedTestData"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/seed/waivers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * POST /admin/seed/waivers — SPLIT-721: bootstrap the default platform
-         *     waivers (waiver enforcement shipped with an EMPTY e_waivers table, so the
-         *     booking waiver gate was permanently inert). Idempotent — create-if-absent
-         *     by exact name from DEFAULT_WAIVER_TEMPLATES; existing rows are NEVER
-         *     overwritten (returned as `skipped` with their live id/version).
-         *
-         *     UNLIKE seed/test-data this deliberately has NO production gate: it plants
-         *     no credentials and no test data — only the platform's own legal waiver
-         *     content — and production is exactly where the bootstrap is needed.
-         *     Audited (admin write on prod).
-         */
-        post: operations["AdminController_seedDefaultWaivers"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get all system settings */
-        get: operations["SystemSettingsController_getSettings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/settings/ai-provider": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Toggle AI provider for a specific task */
-        post: operations["SystemSettingsController_setProvider"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/sponsorships": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminController_getAllSponsorships"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /admin/users
-         *     Returns a page of users with selected non-sensitive fields (incl. SPLIT-260
-         *     entitlements + vendorOnboardingStatus for the Access Control Center).
-         *     SPLIT-401: optional ?limit (≤100, default 50) / ?offset; param-less callers
-         *     still receive `{ users: [...] }` (shape unchanged), now bounded.
-         */
-        get: operations["AdminController_getAllUsers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/users/access-review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminController_getAccessReview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/users/commission-overrides": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminController_getCommissionOverrides"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/users/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminController_getUserDetail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/users/{id}/access": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * SPLIT-411 / SPLIT-317: PATCH /admin/users/:id/access
-         *     Atomically set BOTH a user's base persona and entitlement set in one DB
-         *     transaction. Body: { role: UserRole, entitlements: Entitlement[] } — both
-         *     whitelisted to their enums (bad value → 400), missing user → 404. Replaces
-         *     the Access Control Center's previous two sequential PATCHes (role then
-         *     entitlements), where a failure between them could leave a user escalated
-         *     with the wrong entitlements. Audited as a single access change. The
-         *     standalone role/entitlements endpoints above remain for other callers.
-         *
-         *     SPLIT-1231: dual control on the ENTITLEMENTS half of this atomic
-         *     request, exactly mirroring `setUserEntitlements` above (same sensitive
-         *     set, same "compare against current" rule, same
-         *     `status:'applied'`/`'pending_approval'` response discriminant, same
-         *     removal of `@Audited` in favor of `AccessGrantService` recording the
-         *     correct action itself). A role-only change that adds no sensitive
-         *     entitlement is NOT deferred — see `AccessGrantService`'s class docblock
-         *     for why that is a deliberate scope boundary. When deferred, the ROLE
-         *     change is deferred WITH the entitlements (the pair applies atomically
-         *     per SPLIT-411, so a deferred grant can never split them across two
-         *     separate applies).
-         */
-        patch: operations["AdminController_setUserAccess"];
-        trace?: never;
-    };
-    "/api/v1/admin/users/{id}/commission": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * PATCH /admin/users/:id/commission
-         *     Set or clear a vendor's custom commission rate.
-         *     Body: { customCommissionRate: number | null }
-         */
-        patch: operations["AdminController_updateVendorCommission"];
-        trace?: never;
-    };
-    "/api/v1/admin/users/{id}/entitlements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["AdminController_setUserEntitlements"];
-        trace?: never;
-    };
-    "/api/v1/admin/users/{id}/moderation-bypass": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * SPLIT-328: PATCH /admin/users/:id/moderation-bypass
-         *     Toggle a vendor's moderation-bypass flag. Body: { enabled: boolean }.
-         *     When enabled, the vendor's listings auto-approve (skip AI moderation +
-         *     manual review). Audited.
-         */
-        patch: operations["AdminController_setVendorModerationBypass"];
-        trace?: never;
-    };
-    "/api/v1/admin/users/{id}/role": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * PATCH /admin/users/:id/role
-         *     Change a user's base persona. Body: { role: UserRole }. Audited.
-         *
-         *     SPLIT-1486: routed through `AccessGrantService`, like its two siblings
-         *     above and below, instead of calling `AdminService.setUserRole` directly.
-         *     This endpoint was the one way to hand out the ADMIN role - and with it,
-         *     via `roleImpliedEntitlements`, EVERY sensitive entitlement - without the
-         *     SPLIT-1231 dual-control gate ever running: a single compromised admin
-         *     could designate a puppet account staff and promote it to admin in two
-         *     requests, minting a second admin identity that could then approve the
-         *     attacker's own pending grants. The identical change requested as
-         *     `PATCH .../access {"role":"admin","entitlements":[]}` was already
-         *     deferred; now all three routes share one rule, and the response carries
-         *     the same `status:'applied'` / `'pending_approval'` discriminant the FE
-         *     already renders for the other two. A role change that adds NO sensitive
-         *     access (renter -> vendor, any demotion) still applies immediately through
-         *     the unchanged `AdminService.setUserRole`, SPLIT-661 safeguards and all.
-         *
-         *     No longer `@Audited`, now matching both siblings. `AuditInterceptor`
-         *     records ONE fixed action on every handler success, so while this handler
-         *     carried `@Audited({ action: 'access.role.set' })` a merely REQUESTED
-         *     promotion still wrote an `access.role.set` row. That action is in
-         *     `ACCESS_REVIEW_PRIVILEGE_ACTIONS`, so the row stamped the target's
-         *     `lastPrivilegeChange` in `GET /admin/users/access-review` - resetting the
-         *     access-review clock for a user whose privileges had not changed, and
-         *     handing an attacker who spams pending role requests a way to keep a target
-         *     looking freshly reviewed. `admin-access-review.ts` excludes `.requested`
-         *     for exactly this reason: the report must never show a change that never
-         *     happened. `AccessGrantService.setUserRole` now records `access.role.set`
-         *     itself, on the APPLIED branch only, exactly as `setUserAccess` records
-         *     `access.set`. The matching `EXEMPT_MUTATIONS` entry lives in
-         *     `common/audit/admin-audit-coverage.spec.ts`.
-         */
-        patch: operations["AdminController_setUserRole"];
-        trace?: never;
-    };
-    "/api/v1/admin/users/{id}/staff": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * SPLIT-763: PATCH /admin/users/:id/staff
-         *     Designate (or remove) a user as an explicit Splitt employee. Body:
-         *     { isStaff: boolean, staffTitle?: string }. Employment is the PRECONDITION
-         *     for holding any internal privilege (an entitlement or a staff persona), so
-         *     this stays @Roles(ADMIN)-only — privilege management is NOT delegable
-         *     (mirrors users/:id/access). Designating a vendor, or removing a user who
-         *     still holds a staff persona, is a 400 (conflict of interest / invariant);
-         *     removing a user clears every entitlement and revokes their sessions. Missing
-         *     user → 404 (service guard). Audited.
-         */
-        patch: operations["AdminController_setUserStaff"];
-        trace?: never;
-    };
-    "/api/v1/admin/users/{id}/suspension": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * SPLIT-433 (AA-15): PATCH /admin/users/:id/suspension
-         *     Platform ban/suspend. Body: { suspended: boolean, reason?: string } —
-         *     whitelisted by SetSuspensionDto (bad/extra fields → 400, Gotcha #1).
-         *     `suspended:true` bars the account from logging in AND from creating
-         *     bookings; `false` reinstates it. Missing user → 404 (service guard).
-         *     Returns the sanitized user (no credentials). Audited.
-         */
-        patch: operations["AdminController_setUserSuspension"];
-        trace?: never;
-    };
-    "/api/v1/admin/vendors/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GET /admin/vendors/search?q=
-         *
-         *     SPLIT-1357 (design §4.2) — the vendor typeahead the rental-curation
-         *     console uses to pick who it is acting on behalf of. A THIN alias over the
-         *     exact service method `GET /admin/experiences/vendors` calls, with the same
-         *     public-safe row shape (`VendorPickerResult`: id, first/last name, email,
-         *     storeName — never the raw User relation, SPLIT-298). The Packages console
-         *     keeps its own path; nothing is moved or deprecated.
-         *
-         *     Gated `catalog` OR `vendor_onboarding` (READ level, matching
-         *     `AdminExperiencesController.listVendors`): picking a vendor is a read, and
-         *     neither grant implies the other.
-         */
-        get: operations["AdminController_searchVendors"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/verifications/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminController_getPendingVerifications"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/verifications/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * POST /admin/verifications/:id/approve — mark a verification VERIFIED and
-         *     flip the user's verified flag. Unknown id → 404 (service guard). Audited.
-         */
-        post: operations["AdminController_approveVerification"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/verifications/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * POST /admin/verifications/:id/reject — mark a verification REJECTED with a
-         *     reason. Body validated by RejectVerificationDto. Unknown id → 404. Audited.
-         */
-        post: operations["AdminController_rejectVerification"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/verifications/{id}/request-info": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-867: POST /admin/verifications/:id/request-info — a third review
-         *     outcome between approve/reject: ask the owner for a better/additional
-         *     document instead of an outright rejection. Body validated by
-         *     RequestMoreInfoDto (a required note, mirroring RejectVerificationDto's
-         *     shape). Unknown id → 404. Audited.
-         */
-        post: operations["AdminController_requestMoreInfo"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ai/analyze-sentiment": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AiController_analyzeSentiment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/ai/draft-message": {
         parameters: {
             query?: never;
@@ -2921,38 +14,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AiController_draftMessage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ai/extract-tags": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AiController_extractTags"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ai/forecasting/demand": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AiController_getDemandForecast"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3007,38 +68,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/ai/moderate-review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AiController_moderateReview"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ai/parse-search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AiController_parseSearch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/ai/plan-trip": {
         parameters: {
             query?: never;
@@ -3049,38 +78,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AiController_planTrip"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ai/prefill-listing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AiController_prefillListing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ai/recommendations/complementary/{listingId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AiController_getComplementary"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3103,204 +100,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/ai/suggest-price": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AiController_suggestPrice"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ai/translate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AiController_translate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ai/trip-guide": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AiController_tripGuide"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/admin/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Comprehensive admin dashboard with KPIs, funnels, and time-series.
-         *     Single call for the admin Overview tab.
-         */
-        get: operations["AnalyticsController_getAdminDashboard"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/admin/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get admin dashboard stats (admin only).
-         *     Accepts optional ?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD to scope
-         *     revenue, booking counts, and category breakdown to a date window.
-         *     User and listing totals are always all-time snapshots.
-         */
-        get: operations["AnalyticsController_getAdminOverview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/admin/rate-limits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get rate limit telemetry (admin only) */
-        get: operations["AnalyticsController_getRateLimitStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/bookings-report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get bookings report — summary, volume trend, protection plan breakdown,
-         *     and lead time distribution for the Bookings Report page.
-         */
-        get: operations["AnalyticsController_getBookingsReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/bookings-report/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export bookings list as CSV (vendor only).
-         *     Returns { success, csv, filename } — frontend creates a Blob download.
-         */
-        get: operations["AnalyticsController_exportBookingsReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/bookings/peaktimes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get peak booking times */
-        get: operations["AnalyticsController_getPeakTimes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/bookings/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get booking status breakdown */
-        get: operations["AnalyticsController_getBookingStatusBreakdown"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/comparison/month-over-month": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get month-over-month comparison */
-        get: operations["AnalyticsController_getMonthOverMonthComparison"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/analytics/dashboard": {
         parameters: {
             query?: never;
@@ -3308,30 +107,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get vendor dashboard metrics */
         get: operations["AnalyticsController_getDashboardMetrics"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/host-performance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-462 (AA-53): host-performance scorecard for the current vendor.
-         *     Returns acceptanceRate / cancellationRate / completionRate / totalBookings
-         *     (rates are percentages, 0 when no bookings) plus avgResponseTimeHours
-         *     (null when no measurable PENDING→CONFIRMED transition exists).
-         */
-        get: operations["AnalyticsController_getHostPerformance"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3347,28 +123,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get listing performance metrics */
         get: operations["AnalyticsController_getListingPerformance"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/listings/performance/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export listing performance as CSV (vendor only).
-         *     Returns { success, csv, filename } — frontend creates a Blob download.
-         */
-        get: operations["AnalyticsController_exportListingPerformance"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3384,188 +139,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get revenue analytics over time */
         get: operations["AnalyticsController_getRevenueAnalytics"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/revenue-breakdown": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get date-ranged revenue breakdown (gross / platform fees / net) for the vendor reports hub.
-         *     Granularity: 'day' | 'week' | 'month' — controls time-series bucketing.
-         *     Optional compareStartDate / compareEndDate return a second compareSeries for period-over-period charts.
-         */
-        get: operations["AnalyticsController_getRevenueBreakdown"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/revenue-breakdown/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export revenue breakdown as CSV (vendor only).
-         *     Returns { success, csv, filename } — frontend creates a Blob download.
-         */
-        get: operations["AnalyticsController_exportRevenueBreakdown"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/transactions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get vendor transaction ledger for the Transaction History tab.
-         *     Optional ?type=payment|refund|payout|platform_fee|deposit|deposit_release|deposit_claim
-         *     Optional ?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD
-         */
-        get: operations["AnalyticsController_getTransactionHistory"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/transactions/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export transaction ledger as CSV (vendor only).
-         *     Returns { success, csv, filename } — frontend creates a Blob download.
-         */
-        get: operations["AnalyticsController_exportTransactions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/trigger-reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AnalyticsController_triggerReports"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/api": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AppController_getApiInfo"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/2fa/disable/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["TwoFactorController_disableConfirm"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/2fa/disable/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["TwoFactorController_disableStart"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/2fa/enroll/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["TwoFactorController_enrollConfirm"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/2fa/enroll/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["TwoFactorController_enrollStart"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3604,54 +180,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/2fa/passkeys/options": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["TwoFactorController_passkeyOptions"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/2fa/passkeys/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["TwoFactorController_passkeyVerify"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/2fa/passkeys/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["TwoFactorController_passkeyRename"];
-        post?: never;
-        delete: operations["TwoFactorController_passkeyDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth/2fa/status": {
         parameters: {
             query?: never;
@@ -3668,38 +196,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/2fa/webauthn/options": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["TwoFactorController_webauthnOptions"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/2fa/webauthn/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["TwoFactorController_webauthnVerify"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth/apple": {
         parameters: {
             query?: never;
@@ -3707,58 +203,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * SPLIT-671: web Sign in with Apple — initiation leg. Mirrors
-         *     `GET /auth/google`: issue the one-time CSRF state (with its derived nonce)
-         *     and bounce the browser to Apple's authorize page.
-         */
         get: operations["SocialAuthController_appleAuth"];
         put?: never;
-        /**
-         * SPLIT-285: native Sign in with Apple. The client posts Apple's
-         *     `identityToken`; Apple only sends the user's name on the first authorization
-         *     (and only to the client), so `firstName`/`lastName` ride along on that first
-         *     call and are used only when provisioning a brand-new account.
-         *
-         *     SPLIT security review 2026-09-11: when the client posts the RAW `nonce` it
-         *     generated for the authorization request, the token's `nonce` claim must
-         *     equal SHA-256 of it — the same binding the web callback already enforces
-         *     against its `state`, so a lifted identity token cannot be replayed here.
-         *     Absent (today's shipped build) it is skipped, which is why the backend can
-         *     ship ahead of the client. See the field's doc comment on AppleSignInDto
-         *     for why that skip is temporary and what closes it.
-         */
-        post: operations["SocialAuthController_appleSignIn"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/apple/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-671: web Sign in with Apple — return leg. Because scopes are
-         *     requested, Apple answers with `response_mode=form_post`: an HTTP POST of
-         *     urlencoded fields (`code`, `id_token`, `state`, first-auth-only `user`
-         *     JSON, or `error=user_cancelled_authorize`) — a top-level cross-site POST,
-         *     which is exactly why the CSRF gate is the server-side one-time `state`
-         *     row (cookies would need SameSite=None here). Like the Google GET
-         *     callback, fields are validated by hand and every failure answers with a
-         *     REDIRECT — this is browser navigation, not a JSON API.
-         *
-         *     The id_token is verified locally (RS256 vs Apple JWKS + iss/aud/exp +
-         *     SPLIT-427 verified-email) with one web-only addition: its `nonce` claim
-         *     must echo sha256(state), binding the token to the flow WE initiated.
-         */
-        post: operations["SocialAuthController_appleCallback"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3773,35 +220,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["SocialAuthController_googleAuth"];
-        put?: never;
-        post: operations["SocialAuthController_googleSignIn"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/google/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-649: Google redirects the BROWSER here with `?code=…&state=…` — a
-         *     GET (this was wrongly `@Post`, so the real flow 404'd and never worked).
-         *     Query params are validated by hand (not a strict DTO): Google appends
-         *     extra params (`scope`, `authuser`, `prompt`, …) that the global
-         *     `forbidNonWhitelisted` pipe would 400, and a top-level browser navigation
-         *     must answer errors with a REDIRECT, not a JSON error body.
-         *
-         *     On success the user is redirected to the frontend with a short-lived
-         *     one-time code — `POST /auth/oauth/exchange` swaps it for the session.
-         *     The JWT itself never rides in a URL any more (it leaked via history,
-         *     proxies and Referer headers).
-         */
-        get: operations["SocialAuthController_googleCallback"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3819,16 +237,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Sign a session out. Send the session's refresh token in the body; an access
-         *     token is optional and may be missing, expired or invalid, because the
-         *     refresh token alone identifies the session (an expired access token is the
-         *     normal state of a client that sat idle before signing out). The whole
-         *     session is ended, every token rotated from it included. Always answers 200
-         *     with the same body, whether or not anything was ended, so it cannot be used
-         *     to probe which tokens exist. With a valid access token, the refresh token
-         *     must belong to that user.
-         */
         post: operations["AuthController_logout"];
         delete?: never;
         options?: never;
@@ -3861,17 +269,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * SPLIT-649: swap the one-time code from the callback redirect for the real
-         *     session. Returns EXACTLY the `POST /users/login` envelope (access token,
-         *     refresh token, compact user) via the same `authService.login` path — so
-         *     web social auth gains refresh-token support and the suspension check.
-         *     Unknown, replayed or expired codes are all the same opaque 401.
-         *
-         *     SPLIT-1695: the envelope gains `isNewUser` (true only when the callback
-         *     that issued this code created the account) so the frontend can tag a first
-         *     Google/Apple sign-in as a sign-up. The 2FA-challenge shape is unchanged.
-         */
         post: operations["SocialAuthController_exchangeOAuthCode"];
         delete?: never;
         options?: never;
@@ -3886,12 +283,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * SPLIT-671: which social providers the WEB flow can actually serve, from
-         *     env presence. Public + unauthenticated — the frontend reads it to decide
-         *     whether to enable each button, so provisioning Apple credentials lights
-         *     the Apple button up with no frontend deploy.
-         */
         get: operations["SocialAuthController_getProviders"];
         put?: never;
         post?: never;
@@ -3933,27 +324,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/sessions/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Sign one of your sessions out: a browser on another device, or an AI
-         *     assistant connected through the Splitt MCP (its user agent contains
-         *     "splitt-mcp"). An id that is not one of your active sessions answers 404.
-         */
-        delete: operations["AuthController_revokeSession"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/blackout-dates/{id}": {
         parameters: {
             query?: never;
@@ -3970,71 +340,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/blog": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["BlogPublicController_findAllPublished"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/blog/slug/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["BlogPublicController_findBySlug"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/blog/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["BlogPublicController_findOne"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/booking-verification/handoff-verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify a handoff token scanned from another user */
-        post: operations["BookingVerificationController_verifyToken"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/booking-verification/{bookingId}": {
         parameters: {
             query?: never;
@@ -4042,7 +347,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get all verifications for a booking */
         get: operations["BookingVerificationController_getVerifications"];
         put?: never;
         post?: never;
@@ -4061,7 +365,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** SPLIT-177: submit the structured handoff inspection checklist (deadline-enforced, party-only) */
         post: operations["BookingVerificationController_submitChecklist"];
         delete?: never;
         options?: never;
@@ -4076,7 +379,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SPLIT-177: starter inspection checklist for a booking (party-only) */
         get: operations["BookingVerificationController_getChecklistTemplate"];
         put?: never;
         post?: never;
@@ -4095,7 +397,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Generate a short-lived handoff token (QR/NFC) */
         post: operations["BookingVerificationController_generateToken"];
         delete?: never;
         options?: never;
@@ -4110,7 +411,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** SPLIT-177: derived inspection-completion signal for a booking (party + admin) */
         get: operations["BookingVerificationController_getInspectionCompletion"];
         put?: never;
         post?: never;
@@ -4129,7 +429,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload pickup verification photos */
         post: operations["BookingVerificationController_uploadPickupVerification"];
         delete?: never;
         options?: never;
@@ -4146,42 +445,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload return verification photos */
         post: operations["BookingVerificationController_uploadReturnVerification"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/booking-verification/{id}/checklist/{index}/photo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream a booking verification checklist item photo through the API (party or admin). No shareable link is issued. */
-        get: operations["BookingVerificationController_getChecklistPhoto"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/booking-verification/{id}/photos/{index}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream a booking verification photo through the API (party or admin). No shareable link is issued. */
-        get: operations["BookingVerificationController_getPhoto"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4236,56 +500,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/bookings/ical/{listingId}/feed-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Mint (or return the existing) secret iCal feed URL for this listing. Owner or admin only. */
-        get: operations["BookingController_getIcalFeedUrl"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookings/ical/{listingId}/feed-url/rotate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Replace this listing’s iCal feed secret. Links minted from the old secret 403 immediately after. Owner or admin only. */
-        post: operations["BookingController_rotateIcalFeedUrl"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookings/ical/{listingId}/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["BookingController_importICal"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/bookings/my-bookings": {
         parameters: {
             query?: never;
@@ -4311,27 +525,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Quote the price of a prospective booking (public, read-only)
-         * @description Returns the SERVER-AUTHORITATIVE price for a listing + date window, computed by the same pricing sequence `POST /bookings` uses. Creates nothing and reserves nothing: a quote is a price, not a hold, and the renter-eligibility and availability gates still run at booking time. Promo codes are NOT applied here (they require renter identity and a single-use redemption), so a renter who later applies one is charged LESS than the quoted total. `depositAmount` is a hold and is excluded from `total`.
-         */
         post: operations["BookingController_quote"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookings/vendor-bookings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["BookingController_findBookingsForMyListings[1]"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4347,22 +541,6 @@ export interface paths {
         };
         get: operations["BookingController_findOne"];
         put?: never;
-        post?: never;
-        delete: operations["BookingController_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookings/{id}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["BookingController_acceptBooking"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4384,22 +562,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookings/{id}/dates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["BookingController_modifyDates"];
         trace?: never;
     };
     "/api/v1/bookings/{id}/history": {
@@ -4466,68 +628,6 @@ export interface paths {
         patch: operations["BookingController_updateProtection"];
         trace?: never;
     };
-    "/api/v1/bookings/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["BookingController_rejectBooking"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookings/{id}/renter-contact": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-1460 — the renter's contact details for ONE booking, for the vendor
-         *     who is running it. The ONLY route by which renter email/phone reaches a
-         *     vendor anywhere in the platform.
-         *
-         *     Four doors, deliberately stacked rather than folded into one check:
-         *       VendorOrPrivilegedGuard   — the vendor family (owner/manager/staff/plain
-         *                                   vendor) + admin, with `@PrivilegedBy()`
-         *                                   emptied so curators are NOT admitted.
-         *       @RequiresVendorCapability(MANAGE_BOOKINGS) — SUBTRACTS the capability from
-         *                                   a seat that lacks it. Deliberately the
-         *                                   deny-shaped decorator, not `@VendorPermissions`:
-         *                                   that one asks the ALLOW question against a
-         *                                   matrix which returns [] for the legacy plain
-         *                                   `vendor` role, and would therefore 403 a
-         *                                   legacy vendor account from its own renter's
-         *                                   details. Logged per individual seat.
-         *       SharedRateLimitGuard      — 60/hour, keyed on the AUTHENTICATED USER (the
-         *                                   guard prefers req.user.userId over IP), which
-         *                                   is comfortably above a busy multi-listing
-         *                                   weekend and far below a scrape. Cross-instance,
-         *                                   because a per-instance throttle is not a
-         *                                   ceiling on serverless.
-         *       service-level tier + ownership — 404/403, and the fail-closed audit write.
-         *
-         *     `Cache-Control: no-store` because this response must not sit in any shared
-         *     or browser cache: the whole design rests on each view being a logged event
-         *     within a window, and a cached copy is a view nobody recorded that outlives
-         *     the window.
-         */
-        get: operations["BookingController_getRenterContact"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/bookings/{id}/reschedule-proposal": {
         parameters: {
             query?: never;
@@ -4544,38 +644,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/bookings/{id}/reschedule-proposal/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["BookingController_acceptReschedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookings/{id}/reschedule-proposal/decline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["BookingController_declineReschedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/bookings/{id}/status": {
         parameters: {
             query?: never;
@@ -4585,39 +653,6 @@ export interface paths {
         };
         get?: never;
         put: operations["BookingController_updateStatus"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookings/{id}/unit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["BookingController_reassignUnit"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bookings/{id}/usage-summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Usage summary for a booking: miles / generator hours / fuel against the booked allowance, with suggested overage amounts. Parties or admin only. */
-        get: operations["BookingController_getUsageSummary"];
-        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -4651,13 +686,6 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * SPLIT-1391 (item 08) — UNDO a suppression, so the next sync brings the hold
-         *     back. Deleting a synced maintenance block is what CREATES one (see
-         *     `AvailabilityService.deleteMaintenanceBlock`), so the vendor's existing
-         *     "remove this block" action already does the right thing and this is purely
-         *     the reverse.
-         */
         delete: operations["CalendarFeedController_removeSuppression"];
         options?: never;
         head?: never;
@@ -4677,14 +705,6 @@ export interface paths {
         delete: operations["CalendarFeedController_remove"];
         options?: never;
         head?: never;
-        /**
-         * SPLIT-1390/1392 — update a feed's settings without re-fetching it.
-         *
-         *     Re-enabling here also CLEARS the auto-disable state, so a vendor who has
-         *     fixed the upstream calendar can put the feed back on the schedule
-         *     immediately instead of waiting for a successful sync they cannot trigger
-         *     while the cron is skipping the feed.
-         */
         patch: operations["CalendarFeedController_update"];
         trace?: never;
     };
@@ -4704,185 +724,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/campaigns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["CampaignsController_findAll"];
-        put?: never;
-        post: operations["CampaignsController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/campaigns/audience/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CampaignsController_audiencePreview"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/campaigns/audience/recipients": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1933: POST /campaigns/audience/recipients — the audience a send would
-         *     use, as a table (first 500 by email) plus the total and, for an explicit
-         *     `recipientEmails` list, the typed addresses that were left out and why.
-         *     Entitlement matches `GET :id/recipients` (a READ of the resolved audience);
-         *     it is a POST only because the criteria travel in the body, so it shares the
-         *     audience-preview rate bucket.
-         */
-        post: operations["CampaignsController_audienceRecipients"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/campaigns/audience/segments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["CampaignsController_audienceSegments"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/campaigns/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["CampaignsController_findOne"];
-        put: operations["CampaignsController_update"];
-        post?: never;
-        delete: operations["CampaignsController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/campaigns/{id}/duplicate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CampaignsController_duplicate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/campaigns/{id}/recipients": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-411: GET /campaigns/:id/recipients
-         *     Returns the resolved audience for a campaign (the users matched by its
-         *     segment criteria) — id/email/name/role per recipient — so the analytics
-         *     page can render a real recipient table and CSV export (the dead
-         *     contacts/CSV block removed in SPLIT-410). CRM-entitlement-guarded like every
-         *     other authenticated campaign route. Unknown id → 404 (findOne guard inside
-         *     the service). NOTE: per-recipient send/open/click engagement is NOT tracked
-         *     (the model only keeps campaign-level aggregate counters via the Resend webhook), so
-         *     this is the campaign's *audience*, not per-recipient engagement rows.
-         */
-        get: operations["CampaignsController_getRecipients"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/campaigns/{id}/run": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CampaignsController_runCampaign"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/campaigns/{id}/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["CampaignsController_getStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/campaigns/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["CampaignsController_updateStatus"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -4891,38 +732,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["CategoriesController_findAll"];
-        put?: never;
-        post: operations["CategoriesController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/categories/seed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CategoriesController_seed"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/categories/slug/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["CategoriesController_findBySlug"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4955,9 +764,9 @@ export interface paths {
             cookie?: never;
         };
         get: operations["CategoriesController_findOne"];
-        put: operations["CategoriesController_update"];
+        put?: never;
         post?: never;
-        delete: operations["CategoriesController_remove"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5027,22 +836,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/chat/messages/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ChatController_markMessagesAsRead"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/chat/unread-count": {
         parameters: {
             query?: never;
@@ -5066,10 +859,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the caller’s damage claims (role-scoped queue: admin → all, vendor → own listings, renter → own bookings) */
         get: operations["ClaimsController_list"];
         put?: never;
-        /** Vendor files a damage claim against a booking */
         post: operations["ClaimsController_file"];
         delete?: never;
         options?: never;
@@ -5084,7 +875,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a damage claim (transparency-aware view) */
         get: operations["ClaimsController_get"];
         put?: never;
         post?: never;
@@ -5103,42 +893,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Attach evidence to a damage claim */
         post: operations["ClaimsController_addEvidence"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/claims/{id}/evidence/{index}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream a claim evidence document through the API (party or admin). No shareable link is issued. */
-        get: operations["ClaimsController_getEvidence"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/claims/{id}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Adjudicate a damage claim (operations_write entitlement) */
-        post: operations["ClaimsController_resolve"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5154,123 +909,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Renter responds to a damage claim */
         post: operations["ClaimsController_respond"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/claims/{id}/settle": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Re-drive the deposit settlement of a resolved damage claim (operations_write entitlement) */
-        post: operations["ClaimsController_settle"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/contact": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Public: submit a contact-form message. SPLIT-427: a tight per-route throttle
-         *     (parity with the leads / register / reset public writes) on top of the loose
-         *     global guard — without it this unauthenticated write let an attacker flood
-         *     the contact_message table (CWE-770). SPLIT-350: the @nestjs/throttler store
-         *     is in-memory/per-instance on serverless and bypassable under concurrency, so
-         *     back it with the cross-instance SharedRateLimitGuard, and add a honeypot so
-         *     bots that fill the hidden `website` field are silently dropped (no DB write).
-         */
-        post: operations["ContactController_submit"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/credit/balance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** `{ balance, available, held, frozen }`, zeros before the first claim. */
-        get: operations["CreditController_balance"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/credit/ledger": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The caller's credit history, newest first, by cursor. */
-        get: operations["CreditController_ledger"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/credit/step-up": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1834 (design 9, threat T5): check the password and email a
-         *     one-time code; a checkout applying more than $500 of credit sends it back
-         *     as `stepUpCode`. 401 for a wrong password, 429 during the resend
-         *     cooldown or past the send cap, and past {@link CREDIT_STEP_UP_BUCKET}.
-         */
-        post: operations["CreditController_stepUp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/currency/rates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get all exchange rates (Base: USD) */
-        get: operations["CurrencyController_getRates"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5316,10 +955,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get all disputes involving the user (or all if admin) */
         get: operations["DisputesController_findAll"];
         put?: never;
-        /** Create a new dispute for a booking */
         post: operations["DisputesController_create"];
         delete?: never;
         options?: never;
@@ -5334,60 +971,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a specific dispute by ID */
         get: operations["DisputesController_findOne"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update a dispute (operations_write entitlement) */
-        patch: operations["DisputesController_update"];
-        trace?: never;
-    };
-    "/api/v1/disputes/{id}/evidence/{index}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream a dispute evidence document through the API (party or admin). No shareable link is issued. */
-        get: operations["DisputesController_getEvidence"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/distribution/google-things-to-do/packages/{id}/landing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Google Things to do option and all-in price for a package (public) */
-        get: operations["GoogleTtdPublicController_package"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/distribution/google-things-to-do/rentals/{id}/landing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Google Things to do options and all-in prices for a rental (public) */
-        get: operations["GoogleTtdPublicController_rental"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5531,806 +1115,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Preference center: current subscription categories. */
         get: operations["EmailPreferencesController_get"];
-        /** Preference center: update subscription categories. */
         put: operations["EmailPreferencesController_update"];
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-preferences/unsubscribe": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Direct link-click fallback (no JS): GET with ?token= also unsubscribes. */
-        get: operations["EmailPreferencesController_unsubscribeViaLink"];
-        put?: never;
-        /**
-         * Public one-click unsubscribe (RFC 8058 — mail clients POST here via the
-         *     List-Unsubscribe-Post header; the email footer link goes through the
-         *     frontend page, which calls this too).
-         */
-        post: operations["EmailPreferencesController_unsubscribe"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EmailTemplatesController_findAll"];
-        put?: never;
-        post: operations["EmailTemplatesController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EmailTemplatesController_getCategories"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/seed-monthly": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EmailTemplatesController_seedMonthly"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/seed-seasonal": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EmailTemplatesController_seedSeasonal"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/test-send": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Send a test email for a template. Requires the crm_write entitlement
-         *     (admins and crm_managers imply it).
-         *     If templateId is provided, renders the template with supplied variables first.
-         *     Falls back to raw html if no templateId.
-         */
-        post: operations["EmailTemplatesController_testSend"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/transactional": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EmailTemplatesController_getTransactionalCatalog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/transactional/{key}/override": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Create or update the operator override for one catalog key ("customise").
-         *     Write = CRM_WRITE, matching every other mutating handler on this class.
-         *
-         *     Unknown key → 404. Copy referencing a `{{path}}` the builder never supplies
-         *     → 400 carrying `unknownVariables` (a typo must fail LOUDLY at authoring
-         *     time, not render as a literal `{{typo}}` in a renter's inbox).
-         *
-         *     SPLIT-1367: a `nonOverridable` catalog key → 403 for EVERY caller including
-         *     ADMIN. No key carries the flag since SPLIT-1382, which made the security
-         *     emails editable; their one-time secrets are protected by the placement
-         *     rules instead (a 400 carrying `missingVariables` / `restrictedPlacements`).
-         *
-         *     What protects a renter's inbox here is NOT a role gate (operator directive:
-         *     a `crm_write` teammate authors this copy) but the SPLIT-1374 properties that
-         *     hold for every caller: the save-time and render-time sanitiser (tag and
-         *     attribute allowlist, exact first-party host match, code-owned shell), the
-         *     variable palette, the SPLIT-1384 strict link policy and the SPLIT-1382
-         *     secret-token rules.
-         *
-         *     SPLIT-1383: all three WRITE routes are additionally rate limited per ACTOR
-         *     (`CRM_WRITE_BUCKET`, 30/10min). Deliberately a NON-admin bucket, since these
-         *     are CRM_WRITE routes rather than admin-console surface. The limiter guard is
-         *     appended LAST so it runs after JwtAuthGuard and can key on `req.user`; see
-         *     the guard-order note in admin-rate-buckets.ts.
-         */
-        put: operations["EmailTemplatesController_upsertTransactionalOverride"];
-        post?: never;
-        /** "Reset to default": drop the override row so the code builder ships again. */
-        delete: operations["EmailTemplatesController_removeTransactionalOverride"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/transactional/{key}/override/toggle-active": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Pause / un-pause an override without losing the copy. 404 when there is none. */
-        put: operations["EmailTemplatesController_toggleTransactionalOverride"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/transactional/{key}/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EmailTemplatesController_previewTransactional"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/transactional/{key}/test-send": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EmailTemplatesController_testSendTransactional"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EmailTemplatesController_findOne"];
-        put: operations["EmailTemplatesController_update"];
-        post?: never;
-        delete: operations["EmailTemplatesController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/{id}/render": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EmailTemplatesController_render"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email-templates/{id}/toggle-active": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["EmailTemplatesController_toggleActive"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/email/webhooks/resend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Resend delivery-event webhook — `POST /api/v1/email/webhooks/resend`.
-         *
-         *     Mirrors the Stripe webhook contract exactly (payment.controller.ts):
-         *      - `@Public()`, because the provider sends no Authorization header; the
-         *        Standard Webhooks signature over the RAW body is the authentication.
-         *      - `@SkipAllThrottlers()` for the per-instance ThrottlerGuard, and an exact-path
-         *        entry in `GlobalAnonThrottleGuard`'s skip list for the cross-instance
-         *        anonymous-IP ceiling. A delivery burst (Resend retries plus a campaign
-         *        blast's opens/clicks) must never 429, or the provider backs off and
-         *        bounce/complaint events — the ones that protect sending reputation —
-         *        arrive late or not at all. Signature verification is the gate.
-         *      - `@RawBody()`, which only works because the Nest app is created with
-         *        `rawBody: true` and registers its parsers through `useBodyParser`
-         *        (api/index.ts / main.ts). The HMAC covers the exact delivered bytes, so
-         *        a re-serialised `@Body()` object would never verify.
-         *
-         *     Always answers 200 on an accepted delivery — including a duplicate
-         *     `svix-id` and an event type we do not model — so Resend stops retrying.
-         *     503 (secret unset), 401 (bad signature), 400 (malformed body) and 500 (a
-         *     side effect failed) are the deliberate retry/refuse signals. SPLIT-1445:
-         *     the 200 on a duplicate is answered only AFTER the deliverability side
-         *     effects have run again, so a retry can still finish work an earlier
-         *     delivery left half-applied.
-         */
-        post: operations["EmailEventsController_handleResendWebhook"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_findAll[0]"];
-        put?: never;
-        /** @deprecated */
-        post: operations["ExperiencesController_create[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/bookings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ExperiencesController_createBooking[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/bookings/my": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_getUserBookings[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/bookings/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-1075 — a single experience booking with the schedule + experience
-         *     summary the checkout / checkout-success screens need.
-         *
-         *     ROUTE ORDER MATTERS: this is registered AFTER `bookings/my` (above) so the
-         *     literal route still wins for `/packages/bookings/my`, and it never shadows
-         *     `bookings/:id/history` (three segments). The service returns 404 — not 403 —
-         *     for a non-party so the endpoint cannot enumerate booking ids.
-         * @deprecated
-         */
-        get: operations["ExperiencesController_getBookingDetail[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/bookings/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ExperiencesController_cancelBooking[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/bookings/{id}/checkout-session": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1075 — mint a Stripe Checkout Session for an experience booking
-         *     (pay-before-accept: the guest AUTHORIZES now, the host's accept CAPTURES).
-         *
-         *     Ownership, payable-status, past-slot, double-charge and host-Connect gates
-         *     all live in the SERVICE so no caller can bypass them. The success/cancel
-         *     URLs are clamped to our own frontend origin through the SAME
-         *     `resolveSafeRedirect` helper the rental and promote checkouts use
-         *     (SPLIT-344/538) — a client-supplied URL is otherwise an open-redirect /
-         *     phishing vector on the page the guest lands on after paying.
-         * @deprecated
-         */
-        post: operations["ExperiencesController_createBookingCheckoutSession[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/bookings/{id}/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ExperiencesController_completeBooking[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/bookings/{id}/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ExperiencesController_confirmBooking[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/bookings/{id}/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_getBookingHistory[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/category/{category}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_getByCategory[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/featured": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_getFeatured[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/host/bookings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_getHostBookings[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/my-experiences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_getMyExperiences[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/reviews/{id}/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ExperiencesController_reportReview[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_search[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_findOne[0]"];
-        /** @deprecated */
-        put: operations["ExperiencesController_update[0]"];
-        post?: never;
-        /** @deprecated */
-        delete: operations["ExperiencesController_remove[0]"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}/archive": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ExperiencesController_archive[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}/gear": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperienceGearController_getGear[0]"];
-        /** @deprecated */
-        put: operations["ExperienceGearController_setGear[0]"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ExperiencesController_publish[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_getReviews[0]"];
-        put?: never;
-        /** @deprecated */
-        post: operations["ExperiencesController_createReview[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}/routes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperienceRoutesLinkController_getRoutes[0]"];
-        /** @deprecated */
-        put: operations["ExperienceRoutesLinkController_setRoutes[0]"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}/schedules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ExperiencesController_getSchedules[0]"];
-        put?: never;
-        /** @deprecated */
-        post: operations["ExperiencesController_createSchedule[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}/schedules/weekly": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generate recurring weekly schedule slots
-         * @deprecated
-         */
-        post: operations["PackageStaffController_generateWeeklySlots[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}/schedules/{scheduleId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update a package schedule slot
-         * @deprecated
-         */
-        put: operations["PackageStaffController_updateSchedule[0]"];
-        post?: never;
-        /**
-         * Delete a package schedule slot
-         * @deprecated
-         */
-        delete: operations["PackageStaffController_deleteSchedule[0]"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}/staff-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List a package's staff assignments
-         * @deprecated
-         */
-        get: operations["PackageStaffController_listForPackage[0]"];
-        put?: never;
-        /**
-         * Nominate a staff member to run a guided package
-         * @deprecated
-         */
-        post: operations["PackageStaffController_requestAssignment[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/experiences/{id}/staff-requests/{assignmentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Revoke a staff assignment
-         * @deprecated
-         */
-        delete: operations["PackageStaffController_revoke[0]"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6344,38 +1132,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["FavoritesController_getUserFavorites"];
-        put?: never;
-        post: operations["FavoritesController_addFavorite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/favorites/check/{listingId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FavoritesController_checkFavorite"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/favorites/count/{listingId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FavoritesController_getFavoriteCount"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6400,78 +1156,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/favorites/{listingId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["FavoritesController_removeFavorite"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/feature-flags": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all feature flags (admin) */
-        get: operations["FeatureFlagsController_getAll"];
-        put?: never;
-        /** Create or upsert a feature flag (admin) */
-        post: operations["FeatureFlagsController_upsert"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/feature-flags/public/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read a single flag state + variant (PUBLIC, no auth)
-         * @description Anonymous client-side gating with deterministic per-visitor bucketing. Returns { key, enabled, variant, rolloutPercentage }; pass ?visitorId= for stable staged-rollout assignment. Fail-safe OFF on a missing flag (never 404, never throws).
-         */
-        get: operations["FeatureFlagsController_getOnePublic"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/feature-flags/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read a single flag state + variant (any authenticated user) */
-        get: operations["FeatureFlagsController_getOne"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update an existing feature flag (admin) */
-        patch: operations["FeatureFlagsController_update"];
-        trace?: never;
-    };
     "/api/v1/fleet/listings/{listingId}/units": {
         parameters: {
             query?: never;
@@ -6479,10 +1163,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List all units for a listing */
         get: operations["FleetController_getUnitsForListing"];
         put?: never;
-        /** Add a physical unit to a listing */
         post: operations["FleetController_createUnit"];
         delete?: never;
         options?: never;
@@ -6499,7 +1181,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Bulk-create N identical unit stubs on a listing (SPLIT-1005) */
         post: operations["FleetController_createUnitsBulk"];
         delete?: never;
         options?: never;
@@ -6514,7 +1195,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get every listing owned by this vendor with its units (batch) */
         get: operations["FleetController_getMyUnits"];
         put?: never;
         post?: never;
@@ -6531,7 +1211,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get fleet overview for this vendor */
         get: operations["FleetController_getFleetSummary"];
         put?: never;
         post?: never;
@@ -6549,10 +1228,8 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Update a unit (status, notes) */
         put: operations["FleetController_updateUnit"];
         post?: never;
-        /** Permanently remove a unit from a listing fleet */
         delete: operations["FleetController_deleteUnit"];
         options?: never;
         head?: never;
@@ -6568,7 +1245,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Append an immutable maintenance record for a unit (service/repair/inspection) */
         post: operations["FleetController_recordMaintenanceComplete"];
         delete?: never;
         options?: never;
@@ -6583,7 +1259,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List a unit’s maintenance history (append-only, newest first) */
         get: operations["FleetController_getMaintenanceRecords"];
         put?: never;
         post?: never;
@@ -6600,25 +1275,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get detailed stats for a specific unit */
         get: operations["FleetController_getUnitStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Is the Gear Guide on? `enabled` is the global switch (every vendor surface follows it); `renter` is whether the caller, as a renter, is inside the rollout. Never a 403. */
-        get: operations["GearGuideAskController_availabilityFor"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6636,43 +1293,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ask the Gear Guide about a booking. Streams Server-Sent Events (meta, delta, retract, answer, error); ?stream=false returns the final answer as JSON. `retract` ({}) means every delta so far is withdrawn: clear the draft, a replacement stream and the final answer (possibly a hand-off) follow. Without sessionId a NEW session starts; pass the sessionId from `meta` to continue a conversation. The `answer` payload (SSE and JSON alike) carries `vendor_verified` (boolean: a vendor vouched for the cached answer; false for a live answer) and, on every entry of `sources`, an `origin` of `manual`, `vendor` or `category`. */
         post: operations["GearGuideAskController_ask"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/bookings/{bookingId}/pack": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The offline pack for this booking: topics, published items, ready answers and media. ETag / If-None-Match supported (304). */
-        get: operations["GearGuideAskController_pack"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/bookings/{bookingId}/session": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The booking's Gear Guide conversation so far */
-        get: operations["GearGuideAskController_session"];
-        put?: never;
-        /** Record questions the renter's device answered offline (tier ondevice), once it is back online. The booking's renter only (anyone else: 404); the renter's Gear Guide switches apply (403 GEAR_GUIDE_DISABLED), the booking window does not. Only the question and metadata are stored. Idempotent per clientTurnId. 429 GEAR_GUIDE_LIMIT_REACHED past 100 offline answers per booking per day. */
-        post: operations["GearGuideAskController_recordOffline"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6686,114 +1307,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Suggested questions: the topics the guide covers for this gear, and the listing's quirks. When the guide is not open for this booking the answer is still 200, `{ available: false, reason }` (GEAR_GUIDE_DISABLED, GEAR_GUIDE_NOT_ELIGIBLE or GEAR_GUIDE_OUTSIDE_WINDOW); a booking the caller may not see is 404. */
         get: operations["GearGuideAskController_topics"];
         put?: never;
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/conversations/{conversationId}/messages/{messageId}/save": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Save the caller's OWN chat reply to the Gear Guide of the listing the conversation is about (the caller must own it and have the guide on): a listing-scope verified FAQ item */
-        post: operations["VendorGearGuideController_saveChatReply"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/gaps/open-count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Open gaps across every listing the caller owns (the nav badge), and per listing */
-        get: operations["VendorGearGuideController_openGapCount"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/listings/{id}/faq": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The answers the guide already has for this listing (model's and listing's) */
-        get: operations["GearGuideController_faq"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/listings/{id}/faq/{topic}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Replace the answer on a topic for THIS listing with the vendor's own wording (verified, listing scope) */
-        put: operations["VendorGearGuideController_overrideFaq"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/listings/{id}/faq/{topic}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Vouch for the guide's answer on a topic for THIS listing (Host-verified): a listing-scope verified cache entry plus a listing FAQ item. The shared model answer is untouched. */
-        post: operations["VendorGearGuideController_approveFaq"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/listings/{id}/faq/{topic}/hide": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Hide a topic for this listing: the guide no longer answers it from any cache, and it leaves the offline pack */
-        post: operations["VendorGearGuideController_hideFaq"];
-        /** Show a hidden topic again for this listing */
-        delete: operations["VendorGearGuideController_unhideFaq"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6806,7 +1323,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Questions the guide could not answer (open by default) */
         get: operations["GearGuideController_listGaps"];
         put?: never;
         post?: never;
@@ -6825,25 +1341,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Answer a gap: creates a FAQ item and a verified cache entry */
         post: operations["GearGuideController_answerGap"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/listings/{id}/gaps/{gapId}/dismiss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Dismiss a gap without answering it */
-        post: operations["GearGuideController_dismissGap"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6857,81 +1355,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the listing's own knowledge items */
-        get: operations["GearGuideController_listItems"];
+        get?: never;
         put?: never;
-        /** Add a knowledge item to the listing */
         post: operations["GearGuideController_createItem"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/listings/{id}/items/draft-from-notes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Turn free-text notes into DRAFT knowledge items (AI) */
-        post: operations["GearGuideController_draftFromNotes"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/listings/{id}/items/{itemId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update a knowledge item of the listing */
-        put: operations["GearGuideController_updateItem"];
-        post?: never;
-        /** Delete a knowledge item of the listing */
-        delete: operations["GearGuideController_removeItem"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/listings/{id}/media": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List the listing's Gear Guide media */
-        get: operations["GearGuideController_listMedia"];
-        put?: never;
-        /** Attach a photo, figure or video embed to the listing */
-        post: operations["GearGuideController_addMedia"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/listings/{id}/model": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Link (or unlink) the listing to a gear model */
-        put: operations["GearGuideController_linkModel"];
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6945,46 +1371,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Gear Guide settings of the listing */
         get: operations["GearGuideController_getSettings"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update the Gear Guide settings of the listing */
-        patch: operations["GearGuideController_updateSettings"];
-        trace?: never;
-    };
-    "/api/v1/gear-guide/listings/{listingId}/preview-ask": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** A listing's owner or an admin tries the Gear Guide as a renter would, with no booking. Same pipeline; it never writes the answer cache. */
-        post: operations["GearGuideAskController_previewAsk"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Search gear models to link a listing to */
-        get: operations["GearGuideController_searchModels"];
-        put?: never;
-        /** Find the model with this make, model and variant, or add it as PENDING (ops build its pack). `created` says which. */
-        post: operations["VendorGearGuideController_createModel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6998,7 +1387,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A model as a vendor sees it: identity, photo checklist, how many OTHER listings use it, and whether a manual is waiting for a build */
         get: operations["VendorGearGuideController_getModel"];
         put?: never;
         post?: never;
@@ -7015,44 +1403,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The build status of a model the caller's listing uses: a state (no_manual, awaiting_build, building, in_review, published, failed) and counts, never costs or errors. Read only: a vendor cannot start a build. */
         get: operations["VendorGearGuideController_getBuild"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/models/{id}/manual": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Record a manual uploaded to the private store, with the attestation that the caller may share it */
-        post: operations["GearGuideController_addManual"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/models/{id}/manual/upload-token": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upload handshake for a manual (PDF, up to 50 MB, private store, manuals/<modelId>/). blob.generate-presigned-url returns a presigned upload URL payload; blob.generate-client-token returns a legacy client token (transitional, SPLIT-1779). Complete with POST models/:id/manual. */
-        post: operations["GearGuideController_manualUploadToken"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7066,309 +1419,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The model's manuals (label, pages, size; never the file or its key) and the exact attestation text and version a vendor accepts when adding one */
         get: operations["GearGuideController_listManuals"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/models/{id}/manuals/{manualId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Withdraw the caller's own manual while it still waits for review (its file is deleted from the private store). 404 for someone else's, 409 once accepted. */
-        delete: operations["GearGuideController_withdrawManual"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/turns/{turnId}/escalate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Hand the question to the vendor: it goes into the booking's messages, becomes a gap in the vendor's Gear Guide, and notifies them. Repeating it changes nothing. */
-        post: operations["GearGuideAskController_escalate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gear-guide/turns/{turnId}/feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Thumbs up or down on an answer */
-        post: operations["GearGuideAskController_feedback"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/geo/resolve-place": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GeoController_resolvePlace"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gift-cards/claim": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add a gift card to the caller's Splitt Credit. */
-        post: operations["GiftCardRedeemController_claim"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gift-cards/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Public: presets, limits, disclosures for the purchase page. */
-        get: operations["GiftCardsController_getConfig"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gift-cards/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The caller's own orders, newest first (recipient emails masked). */
-        get: operations["GiftCardsController_listOrders"];
-        put?: never;
-        /** Start a purchase: the order, its card, and a Stripe Checkout URL. */
-        post: operations["GiftCardsController_createOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gift-cards/orders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One of the caller's orders. 403 for someone else's, 404 when unknown. */
-        get: operations["GiftCardsController_getOrder"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gift-cards/orders/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Cancel a paid card that has not been delivered yet: it is voided and the
-         *     full amount is refunded to the original card.
-         */
-        post: operations["GiftCardsController_cancel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gift-cards/orders/{id}/checkout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1819 — back to the Stripe payment page of an order still awaiting
-         *     payment (the purchaser closed the tab). Returns the SAME Checkout Session
-         *     while Stripe says it is open, never a new one; 409 once it is complete or
-         *     expired (the webhook settles the order). No body: the order id, checked by
-         *     ParseUUIDPipe, is the only input.
-         *
-         *     Audited as a SUMMARY: the result is a payable Checkout URL, which has no
-         *     business being copied into the append-only audit table.
-         */
-        post: operations["GiftCardsController_resumeCheckout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gift-cards/orders/{id}/recipient": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1871: send the gift to a different address (or to the same one
-         *     again after a failed delivery). Issued, unredeemed cards only, at most 2
-         *     changes per card, each using one of its fresh codes. The old code stops
-         *     working at once; a new one is emailed now when the card is due (else at
-         *     its scheduled time). 403 for someone else's order or an account that may
-         *     not buy gift cards, 404 when unknown, 409 when the card cannot change (or
-         *     the address is suppressed), 400 for a bad body.
-         *
-         *     Audited in full: the body is the new address, and the answer carries the
-         *     previous one, so the audit row records the whole change.
-         */
-        post: operations["GiftCardsController_changeRecipient"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/gift-cards/orders/{id}/resend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Send the recipient a FRESH code (the old one stops working). Delivered,
-         *     unclaimed cards only, at most 3 times, at most once an hour.
-         */
-        post: operations["GiftCardsController_resend"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AppController_getHealth"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/health/db-probe": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-227 diagnostic — correlates API responses with the Postgres
-         *     backend serving them (pid + transaction snapshot + server clock), plus an
-         *     optional live read of a listing's description, so post-write read
-         *     staleness can be attributed to a specific connection/snapshot from the
-         *     outside. Admin-only; remove once SPLIT-227 is root-caused.
-         */
-        get: operations["AppController_getDbProbe"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/health/live": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AppController_getLiveness"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/health/ready": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AppController_getReadiness"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7384,10 +1435,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the caller’s incidental charges (role-scoped: admin → all, vendor → own listings, renter → own bookings) */
         get: operations["IncidentalChargesController_list"];
         put?: never;
-        /** Vendor or admin files an incidental charge against a booking */
         post: operations["IncidentalChargesController_file"];
         delete?: never;
         options?: never;
@@ -7402,7 +1451,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a single incidental charge (party or admin only) */
         get: operations["IncidentalChargesController_get"];
         put?: never;
         post?: never;
@@ -7421,59 +1469,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Filer or admin cancels a pending/disputed charge */
         post: operations["IncidentalChargesController_cancel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/incidental-charges/{id}/evidence/{index}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream an incidental charge evidence document through the API (party or admin). No shareable link is issued. */
-        get: operations["IncidentalChargesController_getEvidence"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/incidental-charges/{id}/refund": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Filer or admin refunds part or all of a captured charge to the renter and reverses the vendor share */
-        post: operations["IncidentalChargesController_refund"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/incidental-charges/{id}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Staff resolves a disputed charge (approve → capture; deny → cancel), operations_write entitlement */
-        post: operations["IncidentalChargesController_resolve"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7489,7 +1485,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Renter accepts (capture) or disputes (escalate) a charge */
         post: operations["IncidentalChargesController_respond"];
         delete?: never;
         options?: never;
@@ -7506,7 +1501,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Register a new insurance policy for the vendor */
         post: operations["InsurancePolicyController_create"];
         delete?: never;
         options?: never;
@@ -7521,7 +1515,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the current vendor's insurance policies */
         get: operations["InsurancePolicyController_findMine"];
         put?: never;
         post?: never;
@@ -7539,260 +1532,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Update an own policy (resets it to pending review) */
         put: operations["InsurancePolicyController_update"];
         post?: never;
-        /** Delete an own policy (only while pending or rejected) */
         delete: operations["InsurancePolicyController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/insurance-policies/{id}/document": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream the policy document through the API (owner or admin). No shareable link is issued. */
-        get: operations["InsurancePolicyController_getDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/leads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Public lead capture (footer newsletter). No auth. Tightly throttled on top
-         *     of the honeypot to blunt automated abuse of an unauthenticated write. 201
-         *     with `{ success: true }` regardless of outcome (anti-enumeration).
-         */
-        post: operations["LeadsController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/leads/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-40 increment 2 — double opt-in confirmation. The link in the
-         *     confirmation email is a GET click from a browser; the single-use token
-         *     flips the lead to CONFIRMED. An unknown/spent token → 404. Throttled like
-         *     the capture write since it's an unauthenticated public endpoint.
-         */
-        get: operations["LeadsController_confirm"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_findAll[0]"];
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_create[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/admin/hydrate-embeddings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_hydrateEmbeddings[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/bulk/price-adjust": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_bulkAdjustPrice[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/bulk/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_bulkUpdateStatus[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/facets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_getFacets[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/my-listings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_findMyListings[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/pricing-stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_getPricingStats[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/rate-rules/{ruleId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** @deprecated */
-        delete: operations["ListingController_removeRateRule[0]"];
-        options?: never;
-        head?: never;
-        /** @deprecated */
-        patch: operations["ListingController_updateRateRule[0]"];
-        trace?: never;
-    };
-    "/api/v1/listings/search/bounds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_findInBounds[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/search/nearby": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_findNearby[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/search/vibe": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_vibeSearch[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -7807,286 +1549,8 @@ export interface paths {
         };
         /** @deprecated */
         get: operations["ListingController_findOne[0]"];
-        /** @deprecated */
-        put: operations["ListingController_update[0]"];
-        post?: never;
-        /** @deprecated */
-        delete: operations["ListingController_delete[0]"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_checkAvailability[0]"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/availability/calendar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_getAvailabilityCalendar[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/care-guide/regenerate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_regenerateCareGuide[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/duplicate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_duplicate[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/experiences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingRoutesController_getUpgrades[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_uploadImage[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_publish[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/rate-rules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_getRateRules[0]"];
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_createRateRule[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/rate-rules/starter-seasons": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_applyStarterSeasons[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/routes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Splitt Routes v2 (SPLIT-1156): reads the MERGE of v2 `Route` links
-         *     (`ListingRouteLink`, active + visible) and v1 `ListingRoute` rows
-         *     (published), new routes first — `RoutesService.getPublicListingRoutes`
-         *     does its OWN existence check (404 on a bogus listing id) and already
-         *     returns the exact `{routes: [...]}` shape this handler used to build by
-         *     hand, so it fully replaces the old `assertListingExists` +
-         *     `getPublishedRoutes` two-step.
-         *
-         *     SPLIT-1364: the route is BOTH the public detail-page read and the VENDOR
-         *     EDITOR's read of their own listing, so it has to know who is asking —
-         *     otherwise a draft listing's editor toasts "not found" at its owner. The
-         *     viewer is optional and `undefined` for anonymous traffic, which keeps the
-         *     anonymous behaviour byte-identical.
-         * @deprecated
-         */
-        get: operations["ListingRoutesController_getRoutes[0]"];
-        /** @deprecated */
-        put: operations["ListingRoutesLinkController_setRoutes[0]"];
-        /** @deprecated */
-        post: operations["ListingRoutesController_createRoute[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/routes/{routeId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** @deprecated */
-        put: operations["ListingRoutesController_updateRoute[0]"];
-        post?: never;
-        /** @deprecated */
-        delete: operations["ListingRoutesController_removeRoute[0]"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/similar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["ListingController_findSimilar[0]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{id}/unpublish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @deprecated */
-        post: operations["ListingController_unpublish[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{listingId}/blackout-dates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["BlackoutController_list[0]"];
-        put?: never;
-        /** @deprecated */
-        post: operations["BlackoutController_create[0]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/listings/{listingId}/calendar-feeds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @deprecated */
-        get: operations["CalendarFeedController_list[0]"];
-        put?: never;
-        /** @deprecated */
-        post: operations["CalendarFeedController_create[0]"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8100,10 +1564,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the calling vendor's message templates */
         get: operations["MessageTemplatesController_findAll"];
         put?: never;
-        /** Create a message template for the calling vendor */
         post: operations["MessageTemplatesController_create"];
         delete?: never;
         options?: never;
@@ -8118,64 +1580,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get one message template (owner/admin only) */
         get: operations["MessageTemplatesController_findOne"];
-        /** Update a message template (owner/admin only) */
         put: operations["MessageTemplatesController_update"];
         post?: never;
-        /** Delete a message template (owner/admin only) */
         delete: operations["MessageTemplatesController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/moderation/listing/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Manually trigger AI moderation for a listing */
-        post: operations["ModerationController_moderateListing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/moderation/override/{type}/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Staff override for content moderation */
-        patch: operations["ModerationController_adminOverride"];
-        trace?: never;
-    };
-    "/api/v1/moderation/queue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get content moderation queue */
-        get: operations["ModerationController_getQueue"];
-        put?: never;
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -8188,9 +1596,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Current per-channel state for every gateable category. */
         get: operations["NotificationPreferenceController_get"];
-        /** Update one category's per-channel flags. */
         put: operations["NotificationPreferenceController_update"];
         post?: never;
         delete?: never;
@@ -8215,22 +1621,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/notifications/device-token": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["NotificationController_registerDeviceToken"];
-        delete: operations["NotificationController_deleteDeviceToken"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/notifications/read-all": {
         parameters: {
             query?: never;
@@ -8241,22 +1631,6 @@ export interface paths {
         get?: never;
         put: operations["NotificationController_markAllAsRead"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/notifications/test-push": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["NotificationController_testPush"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8274,22 +1648,6 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/notifications/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["NotificationController_deleteNotification"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8366,15 +1724,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * SPLIT-1075 — a single experience booking with the schedule + experience
-         *     summary the checkout / checkout-success screens need.
-         *
-         *     ROUTE ORDER MATTERS: this is registered AFTER `bookings/my` (above) so the
-         *     literal route still wins for `/packages/bookings/my`, and it never shadows
-         *     `bookings/:id/history` (three segments). The service returns 404 — not 403 —
-         *     for a non-party so the endpoint cannot enumerate booking ids.
-         */
         get: operations["ExperiencesController_getBookingDetail[1]"];
         put?: never;
         post?: never;
@@ -8409,17 +1758,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * SPLIT-1075 — mint a Stripe Checkout Session for an experience booking
-         *     (pay-before-accept: the guest AUTHORIZES now, the host's accept CAPTURES).
-         *
-         *     Ownership, payable-status, past-slot, double-charge and host-Connect gates
-         *     all live in the SERVICE so no caller can bypass them. The success/cancel
-         *     URLs are clamped to our own frontend origin through the SAME
-         *     `resolveSafeRedirect` helper the rental and promote checkouts use
-         *     (SPLIT-344/538) — a client-supplied URL is otherwise an open-redirect /
-         *     phishing vector on the page the guest lands on after paying.
-         */
         post: operations["ExperiencesController_createBookingCheckoutSession[1]"];
         delete?: never;
         options?: never;
@@ -8459,54 +1797,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/packages/bookings/{id}/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ExperiencesController_getBookingHistory[1]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/packages/category/{category}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ExperiencesController_getByCategory[1]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/packages/featured": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ExperiencesController_getFeatured[1]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/packages/host/bookings": {
         parameters: {
             query?: never;
@@ -8531,38 +1821,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["ExperiencesController_getMyExperiences[1]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/packages/reviews/{id}/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ExperiencesController_reportReview[1]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/packages/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ExperiencesController_search[1]"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8603,22 +1861,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/packages/{id}/gear": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ExperienceGearController_getGear[1]"];
-        put: operations["ExperienceGearController_setGear[1]"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/packages/{id}/publish": {
         parameters: {
             query?: never;
@@ -8629,38 +1871,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ExperiencesController_publish[1]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/packages/{id}/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ExperiencesController_getReviews[1]"];
-        put?: never;
-        post: operations["ExperiencesController_createReview[1]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/packages/{id}/routes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ExperienceRoutesLinkController_getRoutes[1]"];
-        put: operations["ExperienceRoutesLinkController_setRoutes[1]"];
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8683,23 +1893,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/packages/{id}/schedules/weekly": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Generate recurring weekly schedule slots */
-        post: operations["PackageStaffController_generateWeeklySlots[1]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/packages/{id}/schedules/{scheduleId}": {
         parameters: {
             query?: never;
@@ -8708,263 +1901,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Update a package schedule slot */
-        put: operations["PackageStaffController_updateSchedule[1]"];
+        put?: never;
         post?: never;
-        /** Delete a package schedule slot */
         delete: operations["PackageStaffController_deleteSchedule[1]"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/packages/{id}/staff-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List a package's staff assignments */
-        get: operations["PackageStaffController_listForPackage[1]"];
-        put?: never;
-        /** Nominate a staff member to run a guided package */
-        post: operations["PackageStaffController_requestAssignment[1]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/packages/{id}/staff-requests/{assignmentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Revoke a staff assignment */
-        delete: operations["PackageStaffController_revoke[1]"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/admin/disputes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Newest-first admin list of card disputes, joined to a booking summary. */
-        get: operations["PaymentController_listDisputes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/admin/disputes/{disputeId}/evidence": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Aggregated read-only evidence bundle for a single disputed booking. */
-        get: operations["PaymentController_getDisputeEvidence"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/admin/platform-payout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Move money from the Stripe platform balance to Splitt's own bank account.
-         *
-         *     The amount ceiling is NOT trusted from the preview the operator was
-         *     looking at: the service recomputes the balance and the vendor reserve
-         *     inside this call and 400s anything above it, so a booking captured between
-         *     the preview and the submit cannot be paid out from under its vendor. The
-         *     platform-payout bucket (30 / 10 min) bounds a stolen finance session to a
-         *     single window's worth of attempts.
-         *
-         *     SPLIT audit 2026-09-07 vendor payouts (fix-6): this previously resolved
-         *     `ADMIN_SENSITIVE_BUCKET`, which carries `flagEnv: ADMIN_RATE_LIMIT_FLAG_ENV`
-         *     — SPLIT-1335's SHIP-DARK default for every admin bucket, unset anywhere in
-         *     this branch, so the limiter only SHADOW-counted and the route shipped
-         *     completely unthrottled despite the doc comment above claiming otherwise.
-         *     `PLATFORM_PAYOUT_BUCKET` carries no `flagEnv` and therefore enforces from
-         *     the moment it ships — see that constant's own doc for why this ONE route
-         *     cannot wait on the shared admin-console rollout.
-         */
-        post: operations["PaymentController_createPlatformPayout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/admin/platform-payout/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PaymentController_getPlatformPayoutPreview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/admin/revenue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get platform revenue statistics (finance entitlement) */
-        get: operations["PaymentController_getPlatformRevenue"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/admin/test/close-dispute": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Staging-only E2E enabler — closes a TEST-mode dispute with a given
-         *     outcome (fires the real `charge.dispute.closed` webhook). Same
-         *     stripeKeyMode()==='test' hard gate as simulate-dispute above.
-         */
-        post: operations["PaymentController_closeDisputeSimulation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/admin/test/simulate-dispute": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Staging-only E2E enabler. Card numbers must never be typed into a
-         *     browser, so the E2E drives Stripe's TEST-mode dispute rails via this API
-         *     instead. The service hard-gates on `stripeKeyMode() === 'test'` — a live
-         *     environment always gets a 403 here regardless of caller entitlement.
-         */
-        post: operations["PaymentController_simulateDispute"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/admin/webhook-endpoints/sync-dispute-events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["PaymentController_syncDisputeWebhookEvents"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/booking/{bookingId}/refundable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-1670 (design §7.1) - what the vendor can still refund on a booking:
-         *     `{ charged, refunded, refundable, currency }`, computed by the SAME function
-         *     `processRefund` clamps with, so the preview always equals the mutation.
-         *     Listing owner or admin only (403); unknown booking 404; a non-uuid id 400.
-         */
-        get: operations["PaymentController_getRefundableBalance"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/cancel/{bookingId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel payment authorization (when vendor rejects) */
-        post: operations["PaymentController_cancelPayment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/capture/{bookingId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Capture payment when vendor accepts booking */
-        post: operations["PaymentController_capturePayment"];
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -8979,29 +1918,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Create a checkout session for booking payment
-         *     Customer is authorized but not charged until vendor accepts
-         */
         post: operations["PaymentController_createCheckoutSession"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/commission-config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get commission configuration */
-        get: operations["PaymentController_getCommissionConfig"];
-        put?: never;
-        /** Update commission configuration (finance_write entitlement) */
-        post: operations["PaymentController_updateCommissionConfig"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9017,11 +1934,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * POST /payments/listings/:id/promote
-         *     Vendor initiates a paid listing promotion via Stripe Checkout.
-         *     Body: { tier: SponsorTier, successUrl?: string, cancelUrl?: string }
-         */
         post: operations["PaymentController_promoteListingCheckout"];
         delete?: never;
         options?: never;
@@ -9036,30 +1948,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * GET /payments/listings/:id/promotions
-         *     Vendor views all promotions (current + history) for a listing they own.
-         */
         get: operations["PaymentController_getListingPromotions"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/refund": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Process refund for a booking */
-        post: operations["PaymentController_processRefund"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9089,7 +1980,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get user's transaction history */
         get: operations["PaymentController_getUserTransactions"];
         put?: never;
         post?: never;
@@ -9106,199 +1996,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get transaction details */
         get: operations["PaymentController_getTransactionDetails"];
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/webhook": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stripe webhook endpoint — must be @Public() since Stripe sends raw requests without JWT.
-         *     SPLIT-628: @SkipAllThrottlers — Stripe delivery bursts (retries + live traffic
-         *     spikes) must never 429; the signature verification in the pipeline is the
-         *     gate (the anonymous-IP ceiling in GlobalAnonThrottleGuard skips this path
-         *     too — see its webhook skip list).
-         */
-        post: operations["PaymentController_handleWebhook"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/promo-codes/validate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["PromoCodeController_validate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/push-templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * `?type=` is validated against the enum by a DTO rather than read as a loose
-         *     `@Query('type')` string: `type` is a Postgres ENUM column, so an unvalidated
-         *     `?type=garbage` would reach the DB and 500 on the cast instead of 400
-         *     (Known Gotcha #1).
-         */
-        get: operations["PushTemplatesController_findAll"];
-        put?: never;
-        post: operations["PushTemplatesController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/push-templates/catalog": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Every push the platform can send, joined against its override row —
-         *     including the enum members that have NO row yet (with the code default they
-         *     currently ship). Declared BEFORE `:id` so the literal segment wins the
-         *     route match rather than being captured as an id.
-         */
-        get: operations["PushTemplatesController_catalog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/push-templates/seed-defaults": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Idempotent: seeds one transactional row per `NotificationType` from today's
-         *     `PUSH_TITLES`, NEVER overwriting an existing row, so a re-run creates
-         *     nothing and operator edits survive. ADMIN-only (mirrors
-         *     `POST /email-templates/seed-monthly`). Declared before the `:id/...` routes
-         *     for readability; the single-segment path cannot collide with them.
-         */
-        post: operations["PushTemplatesController_seedDefaults"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/push-templates/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PushTemplatesController_findOne"];
-        put: operations["PushTemplatesController_update"];
-        post?: never;
-        delete: operations["PushTemplatesController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/push-templates/{id}/render": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Preview: interpolate `{{variable}}` from the optional `context` bag,
-         *     sanitise and truncate exactly as a real send would. READ (class-level CRM)
-         *     because nothing is persisted and nothing is delivered. 200, not 201 — no
-         *     resource is created.
-         */
-        post: operations["PushTemplatesController_render"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/push-templates/{id}/test-send": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Deliver the rendered template to the AUTHENTICATED CALLER's own registered
-         *     devices — never to a caller-supplied user id, which would let any CRM
-         *     operator push arbitrary copy to any user's phone (the DTO deliberately
-         *     carries no recipient field).
-         *
-         *     Reuses the single push path (`PushService.sendContentToUser` -> the same
-         *     `fanOut` the bell fan-out uses), so there is exactly one APNs/FCM
-         *     implementation and one pruning rule.
-         *
-         *     Zero registered devices is a SUCCESS with `devices: 0`, not an error: "this
-         *     operator has no phone registered" is a legitimate, informative outcome of a
-         *     diagnostic, not a failure of the request.
-         */
-        post: operations["PushTemplatesController_testSend"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/push-templates/{id}/toggle-active": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["PushTemplatesController_toggleActive"];
         post?: never;
         delete?: never;
         options?: never;
@@ -9322,38 +2021,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/rentals/admin/hydrate-embeddings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ListingController_hydrateEmbeddings[1]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/rentals/bulk/price-adjust": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ListingController_bulkAdjustPrice[1]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/rentals/bulk/status": {
         parameters: {
             query?: never;
@@ -9364,22 +2031,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ListingController_bulkUpdateStatus[1]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/rentals/facets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListingController_getFacets[1]"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9432,38 +2083,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["ListingController_updateRateRule[1]"];
-        trace?: never;
-    };
-    "/api/v1/rentals/search/bounds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListingController_findInBounds[1]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/rentals/search/nearby": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListingController_findNearby[1]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/v1/rentals/search/vibe": {
@@ -9562,38 +2181,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/rentals/{id}/experiences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListingRoutesController_getUpgrades[1]"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/rentals/{id}/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ListingController_uploadImage[1]"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/rentals/{id}/publish": {
         parameters: {
             query?: never;
@@ -9649,21 +2236,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Splitt Routes v2 (SPLIT-1156): reads the MERGE of v2 `Route` links
-         *     (`ListingRouteLink`, active + visible) and v1 `ListingRoute` rows
-         *     (published), new routes first — `RoutesService.getPublicListingRoutes`
-         *     does its OWN existence check (404 on a bogus listing id) and already
-         *     returns the exact `{routes: [...]}` shape this handler used to build by
-         *     hand, so it fully replaces the old `assertListingExists` +
-         *     `getPublishedRoutes` two-step.
-         *
-         *     SPLIT-1364: the route is BOTH the public detail-page read and the VENDOR
-         *     EDITOR's read of their own listing, so it has to know who is asking —
-         *     otherwise a draft listing's editor toasts "not found" at its owner. The
-         *     viewer is optional and `undefined` for anonymous traffic, which keeps the
-         *     anonymous behaviour byte-identical.
-         */
         get: operations["ListingRoutesController_getRoutes[1]"];
         put: operations["ListingRoutesLinkController_setRoutes[1]"];
         post: operations["ListingRoutesController_createRoute[1]"];
@@ -9769,22 +2341,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/reviews/eligibility": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ReviewController_eligibility"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/reviews/listing/{id}/summary": {
         parameters: {
             query?: never;
@@ -9833,22 +2389,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/reviews/vendor/{vendorId}/responsiveness": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ReviewController_vendorResponsiveness"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/reviews/{id}": {
         parameters: {
             query?: never;
@@ -9856,42 +2396,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["ReviewController_findOne"];
+        get?: never;
         put: operations["ReviewController_update"];
         post?: never;
         delete: operations["ReviewController_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reviews/{id}/block-author": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ReviewController_blockAuthor"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reviews/{id}/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ReviewController_report"];
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -9908,57 +2416,6 @@ export interface paths {
         put: operations["ReviewController_editResponse"];
         post: operations["ReviewController_respond"];
         delete: operations["ReviewController_removeResponse"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/rewards/applicable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The caller's progress and usable rewards with the listing's vendor. */
-        get: operations["RewardsController_applicable"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/rewards/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every program the caller has any standing in. */
-        get: operations["RewardsController_mine"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/rewards/programs/by-listing/{listingId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Public headline terms for a listing page ("Rent 5 times, get $50 off"). */
-        get: operations["RewardsController_programForListing"];
-        put?: never;
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -10252,22 +2709,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/services/reviews/{id}/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ServicesController_reportReview"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/services/{id}": {
         parameters: {
             query?: never;
@@ -10300,23 +2741,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/staff/packages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List packages this user is an approved staff member for */
-        get: operations["StaffPackagesController_listMyPackages"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/trips/email-plan": {
         parameters: {
             query?: never;
@@ -10326,28 +2750,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * SPLIT-974 — "email me this plan". The rest of this controller is
-         *     deliberately public; this one route needs a real recipient, so it opts
-         *     INTO auth at the method level. Its own `trips-email` bucket (5/10min,
-         *     checked via getAllAndOverride — same override precedent as
-         *     `geocodeSuggest`'s `trips-suggest` bucket) keeps a burst of email sends
-         *     from draining the shared `trips-public` budget for every other visitor;
-         *     the class-level @Throttle burst brake still applies underneath it.
-         *
-         *     SPLIT-1488 (audit finding #31) — ORDER. Nest runs guards global → class →
-         *     method, so the CLASS-level SharedRateLimitGuard above runs BEFORE this
-         *     method-level JwtAuthGuard: `req.user` is not populated yet. The old comment
-         *     here claimed the two simply "both apply", which hid the consequence — the
-         *     per-account bucket keyed on the IP, so it capped nobody per account and
-         *     five anonymous requests could spend the bucket of every authenticated user
-         *     behind the same NAT. SharedRateLimitGuard now recovers the principal itself
-         *     on a route that declares JwtAuthGuard (verifying the bearer against the
-         *     same secret, as GlobalAnonThrottleGuard already does), so this bucket keys
-         *     on `user:${userId}` regardless of guard order, and anonymous callers count
-         *     against a separate IP-keyed window. See shared-rate-limit.guard.ts
-         *     `principalKey`.
-         */
         post: operations["TripsController_emailPlan"];
         delete?: never;
         options?: never;
@@ -10410,14 +2812,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * SPLIT-1339 — the response gained an ADDITIVE `status` field:
-         *     `ok` (the lookup succeeded; an empty `pois` means nothing is nearby) vs
-         *     `unavailable` (every OpenStreetMap mirror refused us, so `pois` is empty
-         *     because we could not look). `recipe` and `pois` are unchanged, so existing
-         *     web/iOS clients keep working untouched; clients that read `status` can
-         *     distinguish "no results" from "try again shortly".
-         */
         get: operations["TripsController_pois"];
         put?: never;
         post?: never;
@@ -10434,7 +2828,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Assess risk of a specific booking (admin/vendor) */
         get: operations["TrustController_assessBookingRisk"];
         put?: never;
         post?: never;
@@ -10451,7 +2844,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get your own trust score and contributing factors */
         get: operations["TrustController_getMyTrustScore"];
         put?: never;
         post?: never;
@@ -10470,25 +2862,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Refresh and persist trust score for current user */
         post: operations["TrustController_refreshMyTrustScore"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/trust/user/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a user trust score (admin or vendor reviewing a renter) */
-        get: operations["TrustController_getUserTrustScore"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10505,93 +2879,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["UploadController_uploadFile"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/accept-terms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UserController_acceptTerms"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/connect/accept/{requesterId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UserController_acceptConnection"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/connect/{recipientId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UserController_requestConnection"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/fcm-token": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-285: register a mobile push token. The Android/iOS clients call this
-         *     path (`POST /api/v1/users/fcm-token`) with `{ fcmToken }`; it previously
-         *     404'd because the canonical endpoint lives at POST /notifications/device-token
-         *     (SPLIT-132). Delegates to the same DeviceTokenService (idempotent upsert on
-         *     (userId, token)); the owning user always comes from the JWT, never the body.
-         */
-        post: operations["UserController_registerFcmToken"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/forgot-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UserController_forgotPassword"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10624,39 +2911,7 @@ export interface paths {
         get: operations["UserController_getMe"];
         put?: never;
         post?: never;
-        delete: operations["UserController_deleteMe"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me/blocks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["UserBlockController_list"];
-        put?: never;
-        post: operations["UserBlockController_block"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me/blocks/{blockId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["UserBlockController_unblock"];
         options?: never;
         head?: never;
         patch?: never;
@@ -10669,88 +2924,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GDPR/DSAR: download all of your personal data as JSON */
         get: operations["DataExportController_exportMyData"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me/deletion-code": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UserController_requestDeletionCode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me/deletion-eligibility": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["UserController_getDeletionEligibility"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["UserController_exportMyData"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me/reactivate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UserController_reactivateMe"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/mutual/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["UserController_getMutual"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10769,22 +2943,6 @@ export interface paths {
         get: operations["UserController_getProfile"];
         put: operations["UserController_updateProfile"];
         post?: never;
-        delete: operations["UserController_deleteProfile"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UserController_register"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10807,22 +2965,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/users/reset-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UserController_resetPassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/users/tos-status": {
         parameters: {
             query?: never;
@@ -10831,54 +2973,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["UserController_getTosStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/verify-email": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["UserController_verifyEmail"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["UserController_getUser"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor-onboarding/applications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["VendorOnboardingController_listApplications"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10913,23 +3007,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["VendorOnboardingController_confirmStripe"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor-onboarding/invites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** SPLIT-326: issue an invite token (+ apply URL) that skips admission. */
-        post: operations["VendorOnboardingController_issueInvite"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10984,27 +3061,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/vendor-onboarding/stripe/connect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * In-pipeline Stripe Connect onboarding link. JWT-only — the applicant is
-         *     still a RENTER, so they can't pass the owner-gated /vendor/stripe-connect/*
-         *     routes. Returns a hosted link that returns to the wizard.
-         */
-        post: operations["VendorOnboardingController_connectStripe"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/vendor-onboarding/stripe/status": {
         parameters: {
             query?: never;
@@ -11028,147 +3084,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * SPLIT-737: serve the DB-backed vendor waiver ({ id, name, content, version }
-         *     or null) so the wizard renders the exact terms the signature is recorded
-         *     against — fetched directly by requiredFor, bypassing the role-gated
-         *     /waivers/required which won't match a still-RENTER applicant.
-         */
         get: operations["VendorOnboardingController_getWaiver"];
-        put?: never;
-        post: operations["VendorOnboardingController_signWaiver"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor-onboarding/{id}/admit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-326: admit an APPLIED applicant → PROFILE_PENDING (unlocks the
-         *     self-service wizard). The curated entry gate for vendors who applied
-         *     without an invite token.
-         */
-        post: operations["VendorOnboardingController_admit"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor-onboarding/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["VendorOnboardingController_approve"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor-onboarding/{id}/delete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-803: delete an un-approved application from the pipeline. Resets
-         *     the applicant's onboarding status to NOT_STARTED (excluded from
-         *     `listApplications`) WITHOUT deleting the user account — they can
-         *     re-apply later. 400s if the target is already an ACTIVE vendor.
-         */
-        post: operations["VendorOnboardingController_deleteApplication"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor-onboarding/{id}/initiate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Admin-initiated onboarding: move a renter into the pipeline (PROFILE_PENDING)
-         *     so they're prompted to complete profile → Stripe → waiver. Reuses the same
-         *     transition as self-service start — but unlike self-service, this IS an
-         *     admin admitting someone else, so it opts into the same "you're approved"
-         *     admission notice `admit()` sends. SPLIT-922: this route previously called
-         *     start() with no opts and sent nothing, unlike the sibling /admit endpoint
-         *     performing the identical transition.
-         */
-        post: operations["VendorOnboardingController_initiate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor-onboarding/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["VendorOnboardingController_reject"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/admin/payouts/process": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Admin: Process automatic payouts */
-        post: operations["VendorController_processAutomaticPayouts"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/admin/payouts/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Admin: Get all vendor payout statistics */
-        get: operations["VendorController_getPayoutStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11190,23 +3106,6 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * SPLIT-542: toggle account-level auto-approve across ALL the vendor's listings.
-         *     Sets the vendor default AND bulk-applies instantBook to every owned listing
-         *     (reuses the existing instantBook auto-confirm flow). Body: { enabled: boolean }.
-         *     Staff are excluded (account-level config).
-         *
-         *     SPLIT-1544 (finding ACC-3): that exclusion used to be declared by leaving
-         *     VENDOR_STAFF out of `@Roles(VENDOR, VENDOR_OWNER, VENDOR_MANAGER)`, which
-         *     excluded nobody: a required VENDOR admits the whole family. It is now
-         *     ENFORCED by the deny-shaped door the payout block uses. CHANGE_PRICING is
-         *     the one matrix capability a vendor_manager holds and a vendor_staff lacks,
-         *     so it subtracts exactly the seat this route always meant to refuse, and it
-         *     is the capability that already guards a listing's other terms of sale
-         *     (rates, fees, discounts, the refund policy). A plain `vendor`, a
-         *     vendor_owner, a vendor_manager and ADMIN keep access; `@PrivilegedBy()`
-         *     keeps curators out of another vendor's account settings.
-         */
         patch: operations["VendorController_setAutoApprove"];
         trace?: never;
     };
@@ -11242,102 +3141,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/vendor/calendar/{token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["VendorCalendarController_getFeed"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/distribution/google-things-to-do": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GoogleTtdVendorController_status"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["GoogleTtdVendorController_setEnabled"];
-        trace?: never;
-    };
-    "/api/v1/vendor/distribution/google-things-to-do/subjects/{type}/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["GoogleTtdVendorController_setIncluded"];
-        trace?: never;
-    };
-    "/api/v1/vendor/distribution/google-things-to-do/subjects/{type}/{id}/places/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["GoogleTtdVendorController_refreshPlaces"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/distribution/google-things-to-do/subjects/{type}/{id}/places/{placeId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["GoogleTtdVendorController_setPlaceStatus"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/distribution/google-things-to-do/terms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["GoogleTtdVendorController_acceptTerms"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/vendor/earnings": {
         parameters: {
             query?: never;
@@ -11345,43 +3148,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get vendor earnings and balance */
         get: operations["VendorController_getVendorEarnings"];
         put?: never;
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/listings/{listingId}/promo-codes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["VendorPromoCodeController_findAll"];
-        put?: never;
-        post: operations["VendorPromoCodeController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/listings/{listingId}/promo-codes/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["VendorPromoCodeController_update"];
-        post?: never;
-        delete: operations["VendorPromoCodeController_remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -11394,27 +3164,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get payout history */
         get: operations["VendorController_getPayoutHistory"];
         put?: never;
-        /** Request a payout */
         post: operations["VendorController_requestPayout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/payouts/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["VendorController_getPayoutHistoryAlias"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11428,7 +3180,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get payout details */
         get: operations["VendorController_getPayoutDetails"];
         put?: never;
         post?: never;
@@ -11445,33 +3196,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * SPLIT-460 — itemized statement for a payout: the bookings it settled with
-         *     per-booking gross/platformFee/net + totals. Declared BEFORE the catch-all
-         *     `payouts/:payoutId` so the more-specific path is matched first (Nest matches
-         *     in declaration order; `:payoutId` would otherwise also match `statement`).
-         */
         get: operations["VendorController_getPayoutStatement"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/payouts/{payoutId}/statement/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-460 — explicit CSV export of the payout statement (in addition to
-         *     `?format=csv` above). Returns { success, csv, filename }.
-         */
-        get: operations["VendorController_exportPayoutStatement"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11487,109 +3212,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get the current vendor's report subscription preferences.
-         *     Returns frequency and which report types are subscribed.
-         *
-         *     SPLIT-1544 (finding ACC-3): the `@Roles` list below omits VENDOR_STAFF but,
-         *     because VENDOR expands to the whole family, admits it, and that is left
-         *     deliberately. VendorReportService.processReports emails EVERY vendor-family
-         *     role at the default WEEKLY frequency, staff included, so these two routes
-         *     are how a seat changes or stops the emails it already receives. Refusing
-         *     staff here would lock them into the default. Which seats should get the
-         *     report emails at all is a separate decision, made in the cron.
-         */
         get: operations["VendorController_getReportSubscription"];
         put?: never;
-        /**
-         * Update the current vendor's report subscription preferences.
-         *     Body: { frequency?: ReportFrequency, subscribedTypes?: ReportType[] }
-         */
         post: operations["VendorController_updateReportSubscription"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/rewards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Everything the vendor's rewards page shows, in one read. `program: null`
-         *     (a 200, not a 404) when the vendor is not enrolled or rewards are switched
-         *     off: the vendor dashboard asks this on every load to decide whether to
-         *     show a "Rewards" entry at all, and "no" is the usual answer.
-         */
-        get: operations["VendorRewardsController_overview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/rewards/program": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["VendorRewardsController_updateProgram"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/stripe-connect/onboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Stripe Connect onboarding link for vendor
-         *
-         *     SPLIT-1489 (security audit 2026-09-18, finding #19) — the DOOR on this and
-         *     the other nine payout/earnings routes below.
-         *
-         *     It was `VendorRoleGuard` + `@Roles(VENDOR_OWNER[, VENDOR_MANAGER])` +
-         *     `@VendorPermissions(ACCESS_PAYOUTS)`, which mis-gated in BOTH directions:
-         *      - the legacy plain `vendor` account role (still live at
-         *        `user.entity.ts`, and still listed by this controller's own
-         *        report-subscription / tax-summary routes) was 403'd out of its own
-         *        money surface — `roleSatisfies('vendor', [VENDOR_OWNER, ...])` is
-         *        false, and even widened to `[VENDOR]` the ALLOW-shaped matrix returns
-         *        `[]` for it and would deny it again;
-         *      - `VENDOR_MANAGER` was inert in eight of the ten `@Roles` lists: it
-         *        passed the role check and was then unconditionally denied by the
-         *        matrix, so the declared policy and the enforced policy disagreed.
-         *
-         *     The replacement is the shape `BookingController.getRenterContact` already
-         *     uses for exactly this reason: `VendorOrPrivilegedGuard` admits the vendor
-         *     family + ADMIN, `@PrivilegedBy()` is EMPTY so no curator entitlement
-         *     reaches a vendor's payout data, and the DENY-shaped
-         *     `@RequiresVendorCapability(ACCESS_PAYOUTS)` subtracts only the seats the
-         *     matrix explicitly denies (`vendor_manager`, `vendor_staff`). Declared and
-         *     enforced policy are now the same statement.
-         *
-         *     `@Roles(UserRole.VENDOR)` is kept as the readable declaration of the
-         *     family this door admits (as on the booking sibling); the enforcement is
-         *     the guard.
-         */
-        post: operations["VendorController_createOnboardingLink"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11603,39 +3228,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Stripe Connect account status */
         get: operations["VendorController_getStripeConnectStatus"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/stripe-connect/webhook": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stripe Connect webhook — update account status.
-         *
-         *     SPLIT-628: thin delegate. The verify → dedup → dispatch → record flow (a
-         *     verbatim copy of the payments webhook, plus an outer catch-all that masked
-         *     even transient DB errors as 400 "Invalid webhook") now lives in
-         *     StripeConnectService.handleConnectWebhook on the SHARED pipeline. New
-         *     semantics: missing/invalid signature or unset secret → 400 WITH the
-         *     reason; processing failure → 500 (Stripe retries); duplicate → 200 no-op.
-         *     @SkipAllThrottlers: Stripe delivery bursts must never 429 — the signature
-         *     verification inside the pipeline is the gate (the anonymous-IP ceiling in
-         *     GlobalAnonThrottleGuard skips this path too).
-         */
-        post: operations["VendorController_handleStripeConnectWebhook"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11649,45 +3244,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * SPLIT-461 (AA-52): on-demand year-end earnings / tax summary for the current
-         *     vendor. `?year=YYYY` (defaults to the current year; absurd years → 400 via
-         *     the DTO). `?format=csv` returns a CSV download payload instead of JSON.
-         *
-         *     Unlike the cron-only ANNUAL vendor-report, this is the on-demand document a
-         *     vendor pulls for their tax filing.
-         *
-         *     SPLIT-1544 (finding ACC-3): the summary is the year's gross earnings,
-         *     platform fees and NET PAYOUT, i.e. payout data. It sat behind
-         *     `@Roles(VENDOR, VENDOR_OWNER, VENDOR_MANAGER)`, which admits every seat
-         *     (VENDOR expands to the whole family), so a vendor_staff seat read the
-         *     totals the ACCESS_PAYOUTS row of the matrix denies it on
-         *     GET /vendor/earnings. It now carries the payout block's door verbatim,
-         *     which also refuses vendor_manager: the matrix denies that seat
-         *     ACCESS_PAYOUTS too, and the payout routes already refuse it.
-         */
         get: operations["VendorController_getTaxSummary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendor/tax-summary/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-461 (AA-52): CSV variant of the tax summary (explicit export route, in
-         *     addition to `?format=csv`). Returns { success, csv, filename }.
-         *     Same door as `getTaxSummary` (SPLIT-1544).
-         */
-        get: operations["VendorController_exportTaxSummary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11703,7 +3260,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get upcoming (projected) payouts for active/confirmed bookings */
         get: operations["VendorController_getUpcomingPayouts"];
         put?: never;
         post?: never;
@@ -11729,22 +3285,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/vendors/waivers/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["VendorWaiversController_findPendingWaivers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/vendors/waivers/{id}": {
         parameters: {
             query?: never;
@@ -11752,60 +3292,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["VendorWaiversController_findVendorWaiver"];
+        get?: never;
         put: operations["VendorWaiversController_updateVendorWaiver"];
         post?: never;
         delete: operations["VendorWaiversController_deleteVendorWaiver"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vendors/waivers/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["VendorWaiversController_approveWaiver"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/verifications/boater-license-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Check whether a boater education card is required for a listing (vendor-declared flag OR state law) and what the caller holds. Never a booking gate (SPLIT-1452) - `requiresUpload` asks for an upload, it does not withhold the booking. */
-        get: operations["VerificationController_getBoaterLicenseStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/verifications/finalize": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** SPLIT-871: finalize a direct-to-Blob KYC upload. Validates ownership + content, recompresses images, and creates the verification record. */
-        post: operations["VerificationController_finalizeVerification"];
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -11818,7 +3308,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get all verifications for the current user */
         get: operations["VerificationController_getMyVerifications"];
         put?: never;
         post?: never;
@@ -11835,110 +3324,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get aggregate verification status for the current user. SPLIT-869: `verified` is true iff the user holds a VERIFIED driver's license, the sole identity requirement. A VERIFIED selfie alone (with no verified license) does NOT count. */
         get: operations["VerificationController_getVerificationStatus"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/verifications/upload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upload an ID document for manual KYC review */
-        post: operations["VerificationController_uploadVerification"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/verifications/upload-token": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** SPLIT-871/SPLIT-1656: authorize a direct-to-Blob KYC document upload (up to 20MB, bypassing the multipart 15MB/serverless body-size path). blob.generate-presigned-url returns a presigned upload URL payload; the removed legacy blob.generate-client-token answers 400. Complete with POST /verifications/finalize. */
-        post: operations["VerificationController_createUploadToken"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/verifications/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a specific verification by ID */
-        get: operations["VerificationController_getVerification"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/verifications/{id}/document": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream a KYC document through the API (admin only). Every view is authenticated and audited; no shareable link is issued. */
-        get: operations["VerificationController_getVerificationDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/version": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AppController_getVersion"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/waivers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EWaiversController_findAllPlatformWaivers"];
-        put?: never;
-        post: operations["EWaiversController_createPlatformWaiver"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11993,22 +3381,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/waivers/vendor/{id}/agree": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EWaiversController_signVendorWaiver"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/waivers/{id}": {
         parameters: {
             query?: never;
@@ -12017,368 +3389,8 @@ export interface paths {
             cookie?: never;
         };
         get: operations["EWaiversController_findPlatformWaiver"];
-        put: operations["EWaiversController_updatePlatformWaiver"];
-        post?: never;
-        delete: operations["EWaiversController_deletePlatformWaiver"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/waivers/{id}/agree": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EWaiversController_signPlatformWaiver"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/waivers/{id}/agreements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-1485 (security audit 2026-09-18, finding #15) — the signature audit
-         *     trail: every signer's name, EMAIL, IP ADDRESS, user-agent and signature
-         *     string. It was gated on `Entitlement.CONTENT`, which user.entity.ts
-         *     documents as "Content section: blog administration, waiver templates" - so
-         *     a blog editor with no People-section access could bulk-dump the renter
-         *     base off the platform waiver every renter must sign, unaudited and
-         *     unthrottled.
-         *
-         *     The DATA is People-section (user.entity.ts: "users list, KYC
-         *     verifications, vendor-onboarding review"), not content, so the gate moves
-         *     to `Entitlement.USERS` and the route picks up the two controls every
-         *     sibling bulk-PII read already carries. Mirrors
-         *     `VendorOnboardingController.listApplications` exactly, including its guard
-         *     ORDER: `SharedRateLimitGuard` goes LAST so the window keys on the
-         *     authenticated actor rather than the shared BFF egress IP, and a denied
-         *     caller consumes no quota (see `admin-rate-buckets.ts`).
-         *
-         *     `@AuditedRead` (capture: 'summary') records the FACT and shape of the
-         *     read - never the payload, which would copy the very PII being read into
-         *     the admin-readable audit table.
-         *
-         *     ADMIN is the superset of every entitlement, so an admin is unaffected.
-         *     `:id/versions` and `:id/stats` stay on CONTENT: template text and
-         *     aggregate counts are genuinely content-section, and carry no signer PII.
-         */
-        get: operations["EWaiversController_getWaiverAgreements"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/waivers/{id}/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EWaiversController_getWaiverStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/waivers/{id}/versions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EWaiversController_getWaiverVersions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-analytics/admin/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["WebAnalyticsController_getOverview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-analytics/admin/timeseries": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-1246 — Google-Analytics-style bucketed time series for the admin
-         *     analytics dashboard, with the SAME free `startDate`/`endDate` filtering
-         *     and default (last 30 days) as `getOverview`/`getVitalsOverview` above,
-         *     plus `?granularity=day|week|month` (default `day`).
-         *
-         *     `startDate > endDate` and an over-long range both 400 from
-         *     `WebAnalyticsService.getTimeseries` itself (it needs the DEFAULTED
-         *     start/end to check either, since an absent `startDate`/`endDate` is
-         *     always a valid last-30-days window) — only the granularity allowlist is
-         *     checked here, before the service is even called.
-         */
-        get: operations["WebAnalyticsController_getTimeseries"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-analytics/admin/vitals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SPLIT-1245 — Core Web Vitals admin readout, windowed on `hourBucket`.
-         *     Accepts optional ?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD, same
-         *     defaulting (last 30 days) and same 400-on-garbage-date behavior as
-         *     `getOverview` above (`parseOptionalDate`).
-         */
-        get: operations["WebAnalyticsController_getVitalsOverview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-analytics/consent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-982 (Consent v2) — record an analytics/personalization consent
-         *     decision. Public, same session-resolution + optional-bearer + throttle
-         *     as every sibling tracking route above: consent must be recordable BEFORE
-         *     a visitor ever authenticates, and an Essential-only decline (both flags
-         *     false) is recorded exactly like an accept — that proof-of-choice is the
-         *     whole point. Persisted onto the resolved session's `metadata.consent`
-         *     jsonb (no session schema change); when a valid bearer ALSO resolved a
-         *     user on this call, the decision is additionally stamped onto that user's
-         *     own `personalizationConsent`/`consentVersion`/`consentDecidedAt` columns
-         *     so it survives independently of any one session/device.
-         */
-        post: operations["WebAnalyticsController_trackConsent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-analytics/event": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Track a click / interaction event.
-         *
-         *     Use the `category` + `action` pair to describe each event, for example:
-         *       { category: "listing_card", action: "view_listing", listingId: "..." }
-         *       { category: "booking_flow", action: "start_booking", listingId: "..." }
-         *       { category: "nav_menu", action: "open_category", label: "kayaks" }
-         */
-        post: operations["WebAnalyticsController_trackEvent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-analytics/pageview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["WebAnalyticsController_trackPageview"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-analytics/scan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1096 — record an aggregate-only QR-code scan for one of the three
-         *     printed convention codes. Today `trackPageview()` is a client-side no-op
-         *     until the visitor accepts the cookie banner (SPLIT-27), so a scanner who
-         *     ignores the banner currently produces NOTHING at all — no session, no
-         *     row. This route exists precisely to be reachable BEFORE any consent
-         *     decision: it is deliberately the only tracking route on this controller
-         *     that does NOT call {@link resolveSession} — it sets no cookie, creates no
-         *     session row, and stores no identifier of any kind, only an hourly
-         *     aggregate count keyed on (source, medium, content, hourBucket). That
-         *     total absence of per-visitor data is what keeps it OUTSIDE the SPLIT-27
-         *     consent scope — see `CampaignScanPing.tsx` on the frontend for the
-         *     matching "do not gate this on consent" rationale. Do not add a
-         *     resolveSession call or a cookie write here; doing so would both defeat
-         *     the point (a declined-banner scanner would go right back to producing
-         *     nothing) and start writing identifiers this table was designed never to
-         *     hold.
-         *
-         *     Public (no `@UseGuards`, matching the five sibling tracking routes above
-         *     — only `admin/overview` below is guarded). `@Throttle(TRACKING_THROTTLE)`
-         *     — the SAME generous per-route throttle as every other tracking endpoint
-         *     on this controller, deliberately NOT tightened and deliberately NOT
-         *     upgraded to `@SharedRateLimit`: a convention venue puts hundreds of
-         *     legitimate scanners behind one shared NAT egress IP, and a throttled
-         *     `sendBeacon` just dies silently (the beacon's return value is only
-         *     checked client-side to decide whether to retry, never surfaced to a
-         *     user) — a tighter limit would convert the event's rush hour into an
-         *     invisible undercount, defeating the entire point of this feature. The
-         *     DTO's strict `@IsIn` allowlist (capping cardinality at 3 rows/hour) is
-         *     the real abuse control here, not the per-IP throttle.
-         *
-         *     `@HttpCode(204)` + no return body: the frontend fires this via
-         *     `navigator.sendBeacon`, which never reads the response.
-         */
-        post: operations["WebAnalyticsController_trackScan"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-analytics/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Track a search query.
-         *
-         *     Call this after every search execution (main search bar, AI vibe search,
-         *     category browse, autocomplete, etc.).
-         *     The search terms feed directly into CRM interest segmentation.
-         */
-        post: operations["WebAnalyticsController_trackSearch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-analytics/search-click": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-203 Scope F — record that the user clicked a result from a search.
-         *     Public (like the other tracking routes); attributed to the session's most
-         *     recent search. Consent-gated on the client, never blocks the UI.
-         */
-        post: operations["WebAnalyticsController_trackSearchClick"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-analytics/vitals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * SPLIT-1245 — record an aggregate-only Core Web Vitals sample. Replaces
-         *     the frontend's prior use of `POST /web-analytics/event` (`trackEvent`)
-         *     for vitals reporting, which measured at 97.2% of PROD `click_events`
-         *     rows (see `WebVitalsHourly`'s doc-comment) — a per-sample click_events
-         *     row bought nothing a distribution doesn't already give you.
-         *
-         *     Same "outside the SPLIT-27 consent gate" shape as `POST
-         *     /web-analytics/scan` (SPLIT-1096) and for the identical reason: this
-         *     route does NOT call {@link resolveSession} — no cookie is set, no
-         *     session row is created, and no identifier of any kind is stored, only a
-         *     server-bucketed hourly aggregate keyed on (metric, route, hourBucket).
-         *     Do not add a `resolveSession` call or a cookie write here — doing so
-         *     would both add cardinality this table exists specifically to avoid and
-         *     start writing identifiers this table was designed never to hold (see
-         *     `WebVitalsHourly`'s "do not add a session/identifier column" warning).
-         *
-         *     Public (no `@UseGuards`). `@Throttle(TRACKING_THROTTLE)` — the same
-         *     generous per-route throttle as every sibling tracking route; the DTO's
-         *     strict `@IsIn` allowlists (metric ∈ 5 values, route ∈ the bounded
-         *     `VITALS_ROUTES` set) are the real cardinality control, not the per-IP
-         *     throttle, same rationale as `trackScan`'s doc-comment.
-         *
-         *     `@HttpCode(204)` + no return body, matching `trackScan` — a vitals
-         *     report is fire-and-forget from the client's perspective.
-         */
-        post: operations["WebAnalyticsController_trackVital"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12389,26 +3401,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AcceptRescheduleProposalDto: {
-            expectedProposalToken?: string;
-        };
-        AcceptTtdTermsDto: {
-            termsVersion: string;
-        };
         AddEvidenceDto: {
-            /**
-             * Format: uuid
-             * @description Optional link to a booking-verification photo set.
-             */
+            /** Format: uuid */
             bookingVerificationId?: string;
-            /**
-             * Format: uri
-             * @description URL of the uploaded file (required for photo/receipt_pdf).
-             */
+            /** Format: uri */
             fileUrl?: string;
-            /** @description Admin-only: mark this note internal (never shown to parties). */
             internalOnly?: boolean;
-            /** @description Free-text note / caption. */
             text?: string;
             /** @enum {string} */
             type: "photo" | "receipt_pdf" | "statement";
@@ -12423,310 +3421,54 @@ export interface components {
             pricing?: "per_day" | "per_booking";
             required?: boolean;
         };
-        AdminCashOutDto: {
-            /** @enum {string} */
-            method: "check" | "ach" | "stripe_refund" | "other";
-            /** @example Holder asked to cash out, identity confirmed by email (ticket 4821). */
-            reason: string;
-            /**
-             * @description How to find the payment: a check number, an ACH trace, a refund id.
-             * @example Check 1042
-             */
-            reference: string;
-            /**
-             * Format: uuid
-             * @description One fresh uuid per click: a repeat of it does nothing.
-             */
-            requestId: string;
-        };
-        AdminChangeGiftCardRecipientDto: {
-            /** @example Purchaser confirmed the right address by email (ticket 4821) */
-            reason: string;
-            /**
-             * Format: email
-             * @example alex@example.com
-             */
-            recipientEmail: string;
-            /**
-             * @description The recipient's name for the email. Omit it to keep the current one; an empty string removes it.
-             * @example Alex
-             */
-            recipientName?: string;
-        };
-        AdminGiftCardActionDto: {
-            /** @example Holder reported the account compromised (ticket 4821). */
-            reason: string;
-            /**
-             * Format: uuid
-             * @description One fresh uuid per click: a repeat of it does nothing.
-             */
-            requestId: string;
-        };
-        AdminGiftCardLookupDto: {
-            /**
-             * @description Most matches returned (an email can match many orders).
-             * @default 10
-             */
-            limit: number;
-            /**
-             * @description An order, card or user id; a purchaser or recipient email; or a gift card code.
-             * @example alex@example.com
-             */
-            q: string;
-        };
-        AdminModerationOverrideDto: {
-            reason: string;
-            /** @enum {string} */
-            status: "pending" | "approved" | "rejected" | "flagged" | "bypassed";
-        };
-        AnalyzeSentimentDto: {
-            comment: string;
-            rating?: number;
-        };
         AnswerGapDto: {
             answer: string;
-            /** @description The question as the vendor words it for every renter to see: the FAQ item's title, its example question and, when topicSlug is omitted, the source of its slug. Write it fresh; the renter's own wording (names, codes, site numbers) must not be copied into published content. */
             title: string;
-            /** @description Topic slug for the new FAQ item; derived from the vendor-written title when omitted. */
             topicSlug?: string;
-        };
-        ApiErrorResponse: {
-            /**
-             * @description Optional machine-readable error code for domain errors with a stable identifier (e.g. `LIFECYCLE_ILLEGAL_TRANSITION`). Omitted otherwise. Authentication failures (401) carry one of `TOKEN_MISSING`, `TOKEN_EXPIRED`, `TOKEN_INVALID` (the access token), `REFRESH_INVALID` (the refresh token: the session is over) or `ACCOUNT_SUSPENDED`; the `message` text is unchanged and clients that ignore `code` are unaffected.
-             * @example LIFECYCLE_ILLEGAL_TRANSITION
-             */
-            code?: string;
-            /**
-             * @description Short error label (e.g. `Bad Request`, `Unauthorized`) or the thrown exception `error` field.
-             * @example Bad Request
-             */
-            error: string;
-            /**
-             * @description Human-readable message, or an array of validation messages when a `@Body()` fails class-validator checks.
-             * @example Invalid request parameter format
-             */
-            message: string | string[];
-            /**
-             * @description The request path that produced the error.
-             * @example /api/v1/listings/not-a-uuid
-             */
-            path: string;
-            /**
-             * @description Correlation id, also returned in the `X-Request-Id` response header. Quote this when reporting an error so it can be grepped in the logs.
-             * @example b3f1c2a4-5d6e-7f80-9a1b-2c3d4e5f6071
-             */
-            requestId: string;
-            /**
-             * @description HTTP status code, mirrored in the body for convenience.
-             * @example 400
-             */
-            statusCode: number;
-            /**
-             * @description Always `false` on an error envelope.
-             * @example false
-             */
-            success: boolean;
-            /**
-             * Format: date-time
-             * @description ISO-8601 timestamp of when the error was produced.
-             * @example 2026-06-20T17:30:00.000Z
-             */
-            timestamp: string;
-        };
-        AppleSignInDto: {
-            firstName?: string;
-            idToken: string;
-            lastName?: string;
-            /**
-             * @description SPLIT security review 2026-09-11 — the RAW nonce the client generated for
-             *     this authorization request. The client sends SHA-256(rawNonce) to Apple as
-             *     the request's `nonce`, Apple echoes it verbatim into the id_token's `nonce`
-             *     claim, and posting the PRE-IMAGE here is what proves the token was minted
-             *     for this app's own live request: a replayed identity token (lifted from
-             *     logs, a compromised device, or another relying party) carries a nonce whose
-             *     pre-image the attacker does not have. Verified in
-             *     SocialAuthController.appleSignIn.
-             *
-             *     OPTIONAL on purpose, and this is the whole shape of the change: the
-             *     currently shipped iOS build sets no nonce and posts none, and the global
-             *     pipe runs `forbidNonWhitelisted`, so a REQUIRED field would 400 every
-             *     existing install while an unknown field would 400 the new one. Backend
-             *     ships first and accepts both; the client half follows. Until the old build
-             *     is off the floor an attacker can still down-grade by simply omitting this
-             *     field — making it REQUIRED is the follow-up that actually closes replay,
-             *     and it cannot happen before the minimum supported app version is raised.
-             *
-             *     `@ValidateIf` rather than `@IsOptional` so an explicitly-null nonce is a
-             *     400 instead of being silently treated as absent — a client that sends the
-             *     field at all must send a real value. `@StrictString` for the same reason
-             *     one step further in: the pipe's enableImplicitConversion would otherwise
-             *     turn `42` into `"42"` and `{}` into `"[object Object]"` and let @IsString
-             *     pass, so a malformed nonce would be hashed and compared rather than
-             *     rejected (SPLIT-1325 class). It fails closed either way — a junk nonce
-             *     simply will not match Apple's claim — but a 400 names the real problem.
-             */
-            nonce?: string;
         };
         ApplyPriceDto: {
             /** Format: date-time */
             date?: string;
         };
         ApplyStarterSeasonsDto: {
-            /**
-             * @description Replace this listing's existing STARTER rules for that year first. Vendor-authored rules are never touched.
-             * @default false
-             */
+            /** @default false */
             replaceExisting: boolean;
-            /** @description Calendar year to generate the pack for. Must be the current year or up to 3 years ahead. */
             year: number;
         };
         ApplyVendorDto: {
-            /**
-             * @description SPLIT-1929: where the applicant came from and their tracking consent.
-             *     Recorded best-effort after the application is filed (never on a honeypot
-             *     hit) and used for the consent-gated Lead conversion.
-             */
             attribution?: components["schemas"]["MarketingAttributionDto"];
-            /** @description Free-text "what gear do you want to list?" — captured in the audit trail. */
             businessInterest?: string;
-            /** @description Storefront / business name — persisted to `user.storeName`. */
             businessName?: string;
             /** Format: email */
             email?: string;
             firstName?: string;
-            /** @description A valid invite token skips admission and unlocks the wizard immediately. */
             inviteToken?: string;
             lastName?: string;
             password?: string;
-            /**
-             * @description SPLIT-1928: Terms-of-Service acceptance, mirroring /register. Required
-             *     `true` (400 otherwise). Only the public (anonymous) path creates an account
-             *     and records the acceptance; a signed-in applicant already accepted at signup.
-             *     The web form (/partners) is the only client (Android/iOS never call apply).
-             */
             termsAccepted?: boolean;
-            /** @description Honeypot — a filled value means a bot; the submission is dropped silently. */
             website?: string;
         };
         AskDto: {
-            /**
-             * @description Which client is asking. Default web.
-             * @enum {string}
-             */
+            /** @enum {string} */
             channel?: "ios" | "android" | "web" | "siri";
-            /**
-             * Format: uri
-             * @description A photo of the thing the question is about (https, on an allowed image host). Answered by the vision models; not streamed token by token.
-             */
+            /** Format: uri */
             imageUrl?: string;
-            /** @description BCP 47 language tag the answer should be written in, e.g. "es". */
             locale?: string;
             question: string;
-            /**
-             * Format: uuid
-             * @description Continue this session. Omitted: the booking's latest session, or a new one.
-             */
+            /** Format: uuid */
             sessionId?: string;
-        };
-        AudienceSegmentCriteriaDto: {
-            /** @enum {string} */
-            engagementLevel?: "high" | "medium" | "low" | "dormant";
-            excludeUserIds?: string[];
-            hasAbandonedCart?: boolean;
-            hasBookings?: boolean;
-            hasStripeAccount?: boolean;
-            homeRegion?: string;
-            isEmailVerified?: boolean;
-            isVerified?: boolean;
-            lastActiveBefore?: number;
-            lastActiveWithinDays?: number;
-            /** @enum {string} */
-            lifecycleStage?: "new" | "active" | "at_risk" | "churned";
-            location?: string;
-            maxBookings?: number;
-            maxTotalSpent?: number;
-            minBookings?: number;
-            minTotalSpent?: number;
-            minTrustScore?: number;
-            plannedTripWindow?: components["schemas"]["PlannedTripWindowDto"];
-            /**
-             * @description SPLIT-1933: explicit recipient list. When non-empty the audience is EXACTLY
-             *     the eligible members of this list and every other criterion is ignored. An
-             *     address with no marketing opt-in on record is never mailed.
-             */
-            recipientEmails?: string[];
-            registeredBeforeDays?: number;
-            registeredWithinDays?: number;
-            roles?: string[];
-            topActivity?: string;
-            topCategory?: string;
-            viewedListingWithinDays?: number;
         };
         AvailabilityConflictRangeDto: {
             /**
              * Format: date
-             * @description End of the blocked range (exclusive).
              * @example 2026-06-20
              */
             endDate: string;
             /**
              * Format: date
-             * @description Start of the blocked range.
              * @example 2026-06-20
              */
             startDate: string;
-        };
-        BlobClientTokenPayloadDto: {
-            clientPayload?: string | null;
-            multipart?: boolean;
-            pathname: string;
-        };
-        BlobClientTokenRequestDto: {
-            payload: components["schemas"]["BlobClientTokenPayloadDto"];
-            /** @enum {string} */
-            type: "blob.generate-client-token" | "blob.generate-presigned-url";
-        };
-        BlockResponseDto: {
-            blocked: boolean;
-        };
-        BlockUserDto: {
-            /** Format: uuid */
-            userId: string;
-        };
-        BlockedUserDto: {
-            /** Format: date-time */
-            createdAt: string;
-            id: string;
-            /** @description "First L.", the same shape a review author is shown under. */
-            name: string;
-            profileImageUrl: string | null;
-            /** @description Only for a directly created block; omitted for one made from a review. */
-            userId?: string;
-        };
-        BlogPost: {
-            author: string;
-            content: string;
-            /** @enum {string} */
-            contentFormat: "text" | "html";
-            /** Format: date-time */
-            createdAt: string;
-            excerpt: string;
-            id: string;
-            imageUrl: string;
-            /** Format: date-time */
-            publishedAt: string | null;
-            /**
-             * @description SPLIT-1070 — URL-safe permalink derived from `title` on create and then
-             *     IMMUTABLE (renaming a post must not break inbound links). Nullable because
-             *     every row that predates this column has no slug; new posts always get one.
-             */
-            slug: string | null;
-            /** @enum {string} */
-            status: "draft" | "published" | "archived";
-            tags: string[];
-            title: string;
-            /** Format: date-time */
-            updatedAt: string;
         };
         Booking: {
             /**
@@ -12737,7 +3479,7 @@ export interface components {
             bringingPets: boolean;
             cancellationPolicy: string;
             /** @enum {string|null} */
-            cancellationReason: "severe_weather" | "dates_unavailable" | "draft_abandoned_with_authorization" | null;
+            cancellationReason: "severe_weather" | "dates_unavailable" | "draft_abandoned_with_authorization" | "payment_failed" | null;
             /** Format: date-time */
             chargebackDisputedAt: string | null;
             coverageDetails: {
@@ -12769,11 +3511,11 @@ export interface components {
             insurancePolicyId: string;
             listing: components["schemas"]["Listing"];
             listingId: string;
+            manualPayRequestId: string | null;
             numberOfGuests: number | null;
             overdueNote: string | null;
             /** Format: date-time */
             overdueReportedAt: string | null;
-            /** @description fix(review) FIX-G: in-flight date-change settlement breadcrumb ({seq, deltaCents, amount, at}); non-null only during a settlement or after a crash mid-settlement (orphaned-charge suspect). */
             pendingDateChange: {
                 [key: string]: unknown;
             } | null;
@@ -12782,7 +3524,6 @@ export interface components {
              * @example 2026-06-20
              */
             policyAnchorStartDate?: string | null;
-            /** @description Server-computed itemized price breakdown (money fields are numbers inside this jsonb blob, not decimal strings). */
             priceBreakdown: {
                 [key: string]: unknown;
             } | null;
@@ -12827,7 +3568,6 @@ export interface components {
             renterNotes: string;
             riskScore: number;
             riskSignals: string[];
-            /** @description Server-priced add-ons selected at booking time. */
             selectedAddOns: Record<string, never>[] | null;
             /**
              * Format: date
@@ -12837,7 +3577,6 @@ export interface components {
             startTime: string;
             /** @enum {string} */
             status: "draft" | "pending" | "confirmed" | "cancelled" | "completed" | "rejected";
-            /** @description SPLIT-1266: snapshot of the listing's check-in/out times at booking time: { checkInTime?, checkInEndTime?, checkOutTime? } (HH:MM). Null for a non-nightly booking. */
             staySnapshot: {
                 [key: string]: unknown;
             } | null;
@@ -12846,35 +3585,26 @@ export interface components {
              * Format: decimal
              * @example 195.00
              */
+            tipAmount: string;
+            tipPercent: number | null;
+            /**
+             * Format: decimal
+             * @example 195.00
+             */
             totalPrice: string;
             unit: components["schemas"]["ListingUnit"];
             unitId: string;
             unitIds: string[] | null;
-            /** @description SPLIT-723: write-once identity snapshot of the assigned fleet unit ({unitId, label, serialNumber, vin, make, model, year}); null until a unit is assigned. */
             unitSnapshot: {
                 [key: string]: unknown;
             } | null;
-            /** @description SPLIT-1005: write-once identity snapshots of every fleet unit assigned to this booking (same shape as unitSnapshot); null until units are assigned. */
             unitSnapshots: Record<string, never>[] | null;
             /** Format: date-time */
             updatedAt: string;
-            /**
-             * @description SPLIT-912 — the vendor's PRIVATE operational note on this booking ("renter
-             *     may arrive late", "bringing own trailer", "swap to unit 3"). Written and read
-             *     only by the listing owner (or an admin); the renter must NEVER receive it.
-             *
-             *     ⚠️ `withPublicParties` destructures this OUT of its spread, so it is stripped
-             *     from every booking projection by default and re-attached only on explicitly
-             *     vendor-context reads. Do not "simplify" that back into `...rest` — the renter
-             *     dashboard and GET /bookings/:id both flow through that projection, and the
-             *     field would be in the JSON payload even where no UI renders it.
-             *
-             *     Deliberately NOT reusing `renterNotes` above: that column is renter-supplied
-             *     by intent (and currently dead — nothing writes or reads it).
-             */
             vendorNotes: string | null;
             /** @enum {string} */
             verificationStatus: "none" | "pickup_pending" | "pickup_verified" | "return_pending" | "return_verified" | "disputed";
+            waiversDeferred: boolean;
         };
         BookingAttributionDto: {
             adConsent?: boolean;
@@ -12882,10 +3612,6 @@ export interface components {
             campaign?: string;
             fbclid?: string;
             funnel?: string;
-            /**
-             * @description SPLIT-1929: ad-platform click ids and the visitor's tracking consent, for
-             *     the server-side conversion path. Optional like everything above.
-             */
             gclid?: string;
             medium?: string;
             optionId?: string;
@@ -12894,253 +3620,195 @@ export interface components {
             ttclid?: string;
         };
         BookingCoverageDetailsDto: {
-            /** @description Deductible amount (number inside jsonb). */
             deductible: number;
-            /** @description Whether liability cover is included. */
             isLiabilityIncluded: boolean;
-            /** @description Max coverage amount (number inside jsonb). */
             maxCoverage: number;
         };
         BookingRefundDto: {
             /**
              * Format: decimal
-             * @description Refunded amount BEFORE tax (DECIMAL string): what the vendor/platform split covers.
              * @example 195.00
              */
             amount: string;
             /** Format: date-time */
             createdAt: string;
-            /** @description The refund transaction id. */
+            /**
+             * Format: decimal
+             * @example 195.00
+             */
+            giftCardAmount?: string;
+            giftCardAvailableNow?: boolean;
+            giftCardSettledAtSale?: boolean;
+            giftCardVendorName?: string;
             id: string;
-            /** @description The refunded incidental charge, when `kind` is `incidental`. */
             incidentalChargeId?: string;
-            /**
-             * @description `incidental` = a refund of a post-trip charge; `rental` = every other refund on the booking.
-             * @enum {string}
-             */
-            kind: "rental" | "incidental";
-            /** @description Renter-visible free-text reason, when supplied. */
+            /** @enum {string} */
+            kind: "rental" | "incidental" | "tip";
             reason?: string;
-            /**
-             * @description Why the vendor or admin refunded. Absent on an automatic refund (cancellation, shortened dates).
-             * @enum {string}
-             */
+            /** @enum {string} */
             reasonCode?: "early_return" | "unused_days" | "service_issue" | "goodwill" | "overcharge" | "other";
-            /**
-             * @description SPLIT-1860: how an admin paid a refund Stripe could not send. Absent on any other refund, and for anyone but the guest and admins (so are creditAmount and cardAmount).
-             * @enum {string}
-             */
+            /** @enum {string} */
             settledAs?: "outside_stripe" | "splitt_credit";
             /**
              * Format: decimal
-             * @description SPLIT-1777: the sales tax returned with this refund (DECIMAL string, "0.00" when none).
              * @example 195.00
              */
             taxAmount: string;
+            /** @enum {string} */
+            tenderKind?: "card" | "splitt_credit" | "vendor_gift_card";
             /**
              * Format: decimal
-             * @description SPLIT-1777: what the renter actually got back, `amount + taxAmount` (DECIMAL string).
              * @example 195.00
              */
             totalAmount: string;
         };
         BookingResponseDto: {
-            /** @description Cancellation policy snapshotted at booking time, or null. */
             cancellationPolicy?: string | null;
-            /** @description Coverage snapshot for the selected protection plan (jsonb). */
             coverageDetails?: components["schemas"]["BookingCoverageDetailsDto"] | null;
-            /**
-             * Format: date-time
-             * @description Row creation timestamp.
-             */
+            /** Format: date-time */
             createdAt: string;
             /**
              * Format: decimal
-             * @description Security deposit amount (DECIMAL string).
              * @example 195.00
              */
             depositAmount: string;
-            /**
-             * @description Security deposit status.
-             * @enum {string}
-             */
+            /** @enum {string} */
             depositStatus: "none" | "held" | "released" | "claimed" | "expired";
-            /** @description Computed duration in hours for hourly bookings. */
             durationHours?: number | null;
             /**
              * Format: date
-             * @description Rental end date (date-only).
              * @example 2026-06-20
              */
             endDate: string;
-            /** @description End time (HH:MM) for hourly bookings; null for full-day. */
             endTime?: string | null;
-            /** @description Booking id. */
+            /** @enum {string|null} */
+            giftCardSaleState?: "paid" | "pending" | "reversed" | null;
+            giftCardSettledAtSale?: boolean;
             id: string;
-            /** @description The listing, with its owner projected to public-safe fields (SPLIT-298). Null when the listing relation is not loaded. */
             listing: components["schemas"]["Listing"] | null;
-            /** @description Listing id (FK scalar, always present). */
             listingId: string;
-            /** @description SPLIT-738: optional vendor note attached when flagging a non-return, or null. */
+            manualPayRequestId?: string | null;
             overdueNote?: string | null;
-            /**
-             * Format: date-time
-             * @description SPLIT-738: when the vendor flagged this booking as NOT RETURNED (overdue). Non-null ⇒ the booking is excluded from auto-completion and clean-deposit release until the gear is marked returned. Null otherwise.
-             */
+            /** Format: date-time */
             overdueReportedAt?: string | null;
-            /**
-             * @description SPLIT-722: payment state derived from the booking's LATEST payment transaction: 'paid' (captured), 'authorized' (manual-capture PaymentIntent held, captured at vendor accept), 'unpaid' (no usable payment: checkout never completed, or it failed/was released).
-             * @enum {string}
-             */
+            /** @enum {string} */
             paymentStatus: "paid" | "authorized" | "unpaid";
-            /**
-             * Format: date-time
-             * @description SPLIT-740: ISO instant a PENDING booking auto-cancels (createdAt + PENDING_EXPIRY_HOURS, default 72h). This is the exact deadline the daily pending-expiry sweep enforces, so the client can render a live countdown. Null for any non-PENDING booking.
-             */
+            /** Format: date-time */
             pendingExpiresAt?: string | null;
-            /** @description Server-computed itemized price breakdown (money fields are numbers inside this jsonb blob, not decimal strings). */
             priceBreakdown: {
                 [key: string]: unknown;
             } | null;
-            /**
-             * @description Selected protection plan.
-             * @enum {string}
-             */
+            /** @enum {string} */
             protectionPlan: "none" | "basic" | "standard" | "premier";
             /**
              * Format: decimal
-             * @description Protection plan premium (DECIMAL string).
              * @example 195.00
              */
             protectionPremium: string;
-            /**
-             * @description SPLIT-1005: number of physical units this booking reserves (1 for every pre-existing single-unit booking).
-             * @example 1
-             */
+            /** @example 1 */
             quantity: number;
             /**
              * Format: decimal
-             * @description Computed refund amount when cancelled (DECIMAL string).
              * @example 195.00
              */
             refundAmount?: string | null;
-            /** @description SPLIT-1670: the booking's refunds and adjustments ("Refunds & adjustments"), oldest first: every COMPLETED refund of the rental, an extension or a post-trip charge. Present on the DETAIL read (GET /bookings/:id and the mutations that return it) only; absent from the list endpoints. */
             refunds?: components["schemas"]["BookingRefundDto"][];
-            /** @description The renter, projected to public-safe fields. Null when the renter relation is not loaded (e.g. the renter-owned my-bookings view). */
             renter: components["schemas"]["PublicBookingUserDto"] | null;
-            /**
-             * @description SPLIT-360: the renter's boater-license status on the vendor booking views ('VERIFIED' | 'PENDING_REVIEW' | 'EXPIRED' | 'NONE'). Present only for bookings on a license-requiring (watercraft) listing in the vendor list views; absent on the renter my-bookings view.
-             * @enum {string}
-             */
+            /** @enum {string} */
             renterBoaterLicenseStatus?: "VERIFIED" | "PENDING_REVIEW" | "EXPIRED" | "NONE";
-            /** @description SPLIT-1460: renter context for a VENDOR-context read (absent on renter-facing reads). Carries NO contact values. Those come from GET /bookings/:id/renter-contact, which audits every call. */
             renterCard?: components["schemas"]["RenterCardDto"] | null;
-            /** @description Renter user id (FK scalar, always present). */
             renterId: string;
-            /** @description Free-text notes from the renter to the vendor, or null. */
             renterNotes?: string | null;
-            /** @description Server-priced add-ons selected at booking time. */
             selectedAddOns: Record<string, never>[] | null;
             /**
              * Format: date
-             * @description Rental start date (date-only).
              * @example 2026-06-20
              */
             startDate: string;
-            /** @description Start time (HH:MM) for hourly bookings; null for full-day. */
             startTime?: string | null;
-            /**
-             * @description Booking lifecycle status.
-             * @enum {string}
-             */
+            /** @enum {string} */
             status: "draft" | "pending" | "confirmed" | "cancelled" | "completed" | "rejected";
             /**
              * Format: decimal
-             * @description SPLIT-724: sales/rental tax Stripe computed at checkout (DECIMAL string), read from the LATEST payment transaction. Null unless Stripe Tax was enabled when the session was created, so it is null for every pre-seam / flag-off booking (the receipt renders no tax line); a zero-tax jurisdiction under the flag serializes "0.00".
              * @example 195.00
              */
             taxAmount?: string | null;
             /**
              * Format: decimal
-             * @description Total charged price (DECIMAL string).
+             * @example 195.00
+             */
+            tipAmount: string;
+            /** @enum {number|null} */
+            tipPercent: 10 | 15 | 20 | null;
+            tipping?: components["schemas"]["BookingTippingDto"];
+            /**
+             * Format: decimal
              * @example 195.00
              */
             totalPrice: string;
-            /** @description SPLIT-176/217: the assigned fleet unit, present only on the vendor booking views (which load the `unit` relation). Absent on the renter my-bookings view. */
             unit?: components["schemas"]["ListingUnit"] | null;
-            /** @description Assigned fleet unit id (multi-unit listings), or null. */
             unitId?: string | null;
-            /** @description SPLIT-1005: every fleet unit id assigned to this booking (multi-unit quantity support). unitId always mirrors unitIds[0]. Null until units are assigned. */
             unitIds?: string[] | null;
-            /** @description SPLIT-723: write-once identity snapshot of the assigned unit ({unitId, label, serialNumber, vin, make, model, year}), frozen at assignment time. Null until a unit is assigned. */
             unitSnapshot: {
                 [key: string]: unknown;
             } | null;
-            /** @description SPLIT-1005: write-once identity snapshots of every assigned fleet unit (same shape as unitSnapshot). unitSnapshot always mirrors unitSnapshots[0]. Null until units are assigned. */
             unitSnapshots: Record<string, never>[] | null;
-            /**
-             * Format: date-time
-             * @description Row last-update timestamp.
-             */
+            /** Format: date-time */
             updatedAt: string;
-            /** @description SPLIT-419: the listing owner's public identity, surfaced at the booking top level. Null when the listing owner relation is not loaded. */
             vendor: components["schemas"]["PublicOwnerDto"] | null;
-            /** @description SPLIT-419: the vendor display name (store name, falling back to the owner's full name). Null when the owner relation is not loaded. */
             vendorName?: string | null;
-            /** @description SPLIT-912: the vendor's PRIVATE operational note on this booking. Present ONLY on vendor-context reads (the listing owner or an admin: GET /bookings/for-my-listings, GET /bookings/:id as the owner, and the PATCH /bookings/:id/vendor-notes response). The key is ABSENT entirely from any renter-facing payload; it is stripped in the projection, not merely hidden by the client. */
             vendorNotes?: string | null;
-            /**
-             * @description SPLIT-1774: the VENDOR's share of the booking's payment (the latest PAYMENT transaction `vendorPayout`: commission and the protection premium already taken out; tax never included). Present on the vendor booking list (GET /bookings/for-my-listings, /bookings/vendor-bookings) only; null before checkout. A JSON number (server-coerced DECIMAL).
-             * @example 396
-             */
+            /** @example 396 */
             vendorPayout?: number | null;
-            /**
-             * @description Pickup/return verification state.
-             * @enum {string}
-             */
+            /** @enum {string} */
             verificationStatus: "none" | "pickup_pending" | "pickup_verified" | "return_pending" | "return_verified" | "disputed";
+            waiversDeferred?: boolean;
+            waiversPending?: boolean;
         };
         BookingStatusHistory: {
-            /** @description The user who caused the transition; null for a system/automated change. */
             actorId: string | null;
-            /** @description The actor's role at transition time (renter/vendor/admin/system). */
             actorRole: string | null;
             /** Format: date-time */
             createdAt: string;
             entityId: string;
-            /** @description 'booking' (rental) — future: 'service_booking' | 'experience_booking'. */
             entityType: string;
-            /** @description Null for the initial creation row (there is no prior status). */
             fromStatus: string | null;
             id: string;
             reason: string | null;
             toStatus: string;
         };
         BookingStatusHistoryResponseDto: {
-            /** @description The user who caused the transition; null if system/automated. */
             actorId?: string | null;
-            /** @description The actor's role at transition time, or null. */
             actorRole?: string | null;
-            /**
-             * Format: date-time
-             * @description When the transition was recorded.
-             */
+            /** Format: date-time */
             createdAt: string;
-            /** @description The booking id this transition belongs to. */
             entityId: string;
-            /**
-             * @description The booking flow ('booking' for rentals).
-             * @example booking
-             */
+            /** @example booking */
             entityType: string;
-            /** @description Prior status; null for the initial creation row. */
             fromStatus?: string | null;
-            /** @description History row id. */
             id: string;
-            /** @description Optional reason for the transition. */
             reason?: string | null;
-            /** @description New status after the transition. */
             toStatus: string;
+        };
+        BookingTippingDto: {
+            /** @example 200 */
+            base: number;
+            /** @example true */
+            enabled: boolean;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @example 200 */
+            maxAmount: number;
+            /** @example 1 */
+            minAmount: number;
+            /**
+             * @example [
+             *       10,
+             *       15,
+             *       20
+             *     ]
+             */
+            presets: number[];
         };
         BookingVerification: {
             batteryPct: number;
@@ -13182,45 +3850,22 @@ export interface components {
             verifiedById: string;
         };
         BrowseGeoDto: {
-            /**
-             * @description Geocoded place label; null when the client sent coordinates.
-             * @example Minneapolis, Minnesota
-             */
+            /** @example Minneapolis, Minnesota */
             label: string | null;
             /** @example 44.97997 */
             lat: number;
             /** @example -93.26384 */
             lng: number;
-            /**
-             * @description Radius in km.
-             * @example 40
-             */
+            /** @example 40 */
             radiusKm: number;
             /** @enum {string} */
             source: "client" | "geocoded";
         };
-        Buffer: Record<string, never>;
         BulkCreateUnitsDto: {
-            /**
-             * @description Number of units to create.
-             * @example 5
-             */
+            /** @example 5 */
             count: number;
-            /**
-             * @description Label prefix: units are labeled '<label> N'. Defaults to 'Unit'.
-             * @example Kayak
-             */
+            /** @example Kayak */
             label?: string;
-        };
-        BulkPriceAdjustDto: {
-            listingIds: string[];
-            /** @enum {string} */
-            mode: "set" | "percent";
-            /**
-             * @description For `set`: the new absolute price (negatives rejected in the service).
-             *      For `percent`: the +/- percentage delta (e.g. -10 = 10% off).
-             */
-            value: number;
         };
         BulkStatusDto: {
             listingIds: string[];
@@ -13228,41 +3873,18 @@ export interface components {
             status: "draft" | "available" | "unavailable" | "rented" | "archived";
         };
         CalendarFeed: {
-            /**
-             * @description SPLIT-1390 — set when the feed was disabled by the auto-disable rule
-             *     rather than by the vendor. Distinguishes "Splitt gave up on this" from
-             *     "the vendor switched it off", which the feed view needs in order to offer
-             *     the right recovery action.
-             */
             autoDisabled: boolean;
             consecutiveFailures: number;
             /** Format: date-time */
             createdAt: string;
-            /**
-             * Format: date-time
-             * @description SPLIT-1390 — when the CURRENT run of consecutive failures began.
-             *
-             *     The auto-disable used to be a pure count: five consecutive failures set
-             *     `isEnabled = false` PERMANENTLY and success never restored it. On the
-             *     15-minute lane that is 75 minutes from first failure to a dead feed, and
-             *     the vendor-facing UI told them that syncing again re-enables it, which was
-             *     false: delete-and-re-add was the only way back onto the schedule.
-             *
-             *     A time-based threshold is the right shape because what matters is "this
-             *     feed has been broken for a long time", not "it failed N times" (N is
-             *     whatever the cron cadence happens to be). Reset on success.
-             */
+            /** Format: date-time */
             failingSince: string | null;
             id: string;
             isEnabled: boolean;
             label: string | null;
             lastSyncError: string | null;
-            /**
-             * @description Stored as varchar, values from {@link CalendarFeedSyncStatus} — see class doc.
-             * @enum {string|null}
-             */
+            /** @enum {string|null} */
             lastSyncStatus: "success" | "failed" | null;
-            /** @description What the last successful sync did: importedCount, removedCount, updatedCount, activeHolds, skipped (by reason), truncated. */
             lastSyncSummary: {
                 [key: string]: unknown;
             } | null;
@@ -13270,192 +3892,35 @@ export interface components {
             lastSyncedAt: string | null;
             listing: components["schemas"]["Listing"];
             listingId: string;
-            /**
-             * Format: date-time
-             * @description SPLIT-1390 — backoff gate: the cron skips this feed until now is past
-             *     this instant. Lets a flapping feed stay ENABLED (so it recovers on its
-             *     own) without being retried every 15 minutes forever.
-             */
+            /** Format: date-time */
             nextAttemptAt: string | null;
-            /**
-             * @description SPLIT-1400 — import ALL-DAY events the publisher marked "Free"
-             *     (`TRANSP:TRANSPARENT`) as holds.
-             *
-             *     Google Calendar creates every hand-made all-day event as Free by default,
-             *     so a vendor who blocked a day by hand in Google was skipped silently while
-             *     the feed showed "Synced". Defaults ON: over-blocking a day the vendor did
-             *     not mean as a booking is loud (it shows on their Splitt calendar with the
-             *     event's own title and can be suppressed or switched off here), while the
-             *     alternative is a double booking nobody sees coming. Timed Free events are
-             *     still skipped regardless: timed events default to Busy, so "Free" on one
-             *     is an explicit statement.
-             */
             treatFreeAllDayAsBusy: boolean;
-            /**
-             * @description SPLIT-1392 — how many UNITS of the listing one hold from THIS feed
-             *     consumes.
-             *
-             *     ⚠️ NULL (the default, and every pre-existing row) preserves today's
-             *     behaviour EXACTLY: an imported hold closes the listing outright, ignoring
-             *     capacity. That is correct for a single-item listing and for a feed that
-             *     mirrors the whole listing.
-             *
-             *     A vendor with a FLEET on one listing sets this to the number of units the
-             *     external system actually books per event (usually 1), and a hold then
-             *     consumes that much capacity instead of shutting the listing down. iCal has
-             *     no quantity property, so this cannot be inferred from the feed and has to
-             *     be a setting.
-             */
             unitsPerHold: number | null;
             /** Format: date-time */
             updatedAt: string;
             url: string;
         };
-        CalloutDto: {
-            label: string;
-            x: number;
-            y: number;
-        };
-        Campaign: {
-            /** Format: date-time */
-            createdAt: string;
-            /**
-             * @description SPLIT-656 — a CRM seasonal marketing template key (one of the 9
-             *     `MARKETING_*` designs; see `SeasonalTemplateKey`). Mutually exclusive with
-             *     `templateId`: a campaign either renders a backend DB template (`templateId`)
-             *     or a CRM seasonal template (`crmTemplateKey`). Nullable, so every existing
-             *     DB-template campaign is unaffected.
-             */
-            crmTemplateKey?: string | null;
-            /** Format: date-time */
-            endsAt: string;
-            id: string;
-            /** Format: date-time */
-            lastSentAt: string;
-            name: string;
-            recipientCount: number;
-            schedule: {
-                afterHours?: number;
-                cronExpression?: string;
-                /** Format: date-time */
-                sendAt?: string;
-            };
-            segmentCriteria: {
-                engagementLevel?: string;
-                excludeUserIds?: string[];
-                hasAbandonedCart?: boolean;
-                hasBookings?: boolean;
-                hasStripeAccount?: boolean;
-                homeRegion?: string;
-                isVerified?: boolean;
-                lastActiveBefore?: number;
-                lastActiveWithinDays?: number;
-                lifecycleStage?: string;
-                maxBookings?: number;
-                maxTotalSpent?: number;
-                minBookings?: number;
-                minTotalSpent?: number;
-                minTrustScore?: number;
-                plannedTripWindow: {
-                    fromDays?: number;
-                    toDays?: number;
-                };
-                recipientEmails?: string[];
-                registeredBeforeDays?: number;
-                registeredWithinDays?: number;
-                role?: string;
-                roles?: string[];
-                topActivity?: string;
-                topCategory?: string;
-                viewedListingWithinDays?: number;
-            };
-            /** Format: date-time */
-            startsAt: string;
-            stats: {
-                bounced: number;
-                clicked: number;
-                converted: number;
-                opened: number;
-                sent: number;
-            };
-            /** @enum {string} */
-            status: "draft" | "scheduled" | "active" | "paused" | "completed";
-            template: components["schemas"]["EmailTemplate"];
-            templateId: string;
-            /** @enum {string} */
-            type: "abandoned_cart" | "price_alert" | "newsletter" | "promotional" | "welcome_back" | "re_engagement";
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        CampaignScheduleDto: {
-            afterHours?: number;
-            cronExpression?: string;
-            /** Format: date-time */
-            sendAt?: string;
-        };
-        CampaignSegmentCriteriaDto: {
-            engagementLevel?: string;
-            excludeUserIds?: string[];
-            hasAbandonedCart?: boolean;
-            hasBookings?: boolean;
-            hasStripeAccount?: boolean;
-            homeRegion?: string;
-            isVerified?: boolean;
-            lastActiveBefore?: number;
-            lastActiveWithinDays?: number;
-            lifecycleStage?: string;
-            maxBookings?: number;
-            maxTotalSpent?: number;
-            minBookings?: number;
-            minTotalSpent?: number;
-            minTrustScore?: number;
-            plannedTripWindow?: components["schemas"]["PlannedTripWindowDto"];
-            /**
-             * @description SPLIT-1933: explicit recipient list. When non-empty the audience is EXACTLY
-             *     the eligible members of this list and every other criterion is ignored. An
-             *     address with no marketing opt-in on record is never mailed.
-             */
-            recipientEmails?: string[];
-            registeredBeforeDays?: number;
-            registeredWithinDays?: number;
-            role?: string;
-            roles?: string[];
-            topActivity?: string;
-            topCategory?: string;
-            viewedListingWithinDays?: number;
+        CancelExperienceBookingDto: {
+            reason?: string;
         };
         CancellationPreviewDto: {
-            /** @description The refund the renter TRULY receives if they cancel now: equals `policyRefundAmount` when captured, else 0 (an authorized hold is released; an unpaid booking was never charged). */
             actualRefundAmount: number;
-            /** @description SPLIT-1777: the sales tax that comes back with `actualRefundAmount` (which is pre-tax): the same tax portion the real refund folds in. */
             actualRefundTax: number;
-            /** @description SPLIT-1777: what the renter actually gets back if they cancel now, tax included: `actualRefundAmount + actualRefundTax`. */
             actualRefundTotal: number;
-            /** @description When `cancellable` is false: the same `code` and `message` the cancel 409 returns (BOOKING_ALREADY_STARTED, BOOKING_ALREADY_PICKED_UP or BOOKING_OVERDUE_FLAGGED). */
             blockedReason?: Record<string, never> | null;
-            /** @description The booking this preview is for. */
             bookingId: string;
-            /** @description False when the renter's own cancel would be refused right now (the rental has started, been picked up, or is flagged not returned). */
             cancellable: boolean;
-            /** @description The cancellation policy that governs the refund (snapshotted on the booking, falling back to the listing's current policy). Null when neither is set. */
             cancellationPolicy?: string | null;
-            /**
-             * @description ISO-4217 currency code (always USD in the current market).
-             * @example USD
-             */
+            /** @example USD */
             currency: string;
-            /** @description True when the policy yields a 100% refund (the free-cancellation window). */
             isFullRefund: boolean;
-            /**
-             * @description The booking's payment state, which determines the ACTUAL refund: 'paid' (captured → refund = the policy amount), 'authorized' (manual-capture hold, never charged → the hold is released, actual refund 0), 'unpaid' (no usable payment → actual refund 0).
-             * @enum {string}
-             */
+            /** @enum {string} */
             paymentState: "paid" | "authorized" | "unpaid";
-            /** @description The policy-computed refund in dollars (for the transparency explainer). This is what a captured booking is actually refunded; see `actualRefundAmount` for the payment-state-aware truth. */
             policyRefundAmount: number;
-            /** @description The cancellation-policy refund fraction (0, 0.5 or 1) for the current time vs the rental start. */
             policyRefundFraction: number;
-            /** @description The booking total (2dp number), for context in the UI. */
+            refundBreakdown: {
+                [key: string]: unknown;
+            } | null;
             totalPrice: number;
         };
         CareGuideDto: {
@@ -13468,77 +3933,27 @@ export interface components {
             instructions: string[];
             title: string;
         };
-        ChangeGiftCardRecipientDto: {
-            /**
-             * Format: email
-             * @example alex@example.com
-             */
-            recipientEmail: string;
-            /**
-             * @description The recipient's name for the email. Omit it to keep the current one; an empty string removes it.
-             * @example Alex
-             */
-            recipientName?: string;
-        };
         ClaimEvidence: {
-            /** @description Optional link to a return/pickup booking-verification photo set. */
             bookingVerificationId: string | null;
             claim: components["schemas"]["DamageClaim"];
             claimId: string;
             /** Format: date-time */
             createdAt: string;
-            /** @description URL of the uploaded file (null for a `statement`-only attachment). */
             fileUrl: string | null;
-            /**
-             * @description SPLIT-1881: projected on read (`GET /claims/:id`) when the evidence row has
-             *     a stored file (`fileUrl` in DB), even when `fileUrl` is stripped to `null`
-             *     because the file lives in the private store and is fetched via the
-             *     authenticated bytes route (`GET /claims/:id/evidence/:index`).
-             */
             hasFile?: boolean;
             id: string;
-            /**
-             * @description Admin-only internal note. NEVER leaks into a renter/vendor party view —
-             *     filtered out by the service's party projections. Only the admin may set it.
-             */
             internalOnly: boolean;
-            /** @description Free-text note / caption. */
             text: string | null;
             /** @enum {string} */
             type: "photo" | "receipt_pdf" | "statement";
             uploadedBy: string;
             uploader: components["schemas"]["User"];
         };
-        ClaimGiftCardDto: {
-            /**
-             * @description The gift card code from the email.
-             * @example SPLT-XXXXX-XXXXX-XXXXX-XXXXX-X
-             */
-            code: string;
-        };
-        CloseDisputeDto: {
-            disputeId: string;
-            /** @enum {string} */
-            outcome: "lost" | "won";
-        };
         CompleteVendorProfileDto: {
             businessAddress: string;
             businessPhone: string;
             storeDescription: string;
             storeName: string;
-        };
-        Connection: {
-            /** Format: date-time */
-            createdAt: string;
-            id: string;
-            recipient: components["schemas"]["User"];
-            recipientId: string;
-            requester: components["schemas"]["User"];
-            requesterId: string;
-            /** @enum {string} */
-            status: "pending" | "accepted" | "blocked";
-            /** Format: date-time */
-            updatedAt: string;
         };
         Conversation: {
             bookingId: string | null;
@@ -13559,31 +3974,14 @@ export interface components {
             reason?: string;
             startDate: string;
         };
-        CreateBlogPostDto: {
-            author?: string;
-            content: string;
-            /** @enum {string} */
-            contentFormat?: "text" | "html";
-            excerpt?: string;
-            /** Format: uri */
-            imageUrl?: string;
-            /** @enum {string} */
-            status?: "draft" | "published" | "archived";
-            tags?: string[];
-            title: string;
-        };
         CreateBookingDto: {
             applyReward?: boolean;
-            /**
-             * @description SPLIT-1575 — where the booking came from (the Google Things to do landing
-             *     parameters). Optional; recorded best-effort in `booking_attribution` after
-             *     the booking exists and never read by pricing, availability or payment.
-             */
             attribution?: components["schemas"]["BookingAttributionDto"];
             bringingPets?: boolean;
             deliveryRequested?: boolean;
             endDate: string;
             endTime?: string;
+            expectedSalePercent?: number;
             /** Format: uuid */
             listingId: string;
             numberOfGuests?: number;
@@ -13591,26 +3989,6 @@ export interface components {
             /** @enum {string} */
             protectionPlan?: "none" | "basic" | "standard" | "premier";
             quantity?: number;
-            /**
-             * @description SPLIT-1466 — the renter's own note to the vendor ("gate code is 4821",
-             *     "arriving around 9am with two kids").
-             *
-             *     The `booking.renterNotes` COLUMN and the vendor-side renderers shipped in
-             *     SPLIT-1464, but no DTO ever accepted the field, so `POST /bookings` 400'd
-             *     on it and the only way a note could exist was direct SQL. The vendor was
-             *     shown a labelled surface that could never be anything but empty.
-             *
-             *     Bounded at 500 characters: long enough for pickup logistics, short enough
-             *     that it cannot be used as free storage or to bury a vendor's booking card.
-             *     The column is `text`, so the cap is a product decision enforced here.
-             *
-             *     SAFE TO RENDER, and deliberately NOT safe to email. React escapes it on the
-             *     web and Compose cannot interpret markup, so the rendered surfaces are inert
-             *     (verified with an `<img onerror>` payload during SPLIT-1460 validation).
-             *     It must NOT be interpolated into any transactional email: renter-authored
-             *     text in DKIM-signed mail is the SPLIT-1189 / SPLIT-1374 injection class.
-             *     Vendor mail stays name-only and links to the booking.
-             */
             renterNotes?: string;
             selectedAddOns?: components["schemas"]["SelectedAddOnDto"][];
             startDate: string;
@@ -13619,91 +3997,28 @@ export interface components {
         };
         CreateCalendarFeedDto: {
             label?: string;
-            /**
-             * @description SPLIT-1400 — import all-day events the publisher marked "Free" as holds.
-             *     Omitted = the entity default (ON). See `CalendarFeed.treatFreeAllDayAsBusy`.
-             */
             treatFreeAllDayAsBusy?: boolean;
-            /**
-             * @description SPLIT-1392 — how many UNITS of the listing one hold from this feed
-             *     consumes. Omitted (the default) preserves today's behaviour exactly: a hold
-             *     CLOSES the listing, ignoring capacity. Only a vendor running a fleet on one
-             *     listing needs to set it. iCal carries no quantity property, so this cannot
-             *     be inferred from the feed.
-             */
             unitsPerHold?: number;
             /** Format: uri */
             url: string;
-        };
-        CreateCampaignDto: {
-            /**
-             * @description SPLIT-656 — select one of the 9 CRM seasonal marketing templates for a bulk
-             *     campaign. `@IsEnum(SeasonalTemplateKey)` is the allowlist: only the exact
-             *     `MARKETING_*` keys the CRM compiler understands pass validation; anything
-             *     else is a 400 (never a 500 at the DB — Gotcha #1). Mutually exclusive with
-             *     `templateId` (enforced in the service).
-             * @enum {string}
-             */
-            crmTemplateKey?: "MARKETING_APRIL_SPRING" | "MARKETING_MAY_MEMORIAL_DAY" | "MARKETING_JUNE_SUMMER" | "MARKETING_JULY_PEAK_SUMMER" | "MARKETING_AUGUST_LATE_ADVENTURE" | "MARKETING_SEPTEMBER_FALL" | "MARKETING_OCTOBER_AUTUMN" | "MARKETING_NOVEMBER_SKI_PREP" | "MARKETING_DECEMBER_HOLIDAY";
-            /** Format: date-time */
-            endsAt?: string;
-            name: string;
-            schedule?: components["schemas"]["CampaignScheduleDto"];
-            segmentCriteria?: components["schemas"]["CampaignSegmentCriteriaDto"];
-            /** Format: date-time */
-            startsAt?: string;
-            /** Format: uuid */
-            templateId?: string;
-            /** @enum {string} */
-            type: "abandoned_cart" | "price_alert" | "newsletter" | "promotional" | "welcome_back" | "re_engagement";
-        };
-        CreateCategoryDto: {
-            description?: string;
-            icon?: string;
-            image?: string;
-            isActive?: boolean;
-            name: string;
-            slug: string;
-            sortOrder?: number;
         };
         CreateCheckoutSessionDto: {
             /** Format: uuid */
             bookingId: string;
             /** Format: uri */
             cancelUrl?: string;
-            /** @description Splitt Credit to apply, in dollars (2 decimals at most). The response says what applied. */
             creditAmount?: number;
-            /** @description The code from POST /credit/step-up; required to apply more than $500 of Splitt Credit. */
             stepUpCode?: string;
             /** Format: uri */
             successUrl?: string;
+            vendorCreditAmount?: number;
         };
         CreateClaimDto: {
-            /**
-             * Format: uuid
-             * @description The booking the claim is filed against.
-             */
+            /** Format: uuid */
             bookingId: string;
-            /** @description Amount claimed against the deposit (USD). */
             claimedAmount: number;
-            /** @description Description of the damage. */
             description: string;
             evidence?: components["schemas"]["EvidenceItemDto"][];
-        };
-        CreateContactMessageDto: {
-            /** Format: email */
-            email: string;
-            message: string;
-            name: string;
-            subject?: string;
-            /**
-             * @description Honeypot (SPLIT-427) — a hidden field no human fills in. A non-empty value
-             *     means a bot; the controller silently 200-drops the submission so the table
-             *     is never written. Must be whitelisted here or forbidNonWhitelisted would
-             *     400 it (revealing the trap) instead of letting us drop it quietly. Mirrors
-             *     the vendor-onboarding/apply honeypot.
-             */
-            website?: string;
         };
         CreateConversationDto: {
             /** Format: uuid */
@@ -13713,44 +4028,13 @@ export interface components {
             /** Format: uuid */
             participantId: string;
         };
-        CreateCreditAdjustmentDto: {
-            /**
-             * Format: uuid
-             * @description The account holder (a user id).
-             */
-            accountUserId: string;
-            /**
-             * @description Signed dollars, two decimals at most, never zero.
-             * @example -12.5
-             */
-            amount: number;
-            /** @example Goodwill for the cancelled trip (ticket 4821). */
-            reason: string;
-            /**
-             * Format: uuid
-             * @description One fresh uuid per click: a repeat of it does nothing.
-             */
-            requestId: string;
-        };
         CreateDisputeDto: {
-            /** @description The ID of the booking being disputed */
             bookingId: string;
-            /** @description List of URLs containing evidence (photos/docs) */
             evidenceUrls?: string[];
-            /** @description The reason for the dispute */
             reason: string;
-        };
-        CreateEWaiverDto: {
-            categories?: string[] | null;
-            content: string;
-            description?: string;
-            minAge?: number | null;
-            name: string;
-            /** @enum {string} */
-            requiredFor?: "renter" | "vendor" | "all";
         };
         CreateExperienceBookingDto: {
-            /** @description SPLIT-1575 — landing-page attribution; see CreateBookingDto.attribution. */
+            applyReward?: boolean;
             attribution?: components["schemas"]["BookingAttributionDto"];
             /** Format: uuid */
             experienceId: string;
@@ -13764,15 +4048,15 @@ export interface components {
         CreateExperienceCheckoutSessionDto: {
             /** Format: uri */
             cancelUrl?: string;
-            /** @description Splitt Credit to apply, in dollars (2 decimals at most). The response says what applied. */
             creditAmount?: number;
-            /** @description The code from POST /credit/step-up; required to apply more than $500 of Splitt Credit. */
             stepUpCode?: string;
             /** Format: uri */
             successUrl?: string;
+            vendorCreditAmount?: number;
         };
         CreateExperienceForHostDto: {
-            cancellationPolicy?: string;
+            /** @enum {string} */
+            cancellationPolicy?: "flexible" | "flexible_72h" | "moderate" | "strict" | "non_refundable";
             /** @enum {string} */
             category?: "tours" | "stays" | "food" | "outdoor" | "arts" | "fitness" | "wellness" | "music" | "sports" | "workshop" | "photography" | "other";
             /** Format: uri */
@@ -13780,20 +4064,10 @@ export interface components {
             description: string;
             duration: number;
             durationUnit: string;
-            /**
-             * @description SPLIT-1214 — the whole-booking price. `Min(0.01)`, not `Min(0)`: a flat
-             *     rate of $0 is not a free package, it is an unset one, and the mode's whole
-             *     point is that this number is the ONLY thing charged. `IsOptional` here
-             *     because a partial update may leave the stored price untouched; the service
-             *     400s a package whose merged state has no positive total.
-             */
             flatRatePrice?: number;
             /** @enum {string} */
             guidanceType?: "self_guided" | "staff_guided";
-            /**
-             * Format: uuid
-             * @description Create on behalf of this vendor (curators only). Omit to create as yourself.
-             */
+            /** Format: uuid */
             hostId?: string;
             imageFocalPoints?: components["schemas"]["FocalPointDto"][];
             imageUrls?: string[];
@@ -13804,20 +4078,8 @@ export interface components {
             meetingPoint?: string;
             minGuests?: number;
             pricePerChild?: number;
-            /**
-             * @description SPLIT-1847: OPTIONAL. Packages are priced as one total for the whole
-             *     booking (`flatRatePrice`), so no vendor is asked for a per-head rate. Still
-             *     accepted (and stored) so an older client that sends it is not rejected by
-             *     `forbidNonWhitelisted`; the service defaults an absent value to 0 because
-             *     the column is NOT NULL.
-             */
             pricePerPerson?: number;
-            /**
-             * @description SPLIT-1214/1840: 'flat_rate' is the only mode a package may be written in
-             *     (self-guided or staff-guided); omit it and the service applies it. An
-             *     explicit 'per_person' is refused with a 400 by the service.
-             * @enum {string}
-             */
+            /** @enum {string} */
             pricingMode?: "per_person" | "flat_rate";
             /** @deprecated */
             privateGroupPrice?: number;
@@ -13827,64 +4089,6 @@ export interface components {
             videoUrls?: string[];
             whatToBring?: string[];
             whatsIncluded?: string[];
-        };
-        CreateExperienceOnBehalfDto: {
-            cancellationPolicy?: string;
-            /** @enum {string} */
-            category?: "tours" | "stays" | "food" | "outdoor" | "arts" | "fitness" | "wellness" | "music" | "sports" | "workshop" | "photography" | "other";
-            /** Format: uri */
-            coverImage?: string;
-            description: string;
-            duration: number;
-            durationUnit: string;
-            /**
-             * @description SPLIT-1214 — the whole-booking price. `Min(0.01)`, not `Min(0)`: a flat
-             *     rate of $0 is not a free package, it is an unset one, and the mode's whole
-             *     point is that this number is the ONLY thing charged. `IsOptional` here
-             *     because a partial update may leave the stored price untouched; the service
-             *     400s a package whose merged state has no positive total.
-             */
-            flatRatePrice?: number;
-            /** @enum {string} */
-            guidanceType?: "self_guided" | "staff_guided";
-            /** Format: uuid */
-            hostId: string;
-            imageFocalPoints?: components["schemas"]["FocalPointDto"][];
-            imageUrls?: string[];
-            latitude?: number;
-            location?: string;
-            longitude?: number;
-            maxGuests?: number;
-            meetingPoint?: string;
-            minGuests?: number;
-            pricePerChild?: number;
-            /**
-             * @description SPLIT-1847: OPTIONAL. Packages are priced as one total for the whole
-             *     booking (`flatRatePrice`), so no vendor is asked for a per-head rate. Still
-             *     accepted (and stored) so an older client that sends it is not rejected by
-             *     `forbidNonWhitelisted`; the service defaults an absent value to 0 because
-             *     the column is NOT NULL.
-             */
-            pricePerPerson?: number;
-            /**
-             * @description SPLIT-1214/1840: 'flat_rate' is the only mode a package may be written in
-             *     (self-guided or staff-guided); omit it and the service applies it. An
-             *     explicit 'per_person' is refused with a 400 by the service.
-             * @enum {string}
-             */
-            pricingMode?: "per_person" | "flat_rate";
-            /** @deprecated */
-            privateGroupPrice?: number;
-            requirements?: string;
-            shortDescription?: string;
-            title: string;
-            videoUrls?: string[];
-            whatToBring?: string[];
-            whatsIncluded?: string[];
-        };
-        CreateExperienceReviewDto: {
-            comment?: string;
-            rating: number;
         };
         CreateExperienceScheduleDto: {
             /** Format: uuid */
@@ -13896,74 +4100,17 @@ export interface components {
             spotsTotal?: number;
             startTime: string;
         };
-        CreateGearModelDto: {
-            aliases?: string[];
-            /** @enum {string} */
-            category: "E-Bikes" | "Biking" | "Camping" | "RV" | "Hiking" | "Water Sports" | "Winter Sports" | "Snow Sports" | "Climbing" | "Surfing" | "Fishing" | "Golf" | "Kayaking" | "Skiing" | "Tennis" | "Boating" | "ATVs" | "Photography" | "Electronics" | "Cabins" | "Campsites" | "RV Sites" | "Glamping" | "Other";
-            make: string;
-            /** Format: uri */
-            manufacturerUrl?: string;
-            model: string;
-            /** @description Boats: the engine, e.g. "Yamaha F150 outboard". */
-            variant?: string;
-            yearFrom?: number;
-            yearTo?: number;
-        };
-        CreateGiftCardOrderDto: {
-            /**
-             * @description Face value in whole US dollars ($10 to $1,000 by default).
-             * @example 50
-             */
-            amount: number;
-            /**
-             * @description SPLIT-1868: the purchaser state (two letters), an early hint only. When it is on the blocked list the order is refused with GIFT_CARD_STATE_BLOCKED; the billing state Stripe collects is checked again when the payment lands, whatever is sent here.
-             * @example MN
-             */
-            billingState?: string;
-            /**
-             * @description When to email the recipient (UTC). Omit to send now; at most 365 days ahead.
-             * @example 2026-11-05T15:00:00.000Z
-             */
-            deliverAt?: string;
-            /** @example Happy birthday! Go rent something fun. */
-            message?: string;
-            /**
-             * Format: email
-             * @example alex@example.com
-             */
-            recipientEmail: string;
-            /** @example Alex */
-            recipientName?: string;
-            /** @example Jamie */
-            senderName: string;
-            /**
-             * @description SPLIT-1877: the purchaser IANA time zone, used only to print the scheduled delivery time on the receipt in their own time. An unknown value is dropped, never an error.
-             * @example America/Chicago
-             */
-            timeZone?: string;
-        };
         CreateIncidentalChargeDto: {
-            /** @description Amount requested from the renter (USD, > 0). The REAL ceiling is booking-relative and enforced server-side in fileCharge (SPLIT-1191). This 1,000,000 bound is only a fail-fast sanity check. */
             amount: number;
-            /**
-             * Format: uuid
-             * @description The booking the charge is filed against.
-             */
+            /** Format: uuid */
             bookingId: string;
-            /** @description Itemized renter-facing explanation of the charge. May be omitted or blank ONLY when `lineItems` is sent: the server then generates it from the lines (SPLIT-1670). */
             description?: string;
-            /** @description Renter-visible photos/receipts (required for DAMAGE). */
             evidence?: components["schemas"]["EvidenceItemDto"][];
-            /** @description SPLIT-1670: itemised lines. `amount` must equal the sum of the lines (each recomputed server-side as round2(quantity x unitRate)). */
             lineItems?: components["schemas"]["IncidentalLineItemDto"][];
-            /**
-             * @description Charge category.
-             * @enum {string}
-             */
+            /** @enum {string} */
             type: "damage" | "fuel" | "cleaning" | "late_return" | "mileage" | "generator_hours" | "other";
         };
         CreateInsurancePolicyDto: {
-            /** @description Aggregate coverage limit (USD). Optional. */
             aggregateLimit?: number;
             carrier: string;
             /** @enum {string} */
@@ -13980,26 +4127,8 @@ export interface components {
              * @example 2027-01-01
              */
             expiryDate: string;
-            /** @description Per-occurrence coverage limit (USD). */
             perOccurrenceLimit: number;
             policyNumber: string;
-        };
-        CreateItemizedTaxExportDto: {
-            from?: string;
-            to?: string;
-        };
-        CreateLeadDto: {
-            /**
-             * @description SPLIT-1929: where the subscriber came from and their tracking consent.
-             *     Stored against the lead on capture; the Lead conversion is only reported
-             *     once the lead CONFIRMS its subscription (double opt-in).
-             */
-            attribution?: components["schemas"]["MarketingAttributionDto"];
-            /** Format: email */
-            email: string;
-            interests?: string;
-            source?: string;
-            website?: string;
         };
         CreateListingDto: {
             addOns?: components["schemas"]["AddOnDto"][];
@@ -14027,6 +4156,7 @@ export interface components {
             deliveryAvailable?: boolean;
             deliveryFee?: number;
             deliveryRadiusMiles?: number;
+            departureTimes?: string[];
             depositAmount?: number;
             description: string;
             earlyBirdDays?: number;
@@ -14037,19 +4167,6 @@ export interface components {
             icalUrl?: string;
             imageFocalPoints?: components["schemas"]["FocalPointDto"][];
             imageUrls?: string[];
-            /**
-             * @description Legacy alias the frontend still sends. `ListingService.createListing`
-             *     persists `imageUrls: images || rest.imageUrls`, so whatever arrives HERE
-             *     outranks the field above and lands verbatim in the publicly-rendered
-             *     `listing.imageUrls` column.
-             *
-             *     SPLIT-1490 #26: it used to carry only `@IsString({ each: true })`, so
-             *     sending `images` instead of `imageUrls` bypassed the only URL validation
-             *     on the create path entirely - any string at all (arbitrary external host,
-             *     `data:` payload, non-URL garbage) was persisted. The alias is kept for
-             *     back-compat but now carries the IDENTICAL validators as `imageUrls`, so
-             *     which of the two the client sends can no longer change what is enforced.
-             */
             images?: string[];
             instantBook?: boolean;
             latitude?: number;
@@ -14086,21 +4203,12 @@ export interface components {
             taxResponsibilityAck?: boolean;
             taxState?: string;
             timeSlotDuration?: number;
+            /** @enum {number|null} */
+            timeSlotMinutes?: 30 | 60 | null;
             timezone?: string | null;
             usagePolicy?: components["schemas"]["UsagePolicyDto"] | null;
-            /**
-             * Format: uuid
-             * @description Create on behalf of this vendor (curators only). Omit to create as yourself.
-             */
+            /** Format: uuid */
             vendorId?: string;
-            /**
-             * @description SPLIT-1700 - up to 3 YouTube links, `{ url }` only. The server resolves
-             *     each into the stored object (id, title, orientation, thumbnail, addedBy);
-             *     a client-sent `title`/`status`/`addedBy` is a 400. Full replace on every PUT
-             *     that includes the field (`[]` or `null` clears); omitting it leaves the column
-             *     alone.
-             *     Not a pricing field.
-             */
             videoEmbeds?: components["schemas"]["VideoEmbedInputDto"][] | null;
             /** @enum {string} */
             weatherPolicy?: "none" | "full_refund";
@@ -14121,15 +4229,6 @@ export interface components {
             title: string;
             /** @example water-heater-bypass */
             topicSlug: string;
-        };
-        CreateListingMediaDto: {
-            alt?: string;
-            callouts?: components["schemas"]["CalloutDto"][];
-            caption?: string;
-            /** @enum {string} */
-            kind: "photo" | "figure" | "video_embed";
-            /** @description https URL on the platform media host allow-list (a YouTube link for video_embed). */
-            url: string;
         };
         CreateListingRouteDto: {
             /** @enum {string} */
@@ -14157,134 +4256,38 @@ export interface components {
             content: string;
         };
         CreateMessageTemplateDto: {
-            /** @description Template body; supports {{renterName}}, {{listingName}}, {{startDate}}, {{endDate}}, {{pickupLocation}}, {{vendorName}} */
             body: string;
             /** @default true */
             isActive: boolean;
             /**
-             * @description LIFECYCLE (default, requires a trigger) or QUICK_REPLY (canned in-chat snippet, no trigger).
              * @default LIFECYCLE
              * @enum {string}
              */
             kind: "LIFECYCLE" | "QUICK_REPLY";
-            /** @description Vendor-facing label */
             name?: string;
-            /** @description Optional subject (email channel) */
             subject?: string;
-            /**
-             * @description Required for LIFECYCLE templates; ignored for QUICK_REPLY (the service forces it null).
-             * @enum {string}
-             */
+            /** @enum {string} */
             trigger?: "BOOKING_CONFIRMED" | "PICKUP_REMINDER_24H" | "RETURN_REMINDER_24H" | "POST_RETURN";
-        };
-        CreatePlatformPayoutDto: {
-            /**
-             * @description Dollars, not cents. `maxDecimalPlaces: 2` rejects sub-cent amounts up
-             *     front rather than letting `Math.round(amount * 100)` silently absorb them
-             *     into a number the operator never typed.
-             */
-            amount: number;
-            /** @description Optional operator note, surfaced on the Stripe payout itself. */
-            description?: string;
-            /**
-             * @description The caller's own idempotency token. Namespaced (`platform-payout-<key>`)
-             *     before it reaches Stripe, so a retry of the SAME request can never mint a
-             *     second payout while two different requests can never collide.
-             *
-             *     Alphanumeric plus dashes only: the value becomes part of a Stripe
-             *     idempotency key, and a key carrying arbitrary bytes is a key nobody can
-             *     reproduce from the audit log during an incident.
-             */
-            idempotencyKey: string;
-        };
-        CreatePlatformPayoutResponseDto: {
-            /** @description Amount paid out, in dollars. */
-            amount: number;
-            /** @description Stripe arrival_date (unix seconds), or null. */
-            arrivalDate: number | null;
-            /** @description Stripe payout id (po_...). */
-            payoutId: string;
-            /** @description SPLIT audit 2026-09-07 fix-5: true only when this call answered a same-key/same-amount replay from the durable attempt record instead of moving new money. Absent (falsy) on a fresh payout. */
-            replay?: boolean;
-            /** @description The safe amount this payout was checked against. */
-            safeAmount: number;
-            /** @description Stripe payout status at creation time. */
-            status: string;
-            /** @description Always true on a 200. */
-            success: boolean;
-        };
-        CreatePromoCodeDto: {
-            code: string;
-            description?: string;
-            /** @enum {string} */
-            discountType: "PERCENT" | "FIXED";
-            discountValue: number;
-            isActive?: boolean;
-            /**
-             * Format: uuid
-             * @description SPLIT-1403 — scope this code to ONE listing, or leave absent/null for a
-             *     platform-wide code. The service existence-checks the id (404, never an
-             *     FK-violation 500 — Gotcha #1).
-             */
-            listingId?: string | null;
-            maxRedemptions?: number;
-            minBookingAmount?: number;
-            perUserLimit?: number;
-            validFrom?: string;
-            validUntil?: string;
-        };
-        CreatePushTemplateDto: {
-            /** @description APNs/FCM alert body; `{{variable}}` interpolation. 500 = MAX_BODY_LENGTH. */
-            body: string;
-            category?: string;
-            deepLink?: string;
-            isActive?: boolean;
-            /**
-             * @description A `NotificationType` value for a transactional row, an operator slug for a
-             *     marketing one. The pattern is the union of both shapes (ASCII letters,
-             *     digits, `_`, `-`, `.`) — it keeps shell/SQL/URL metacharacters and
-             *     whitespace out; the transactional-vs-marketing membership rule itself is
-             *     enforced in the service (400 on violation), because it depends on `type`.
-             */
-            key: string;
-            name: string;
-            /** @description APNs/FCM alert title. 120 is the entity + render-time hard cap. */
-            title: string;
-            /** @enum {string} */
-            type: "transactional" | "marketing";
-            variables?: string[];
         };
         CreateRateRuleDto: {
             /**
              * Format: date
-             * @description EXCLUSIVE: the first night the rule no longer applies to.
              * @example 2026-06-20
              */
             endDate: string;
-            /** @description SPLIT-1945: absolute per-hour rate in USD for hourly rentals on the days this rule governs. Mutually exclusive with ratePct. */
             hourlyRate?: number | null;
-            /** @description Minimum nights required when this date is the CHECK-IN night. */
             minNights?: number | null;
-            /** @description Vendor-facing label, e.g. "Summer peak". */
             name: string;
-            /** @description Absolute per-night rate in USD. Mutually exclusive with ratePct. */
             nightlyRate?: number | null;
-            /**
-             * @description Explicit override tier: the highest term of the precedence ordering.
-             * @default 0
-             */
+            /** @default 0 */
             priority: number;
-            /** @description Percentage adjustment against the listing base rate. Mutually exclusive with nightlyRate. */
             ratePct?: number | null;
-            /** @description SPLIT-1948: absolute price per departure in USD for fixed-slot rentals on the days this rule governs. Mutually exclusive with ratePct. */
             slotRate?: number | null;
             /**
              * Format: date
-             * @description Inclusive first night the rule applies to.
              * @example 2026-06-20
              */
             startDate: string;
-            /** @description UTC weekdays the rule narrows to (0=Sun … 6=Sat). Omit or send null for every day in the range. */
             weekdayMask?: number[] | null;
         };
         CreateRescheduleProposalDto: {
@@ -14301,19 +4304,6 @@ export interface components {
             reviewedUserId?: string;
             /** @enum {string} */
             type: "listing" | "user";
-        };
-        CreateRewardProgramDto: {
-            isActive?: boolean;
-            minQualifyingSubtotal?: number | null;
-            minRedeemSubtotal?: number | null;
-            rentalsRequired: number;
-            rewardAmount: number;
-            rewardExpiryDays?: number | null;
-            /**
-             * Format: uuid
-             * @description The vendor (listing owner) to enrol.
-             */
-            vendorId: string;
         };
         CreateRouteDto: {
             /** @enum {string} */
@@ -14337,19 +4327,11 @@ export interface components {
             /** @enum {string} */
             surface?: "paved" | "mixed" | "unpaved" | "water" | "snow";
             unpavedPct?: number;
-            /**
-             * Format: uuid
-             * @description Privileged-only on-behalf target — see the class doc comment.
-             */
+            /** Format: uuid */
             vendorId?: string;
         };
         CreateSavedTripDto: {
             activities: string[];
-            /**
-             * @description SPLIT-1929: where the visit came from and the visitor's tracking consent.
-             *     Recorded against the saved trip (never stored on the trip itself) and used
-             *     for the consent-gated Lead conversion.
-             */
             attribution?: components["schemas"]["MarketingAttributionDto"];
             destination: string;
             duration?: number;
@@ -14403,31 +4385,10 @@ export interface components {
             /** Format: uuid */
             serviceId: string;
         };
-        CreateStaffAssignmentRequestDto: {
-            note?: string;
-            /** Format: email */
-            staffEmail: string;
-        };
-        CreateTemplateDto: {
-            bodyHtml: string;
-            bodyText?: string;
-            category?: string;
-            isActive?: boolean;
-            name: string;
-            sendGridTemplateId?: string;
-            subject: string;
-            /** @enum {string} */
-            type: "transactional" | "marketing";
-            variables?: string[];
-        };
         CreateUnitDto: {
+            /** @example 8499.99 */
+            acquisitionValue?: number | null;
             /**
-             * @description What the vendor paid to acquire this unit (insurance/claims basis).
-             * @example 8499.99
-             */
-            acquisitionValue?: number;
-            /**
-             * @description Fixed departure times for this unit (HH:MM, 24h, listing-local).
              * @example [
              *       "13:00",
              *       "15:30",
@@ -14435,102 +4396,37 @@ export interface components {
              *     ]
              */
             departureTimes?: string[] | null;
-            /**
-             * @description Hull Identification Number (boats, jet skis / PWC).
-             * @example YAM12345D404
-             */
-            hin?: string;
+            /** @example YAM12345D404 */
+            hin?: string | null;
             /** @example Unit #1 */
-            label?: string;
-            /**
-             * @description Hours between maintenance checks
-             * @example 100
-             */
+            label?: string | null;
+            /** @example 100 */
             maintenanceIntervalHours?: number;
             /** @example Polaris */
-            make?: string;
+            make?: string | null;
             /** @example Sportsman 570 */
-            model?: string;
-            notes?: string;
-            /**
-             * @description State/DMV registration number, where required.
-             * @example MN-4832-XZ
-             */
-            registrationNumber?: string;
+            model?: string | null;
+            notes?: string | null;
+            /** @example MN-4832-XZ */
+            registrationNumber?: string | null;
             /** @example SN-TRK-2023-001 */
-            serialNumber?: string;
-            /**
-             * @description Vehicle Identification Number (motorized land vehicles).
-             * @example 1HD1KB4197Y675231
-             */
-            vin?: string;
-            /**
-             * @description Model year.
-             * @example 2024
-             */
-            year?: number;
-        };
-        CreateUserDto: {
-            /**
-             * @description SPLIT-1929: where the visitor came from (UTM, click ids, referrer) and
-             *     their tracking consent. Recorded best-effort AFTER the account exists; it
-             *     never changes what the account is and a bad value 400s at the pipe.
-             */
-            attribution?: components["schemas"]["MarketingAttributionDto"];
-            dateOfBirth?: string;
-            /** Format: email */
-            email: string;
-            firstName: string;
-            lastName: string;
-            marketingConsent?: boolean;
-            password: string;
-            returnTo?: string;
-            /** @enum {string} */
-            role?: "renter" | "vendor" | "vendor_owner" | "vendor_manager" | "vendor_staff" | "crm_manager" | "admin";
-            storeName?: string;
-            termsAccepted?: boolean;
-            website?: string;
-        };
-        CreateVendorGearModelDto: {
-            /** @enum {string} */
-            category: "E-Bikes" | "Biking" | "Camping" | "RV" | "Hiking" | "Water Sports" | "Winter Sports" | "Snow Sports" | "Climbing" | "Surfing" | "Fishing" | "Golf" | "Kayaking" | "Skiing" | "Tennis" | "Boating" | "ATVs" | "Photography" | "Electronics" | "Cabins" | "Campsites" | "RV Sites" | "Glamping" | "Other";
-            make: string;
-            model: string;
-            /** @description Boats: the engine. */
-            variant?: string;
-            yearFrom?: number;
-            yearTo?: number;
-        };
-        CreateVendorPromoCodeDto: {
-            code: string;
-            description?: string;
-            /** @enum {string} */
-            discountType: "PERCENT" | "FIXED";
-            discountValue: number;
-            isActive?: boolean;
-            maxRedemptions?: number;
-            minBookingAmount?: number;
-            perUserLimit?: number;
-            validFrom?: string;
-            validUntil?: string;
+            serialNumber?: string | null;
+            /** @example 1HD1KB4197Y675231 */
+            vin?: string | null;
+            /** @example 2024 */
+            year?: number | null;
         };
         CreateVendorWaiverDto: {
             content: string;
             description?: string;
+            listingIds?: string[] | null;
             minAge?: number | null;
             name: string;
-        };
-        CreditStepUpDto: {
-            /** @description The account password. */
-            password: string;
+            requireAllParticipants?: boolean;
         };
         DamageClaim: {
             /**
              * Format: decimal
-             * @description Amount the admin approved to capture from the deposit. Null until
-             *     adjudicated. RESOLVED_DENIED records 0; RESOLVED_PARTIAL records a value
-             *     strictly between 0 and the deposit; RESOLVED_APPROVED records the full
-             *     approved sum (clamped to the deposit at settlement).
              * @example 195.00
              */
             approvedAmount?: string | null;
@@ -14538,121 +4434,34 @@ export interface components {
             bookingId: string;
             /**
              * Format: decimal
-             * @description Amount the vendor claims against the deposit.
              * @example 195.00
              */
             claimedAmount: string;
             /** Format: date-time */
             createdAt: string;
-            /** @description Free-text vendor description of the damage. */
             description: string;
             evidence: components["schemas"]["ClaimEvidence"][];
-            /** @description The vendor (listing owner) who filed the claim. */
             filedBy: string;
             filer: components["schemas"]["User"];
             id: string;
             /**
              * Format: decimal
-             * @description SPLIT-204 money-logic: when an approved amount exceeds the held deposit, the
-             *     capture is clamped to the deposit and the un-recoverable remainder is
-             *     recorded here as a receivable the vendor may pursue out-of-band. 0 by
-             *     default; never auto-charged.
              * @example 195.00
              */
             overageAmount: string;
-            /**
-             * @description How the renter answered (null until they respond / they time out).
-             * @enum {string|null}
-             */
+            /** @enum {string|null} */
             renterResponse: "accepted" | "disputed" | null;
-            /**
-             * Format: date-time
-             * @description Deadline by which the renter must respond to a SUBMITTED claim (72h from
-             *     submission). A SUBMITTED claim past this auto-escalates to ADMIN_REVIEW.
-             */
+            /** Format: date-time */
             renterResponseDeadline: string | null;
-            /** @description Admin adjudication notes (internal context for the ruling). */
             resolutionNotes: string | null;
-            /**
-             * Format: date-time
-             * @description Set when the deposit money-path settled the claim.
-             */
+            /** Format: date-time */
             settledAt: string | null;
             /** @enum {string} */
             state: "draft" | "submitted" | "renter_response" | "admin_review" | "resolved_approved" | "resolved_partial" | "resolved_denied" | "settled";
             /** Format: date-time */
             updatedAt: string;
-            /**
-             * Format: date-time
-             * @description Deadline by which the vendor must SUBMIT a DRAFT claim (48h from the return
-             *     verification / booking end). A DRAFT past this is auto-expired by the sweep.
-             */
+            /** Format: date-time */
             vendorFileDeadline: string | null;
-        };
-        DecideStaffAssignmentDto: {
-            note?: string;
-        };
-        DeleteAccountDto: {
-            /**
-             * @description Optional one-time authorization code from the same Apple authorization,
-             *     used to revoke the account's Sign in with Apple grant after deletion.
-             */
-            appleAuthorizationCode?: string;
-            /**
-             * @description Apple identity token (JWT) from a Sign in with Apple authorization the user
-             *     completed within the last 10 minutes. Replaces `password` and `code`.
-             */
-            appleIdentityToken?: string;
-            /**
-             * @description The RAW nonce whose SHA-256 the client sent Apple as the authorization
-             *     request's nonce. Required with `appleIdentityToken`.
-             */
-            appleNonce?: string;
-            /**
-             * @description Exactly 6 digits. Validated for SHAPE only — whether it is the *right* code
-             *     is decided by the constant-time-ish bcrypt compare in
-             *     `TwoFactorService.verifyStepUpCode`, never here.
-             */
-            code?: string;
-            password?: string;
-        };
-        DeleteDeviceTokenDto: {
-            token: string;
-        };
-        DeviceToken: {
-            /** Format: date-time */
-            createdAt: string;
-            /** @enum {string} */
-            environment: "sandbox" | "production";
-            id: string;
-            /** @enum {string} */
-            platform: "ios" | "android";
-            token: string;
-            /** Format: date-time */
-            updatedAt: string;
-            userId: string;
-        };
-        Dispute: {
-            adminResolutionNotes: string;
-            aiConfidenceScore: number;
-            aiTriageSummary: string;
-            booking: components["schemas"]["Booking"];
-            bookingId: string;
-            /** Format: date-time */
-            createdAt: string;
-            evidenceUrls: string[];
-            id: string;
-            initiator: components["schemas"]["User"];
-            initiatorId: string;
-            reason: string;
-            /** @enum {string} */
-            status: "open" | "under_review" | "resolved_renter" | "resolved_vendor" | "compromise" | "closed";
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        DraftFromNotesDto: {
-            /** @description Free-text notes from the vendor about this unit. */
-            notes: string;
         };
         DraftMessageDto: Record<string, never>;
         DynamicPricingConfig: {
@@ -14706,34 +4515,6 @@ export interface components {
             updatedAt: string;
             version: number;
         };
-        EWaiverVersion: {
-            content: string;
-            /** Format: date-time */
-            createdAt: string;
-            id: string;
-            name: string | null;
-            version: number;
-            waiverId: string;
-            /** @enum {string} */
-            waiverType: "platform" | "vendor";
-        };
-        EmailTemplate: {
-            bodyHtml: string;
-            bodyText: string;
-            category: string;
-            /** Format: date-time */
-            createdAt: string;
-            id: string;
-            isActive: boolean;
-            name: string;
-            sendGridTemplateId: string;
-            subject: string;
-            /** @enum {string} */
-            type: "transactional" | "marketing";
-            /** Format: date-time */
-            updatedAt: string;
-            variables: string[];
-        };
         EmailTripPlanDto: {
             /**
              * @example [
@@ -14749,6 +4530,7 @@ export interface components {
             /** @example 2026-07-19 */
             endDate?: string;
             gearCategories?: components["schemas"]["TripPlanGearCategoryDto"][];
+            itinerary?: components["schemas"]["TripPlanItineraryDayDto"][];
             /** @example 4 */
             numPeople: number;
             poiHighlights?: components["schemas"]["TripPlanPoiHighlightDto"][];
@@ -14762,103 +4544,22 @@ export interface components {
             tripSummary?: string;
         };
         EvidenceItemDto: {
-            /**
-             * Format: uuid
-             * @description Optional link to a booking-verification photo set.
-             */
+            /** Format: uuid */
             bookingVerificationId?: string;
-            /**
-             * Format: uri
-             * @description URL of the uploaded file (required for photo/receipt_pdf).
-             */
+            /** Format: uri */
             fileUrl?: string;
-            /** @description Admin-only: mark this note internal (never shown to parties). */
             internalOnly?: boolean;
-            /** @description Free-text note / caption. */
             text?: string;
             /** @enum {string} */
             type: "photo" | "receipt_pdf" | "statement";
         };
-        ExperienceGearLinkDto: {
-            /** @enum {string} */
-            inclusion?: "included" | "upgrade";
-            /** Format: uuid */
-            listingId: string;
-            quantity?: number;
-            /** @enum {string} */
-            quantityBasis?: "per_departure" | "per_guest";
-            role?: string;
-            sortOrder?: number;
-        };
-        ExtractTagsDto: Record<string, never>;
         FavoriteListingDto: {
             /** Format: uuid */
             listingId: string;
         };
-        FeatureFlag: {
-            /** Format: date-time */
-            createdAt: string;
-            description: string | null;
-            enabled: boolean;
-            id: string;
-            key: string;
-            rolloutPercentage: number;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        FeatureFlagStateDto: {
-            /**
-             * @description Whether the flag is enabled for this caller. Fail-safe OFF for a missing flag. When a `visitorId` is supplied and the flag is on a staged rollout (rolloutPercentage 1–99), this reflects the stable per-visitor bucketing decision; otherwise it is the plain on/off state.
-             * @example false
-             */
-            enabled: boolean;
-            /**
-             * @description The feature-flag key that was requested.
-             * @example anonymous_ab_test
-             */
-            key: string;
-            /**
-             * @description The flag rollout percentage (0–100) in effect, echoed for transparency. Null when the flag is missing or has no rollout configured (full rollout). Does not by itself indicate this caller is enabled; that is `enabled`.
-             * @example 50
-             */
-            rolloutPercentage?: number | null;
-            /**
-             * @description Assigned experiment arm for this caller: 'treatment' when the flag is active for them (in the rollout bucket), 'control' otherwise. Stable per visitorId so a returning visitor always sees the same arm.
-             * @example control
-             * @enum {string}
-             */
-            variant: "control" | "treatment";
-        };
-        FeatureListingDto: {
-            featuredUntil?: string | null;
-            isFeatured: boolean;
-        };
-        FetchManualUrlDto: {
-            label?: string;
-            /**
-             * Format: uri
-             * @description An https URL of the manufacturer manual (a PDF).
-             */
-            url: string;
-        };
-        FinalizeVerificationDto: {
-            /** Format: uri */
-            blobUrl: string;
-            licenseClass?: string;
-            licenseNumber?: string;
-            /** @enum {string} */
-            verificationType: "DRIVERS_LICENSE" | "INSURANCE" | "BOATER_LICENSE" | "BIOMETRIC_LIVENESS";
-        };
         FocalPointDto: {
             x: number;
             y: number;
-        };
-        ForgotPasswordDto: {
-            /**
-             * Format: email
-             * @example user@example.com
-             */
-            email: string;
         };
         FuelPolicyDto: {
             /** @enum {string} */
@@ -14866,21 +4567,12 @@ export interface components {
             refuelFlatFee?: number;
             refuelRatePerPct?: number;
         };
-        FuelUsageSummaryDto: {
-            pickupPct: number | null;
-            /** @enum {string} */
-            policy: "return_same_level" | "prepaid" | "none";
-            returnPct: number | null;
-            suggestedAmount: number;
-        };
         GearAnswerCache: {
-            /** @description The answer: {text, steps?[], warnings?[]}. */
             answer: {
                 [key: string]: unknown;
             };
             /** Format: date-time */
             createdAt: string;
-            /** @description SPLIT-1737: thumbs-down votes on turns that used this entry; 2 flags it. */
             downCount: number;
             flagged: boolean;
             hitCount: number;
@@ -14893,18 +4585,11 @@ export interface components {
             /** @enum {string} */
             scope: "model" | "listing";
             scopeId: string;
-            /** @description Knowledge items the answer was drawn from. */
             sources: Record<string, never>[];
             topicSlug: string;
             /** Format: date-time */
             updatedAt: string;
             vendorVerified: boolean;
-        };
-        GearGuideAvailabilityDto: {
-            /** @description The GLOBAL switch: FEATURE_GEAR_GUIDE_ENABLED is true AND the gear_guide flag exists and is enabled. Every vendor surface follows it. */
-            enabled: boolean;
-            /** @description `enabled` AND the caller is inside the flag's renter rollout (a stable bucket of their user id). Whether a renter sees the guide on their bookings. */
-            renter: boolean;
         };
         GearGuideGap: {
             answeredItem: components["schemas"]["GearKnowledgeItem"] | null;
@@ -14922,7 +4607,6 @@ export interface components {
             /** @enum {string} */
             status: "open" | "answered" | "dismissed";
             turn: components["schemas"]["GearGuideTurn"] | null;
-            /** @description SPLIT-1737: the hand-off turn this gap came from (one gap per turn). */
             turnId: string | null;
             /** Format: date-time */
             updatedAt: string;
@@ -14943,25 +4627,17 @@ export interface components {
             turnsCount: number;
         };
         GearGuideTopicsDto: {
-            /** @description false: the guide is not open for this booking (see `reason`), and there are no topics. true: the topics and quirks follow. */
             available: boolean;
-            /** @description Only when `available` is true. */
             quirks?: components["schemas"]["QuirkChipDto"][];
-            /**
-             * @description Only when `available` is false.
-             * @enum {string}
-             */
+            /** @enum {string} */
             reason?: "GEAR_GUIDE_DISABLED" | "GEAR_GUIDE_NOT_ELIGIBLE" | "GEAR_GUIDE_OUTSIDE_WINDOW";
-            /** @description Only when `available` is true. */
             topics?: components["schemas"]["TopicChipDto"][];
         };
         GearGuideTurn: {
-            /** @description Structured answer shown to the renter, when there is one. */
             answer: {
                 [key: string]: unknown;
             } | null;
             cacheEntry: components["schemas"]["GearAnswerCache"] | null;
-            /** @description SPLIT-1737: the cache entry this turn served (hit) or wrote (write-back). */
             cacheEntryId: string | null;
             content: string;
             costMicrousd: number;
@@ -14972,17 +4648,10 @@ export interface components {
             feedback: "up" | "down" | null;
             feedbackNote: string | null;
             id: string;
-            /**
-             * @description SPLIT-1737 follow-up: the `Idempotency-Key` the client sent with the ask
-             *     (a UUID), set on the ASSISTANT turn. A repeat with the same key in the same
-             *     scope within 10 minutes replays this turn's stored answer.
-             */
             idempotencyKey: string | null;
-            /** @description `<renterId>:<bookingId>`: the key is only ever unique inside one renter's one booking. */
             idempotencyScope: string | null;
             latencyMs: number | null;
             modelUsed: string | null;
-            /** @description SPLIT-1737: a vendor/admin preview turn; it never moves the cache counters. */
             preview: boolean;
             /** @enum {string} */
             role: "user" | "assistant";
@@ -14991,11 +4660,9 @@ export interface components {
             /** @enum {string|null} */
             tier: "vendor" | "cache" | "ondevice" | "server" | null;
             topicSlug: string | null;
-            /** @description SPLIT-1737: ms from the request to the first streamed delta (null: not streamed). */
             ttfdMs: number | null;
         };
         GearKnowledgeItem: {
-            /** @description Plain uuid (no FK): the author's departure never rewrites the item. */
             authorId: string | null;
             bodyMd: string;
             /** Format: date-time */
@@ -15006,13 +4673,11 @@ export interface components {
             /** @enum {string} */
             scope: "category" | "model" | "listing";
             scopeId: string;
-            /** @description Provenance: {type: manual|vendor|platform|chat, ref?, page?}. */
             source: {
                 [key: string]: unknown;
             };
             /** @enum {string} */
             status: "published" | "retired" | "draft";
-            /** @description Ordered steps: [{text, mediaIds[], warning?}]. */
             steps: Record<string, never>[];
             tags: string[];
             title: string;
@@ -15021,48 +4686,24 @@ export interface components {
             updatedAt: string;
             version: number;
         };
-        GearMedia: {
-            alt: string | null;
-            /** @description Plain uuid (no FK): the approver's departure never rewrites history. */
-            approvedBy: string | null;
-            blobKey: string | null;
-            /** @description Labelled points on the image: [{x, y, label}]. */
-            callouts: Record<string, never>[];
-            caption: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            id: string;
-            /** @enum {string} */
-            kind: "photo" | "figure" | "video_embed";
-            /** @enum {string} */
-            scope: "category" | "model" | "listing";
-            scopeId: string;
-            source: string;
-            url: string | null;
-        };
         GearModel: {
             aliases: string[];
             category: string;
             /** Format: date-time */
             createdAt: string;
-            /** @description Plain uuid on purpose (no FK): removing a staff account never rewrites history. */
             createdBy: string | null;
             id: string;
             make: string;
-            /** @description Private blob key of the owner's manual; never returned to clients. */
             manualBlobKey: string | null;
             manufacturerUrl: string | null;
             model: string;
             packVersion: number;
-            /** @description Photo checklist: [{key, label}]. */
             photoChecklist: Record<string, never>[];
             /** @enum {string} */
             status: "pending" | "building" | "published" | "retired";
-            /** @description Topic list for this model: [{slug, title, examples[]}]. */
             topics: Record<string, never>[];
             /** Format: date-time */
             updatedAt: string;
-            /** @description Boats: the engine, e.g. "Yamaha F150 outboard". */
             variant: string | null;
             yearFrom: number | null;
             yearTo: number | null;
@@ -15083,11 +4724,8 @@ export interface components {
             year?: string;
         };
         GenerateDescriptionResponseDto: {
-            /** @description Present and false only when AI features are disabled (FEATURE_AI_ENABLED off); absent on the generated branch. */
             available?: boolean;
-            /** @description The generated 2-3 sentence listing description (AI-enabled branch). Falls back to a deterministic local description on any generation error. */
             description?: string;
-            /** @description Explanatory message accompanying the disabled branch. */
             message?: string;
         };
         GenerateListingDto: {
@@ -15102,101 +4740,19 @@ export interface components {
         GenerateRecommendationsDto: {
             days?: number;
         };
-        GenerateWeeklySlotsDto: {
-            /** Format: uuid */
-            assignedStaffId?: string;
-            customPrice?: number;
-            endTime: string;
-            spotsTotal: number;
-            startDate: string;
-            startTime: string;
-            weekdays: number[];
-            weeks: number;
-        };
         GeneratorPolicyDto: {
             includedHoursPerDay: number | null;
             overageRate: number;
         };
-        GeneratorUsageSummaryDto: {
-            included: number | null;
-            includedHoursPerDay: number | null;
-            overage: number | null;
-            /** @description USD per hour over the allowance. */
-            overageRate: number;
-            pickup: number | null;
-            pickupPhotoUrl: string | null;
-            return: number | null;
-            returnPhotoUrl: string | null;
-            suggestedAmount: number;
-            used: number | null;
-        };
-        GiftCardOrderDecisionDto: {
-            /** @example Dispute won in Stripe; the recipient is the buyer's sister. */
-            reason: string;
-        };
-        GoogleSignInDto: {
-            idToken: string;
-            /**
-             * @description SPLIT security review 2026-09-11 — the RAW nonce the client generated for
-             *     this sign-in request, exactly as on {@link AppleSignInDto}. The client
-             *     sends SHA-256(rawNonce) to Google as the request's `nonce`, Google echoes
-             *     it verbatim into the id_token's `nonce` claim, and posting the PRE-IMAGE
-             *     here proves the token was minted for this app's own live request.
-             *
-             *     Without it a Google ID token is accepted on iss + aud + email_verified
-             *     alone for its full ~1h life — so one lifted from logs, a compromised
-             *     device, or another relying party sharing our audience is a complete
-             *     account takeover.
-             *
-             *     Posting the nonce VERBATIM would prove nothing: an attacker holding a
-             *     stolen token also holds its `nonce` claim. Only the pre-image is evidence.
-             *
-             *     OPTIONAL for the same compatibility reason as Apple's — and this field is
-             *     why the Google half had to ship in the SAME wave: the DTO whitelists its
-             *     fields under `forbidNonWhitelisted`, so a client that started sending a
-             *     nonce would have been 400'd until a SECOND backend deploy nobody knew was
-             *     needed. That is exactly the trap the Apple change was written to avoid.
-             *     Making it REQUIRED is the follow-up that actually closes replay, and cannot
-             *     happen before the minimum supported app version is raised.
-             *
-             *     SPLIT-1695: omission is now accepted ONLY for an ID token that carries no
-             *     `nonce` claim. A token that does carry one (iOS, Google One Tap) and is
-             *     posted without this field is a 401, so the binding can no longer be dodged
-             *     by dropping the field. The claim must equal SHA-256 (lowercase hex) of this
-             *     value, so the client sends sha256(raw) to Google as the request nonce and
-             *     the RAW value here.
-             */
-            nonce?: string;
-        };
-        GrantRewardRentalsDto: {
-            /** @description Why (shown in the ledger). */
-            note: string;
-            /** Format: uuid */
-            programId: string;
-            rentals: number;
-            /**
-             * Format: uuid
-             * @description The customer to credit.
-             */
-            userId: string;
-        };
-        ImportICalDto: {
-            /** Format: uri */
-            url: string;
-        };
         ImproveTitleDto: Record<string, never>;
         ImproveTitleResponseDto: {
-            /** @description Present and false only when AI features are disabled (FEATURE_AI_ENABLED off); absent on the generated branch. */
             available?: boolean;
-            /** @description Explanatory message accompanying the disabled branch. */
             message?: string;
-            /** @description The optimised listing title (AI-enabled branch). Falls back to the original title on any generation error. */
             title?: string;
         };
         IncidentalCharge: {
             /**
              * Format: decimal
-             * @description The amount requested from the renter.
              * @example 195.00
              */
             amount: string;
@@ -15204,7 +4760,6 @@ export interface components {
             bookingId: string;
             /**
              * Format: decimal
-             * @description Total actually captured so far (deposit + off-session + invoice).
              * @example 195.00
              */
             capturedAmount: string;
@@ -15212,99 +4767,58 @@ export interface components {
             createdAt: string;
             /**
              * Format: decimal
-             * @description RESERVED (always 0): deposit-first capture is not built (design §6.6).
              * @example 195.00
              */
             depositCapturedAmount: string;
-            /** @description Itemized renter-facing explanation of the charge. */
             description: string;
-            /**
-             * Format: date-time
-             * @description The instant the renter's dispute window closes (filedAt + 72h). A
-             *     PENDING_REVIEW charge past this is auto-captured by the sweep.
-             */
+            /** Format: date-time */
             disputeDeadline: string;
-            /**
-             * @description Renter-visible photos/receipts substantiating the charge (required for
-             *     DAMAGE; recommended otherwise). Stored inline — small, always fetched with
-             *     the charge, and never has internal-only rows (unlike DamageClaim evidence).
-             */
             evidence: Record<string, never>[] | null;
-            /** @description The vendor (listing owner) or admin who raised the charge. */
             filedBy: string;
-            /** @description Whether the charge was raised by the vendor or by an admin (audit context). */
             filedByRole: string;
             filer: components["schemas"]["User"];
-            /** @description The Stripe hosted invoice id, when we fall back to a payment request. */
             hostedInvoiceId: string | null;
-            /** @description The renter-facing hosted invoice URL (surfaced in the notification + UI). */
             hostedInvoiceUrl: string | null;
             id: string;
-            /** @description SPLIT-1670. Itemised lines: Array<{ kind, label, quantity, unit?, unitRate, amount, source? }>. `amount` is round2(quantity x unitRate); the charge amount equals their sum. Null for a lump-sum charge. */
             lineItems: Record<string, never>[] | null;
             /**
              * Format: decimal
-             * @description Portion captured off-session from the renter's saved card.
              * @example 195.00
              */
             offSessionCapturedAmount: string;
             /**
              * Format: decimal
-             * @description SPLIT-1670 (design 7.3): total refunded back to the renter so far, via
-             *     `POST /incidental-charges/:id/refund`. A refund may never exceed
-             *     `capturedAmount - refundedAmount`. Written only under this row's FOR UPDATE
-             *     lock (`PaymentService.refundIncidentalCharge`), and handed back when a
-             *     refund bounces (`handleRefundUpdated`).
              * @example 195.00
              */
             refundedAmount: string;
             /** Format: date-time */
             renterRespondedAt: string | null;
-            /**
-             * @description How the renter answered (null until they respond / the window elapses).
-             * @enum {string|null}
-             */
+            /** @enum {string|null} */
             renterResponse: "accepted" | "disputed" | null;
-            /** @description The renter's free-text reason when they DISPUTE. */
             renterResponseNote: string | null;
-            /** @description Admin adjudication notes (internal context for the ruling). */
             resolutionNotes: string | null;
-            /** @description The admin who adjudicated a DISPUTED charge (null otherwise). */
             resolvedBy: string | null;
             resolver: components["schemas"]["User"] | null;
-            /**
-             * Format: date-time
-             * @description Set when the charge reaches a terminal captured/cancelled/failed state.
-             */
+            /** Format: date-time */
             settledAt: string | null;
             /** @enum {string} */
             status: "pending_review" | "disputed" | "captured" | "partially_captured" | "awaiting_payment" | "failed" | "cancelled";
-            /** @description The off-session PaymentIntent that captured the overflow (null if none). */
             stripePaymentIntentId: string | null;
             /** @enum {string} */
             type: "damage" | "fuel" | "cleaning" | "late_return" | "mileage" | "generator_hours" | "other";
             /** Format: date-time */
             updatedAt: string;
-            /**
-             * @description SPLIT-1192: not a column. Set on `GET /incidental-charges` and `GET .../:id`:
-             *     the caller is this booking's renter, whatever their role.
-             */
             viewerIsRenter?: boolean;
         };
         IncidentalLineItemDto: {
-            /** @description Ignored: the server recomputes round2(quantity x unitRate). */
             amount?: number;
             /** @enum {string} */
             kind: "mileage" | "generator_hours" | "fuel" | "late_return" | "cleaning" | "custom";
-            /** @description Renter-facing line label. */
             label: string;
-            /** @description Units charged (miles, hours, %). */
             quantity: number;
             /** @enum {string} */
             source?: "readings" | "manual";
-            /** @description mi, km, hr, %, day... */
             unit?: string;
-            /** @description USD per unit. */
             unitRate: number;
         };
         IncludedItemDto: {
@@ -15320,18 +4834,6 @@ export interface components {
             /** Format: uri */
             photoUrl?: string;
             value?: string;
-        };
-        IssueInviteDto: {
-            /** Format: email */
-            email?: string;
-            ttlHours?: number;
-        };
-        LinkListingModelDto: {
-            /**
-             * Format: uuid
-             * @description The gear model to link, or null to unlink.
-             */
-            gearModelId?: string | null;
         };
         Listing: {
             addOns: string[];
@@ -15350,7 +4852,6 @@ export interface components {
             bufferDays: number;
             /** @enum {string} */
             cancellationPolicy: "flexible" | "flexible_72h" | "moderate" | "strict" | "non_refundable";
-            /** @description SPLIT-914. The gear's care & usage guide: { sections[{title,instructions[]}], safetyWarnings[], proTips[], returnChecklist[] }. Generated at listing creation, vendor-editable, public. */
             careGuide: {
                 [key: string]: unknown;
             } | null;
@@ -15368,6 +4869,7 @@ export interface components {
              */
             deliveryFee?: string | null;
             deliveryRadiusMiles: number;
+            departureSpacingMinutes: number | null;
             /**
              * Format: decimal
              * @example 195.00
@@ -15385,7 +4887,6 @@ export interface components {
             /** Format: date-time */
             featuredUntil: string | null;
             gearGuideEnabled: boolean;
-            /** @description SPLIT-1735. Gear Guide settings: { alwaysHandOffTopics: string[], window: rental_only | always }. */
             gearGuideSettings: {
                 [key: string]: unknown;
             } | null;
@@ -15400,7 +4901,6 @@ export interface components {
                 y: number;
             }[];
             imageUrls: string[];
-            /** @description SPLIT Adventure Bundles: Polaris-style what's-included chips: Array<{ icon: IncludedIconKey; label; description? }>. Vendor-editable, public. */
             includedItems: Record<string, never>[] | null;
             instantBook: boolean;
             isFeatured: boolean;
@@ -15471,6 +4971,13 @@ export interface components {
             requiresBoaterLicense: boolean;
             requiresIdVerification: boolean;
             reviews: components["schemas"]["Review"][];
+            sale?: {
+                endsAt: string;
+                endsOn: string;
+                percentOff: number;
+                rentalFrom: string | null;
+                rentalUntil: string | null;
+            };
             slotDurationMinutes: number | null;
             slotMode: string;
             /**
@@ -15486,7 +4993,6 @@ export interface components {
             staffPublishPendingAt: string | null;
             /** @enum {string} */
             status: "draft" | "available" | "unavailable" | "rented" | "archived";
-            /** @description SPLIT-1266. Structured stay specifics: sleeps{bedrooms,beds,bathrooms,bedTypes[{type,count}]}, site{maxRigLength,maxVehicles,maxTents,padSurface,pullThrough}, rules{petsAllowed,smokingAllowed,firesAllowed,eventsAllowed,quietHoursStart,quietHoursEnd}, fees{cleaningFee,petFee}. Vendor-editable, public. Never store PII here. */
             stayDetails: {
                 [key: string]: unknown;
             } | null;
@@ -15497,72 +5003,51 @@ export interface components {
             taxResponsibilityAckAt: string | null;
             taxState: string | null;
             timeSlotDuration: number | null;
+            timeSlotMinutes: number | null;
             timezone?: string;
             totalReviews: number;
             /** Format: date-time */
             updatedAt: string;
-            /** @description SPLIT-1670. Usage allowance: { mileage?{includedPerDay|null, overageRate, unit mi|km, capPerBooking?}, generator?{includedHoursPerDay|null, overageRate}, fuel?{policy return_same_level|prepaid|none, refuelRatePerPct?, refuelFlatFee?} }. Rates are USD per unit. Vendor-editable, public. */
             usagePolicy: {
                 [key: string]: unknown;
             } | null;
-            /** @description SPLIT-1699. Video embeds: Array<{ provider youtube; videoId; url; title|null; authorName|null; thumbnailUrl|null; orientation portrait|landscape; durationSeconds|null; addedBy vendor|staff; addedAt; status active|unavailable; lastCheckedAt|null }>. Public readers receive only status=active entries. */
             videoEmbeds: Record<string, never>[] | null;
             videoUrls: string[];
+            waitlistOverride: boolean | null;
             /** @enum {string} */
             weatherPolicy: "none" | "full_refund";
             weeklyDiscountPct: number;
             year?: number | null;
         };
         ListingAvailabilityConflictDto: {
-            /** @description How many overlapping bookings/blocks this conflict represents. */
             count: number;
-            /** @description Human-readable conflict message. */
             message: string;
-            /** @description The blocked date sub-ranges backing this conflict. */
             ranges: components["schemas"]["AvailabilityConflictRangeDto"][];
-            /**
-             * @description The conflict source: 'booking' or 'maintenance'.
-             * @enum {string}
-             */
+            /** @enum {string} */
             type: "booking" | "maintenance";
         };
         ListingAvailabilityResponseDto: {
-            /** @description The overlapping bookings/maintenance blocks; omitted when available. */
             conflicts?: components["schemas"]["ListingAvailabilityConflictDto"][];
-            /** @description Whether the listing is available for the requested date/time window. */
             isAvailable: boolean;
         };
         ListingBrowseResponseDto: {
-            /** @description The current page of listings (owner projected to public-safe fields). */
             data: components["schemas"]["Listing"][];
-            /** @description SPLIT-1727: the radius centre applied to a location search; absent when the location matched by text only (a region, or no geocode). */
             geo?: components["schemas"]["BrowseGeoDto"];
-            /** @description The page size. */
             limit: number;
-            /** @description The current 1-based page number. */
+            nearby?: components["schemas"]["NearbyRentalsDto"];
             page: number;
-            /** @description Zero-result relaxation suggestions; present only when the query returned no listings. */
             suggestions?: components["schemas"]["ListingBrowseSuggestionDto"][];
-            /** @description Total matching listings across all pages. */
             total: number;
         };
         ListingBrowseSuggestionDto: {
-            /** @description Human-readable suggestion label. */
             label: string;
-            /** @description How many listings this relaxed query would return. */
             resultCount: number;
-            /** @description The relaxation kind (e.g. 'price', 'location', 'category', 'dates'). */
             type: string;
         };
         ListingCollectionResponseDto: {
-            /** @description The number of listings in `data`. */
             count: number;
-            /** @description The matching listings (owner projected to public-safe fields). */
             data: components["schemas"]["Listing"][];
-            /**
-             * @description Always true on success.
-             * @example true
-             */
+            /** @example true */
             success: boolean;
         };
         ListingDateBlockDto: {
@@ -15573,36 +5058,18 @@ export interface components {
             type: "blocked" | "instant-book";
         };
         ListingPricingStatsResponseDto: {
-            /**
-             * @description Mean daily price across the matching public listings.
-             * @example 84.5
-             */
+            /** @example 84.5 */
             averagePrice: number;
-            /** @description The category the stats were computed for. */
             category: string;
-            /** @description Number of public listings in the sample (0 when none match). */
             count: number;
-            /** @description The location filter applied, or null when unfiltered. */
             location?: string | null;
-            /**
-             * @description Highest daily price in the sample.
-             * @example 320
-             */
+            /** @example 320 */
             maxPrice: number;
-            /**
-             * @description Median daily price across the matching public listings.
-             * @example 75
-             */
+            /** @example 75 */
             medianPrice: number;
-            /**
-             * @description Lowest daily price in the sample.
-             * @example 20
-             */
+            /** @example 20 */
             minPrice: number;
-            /**
-             * @description A suggested competitive daily price (median × 0.95).
-             * @example 71.25
-             */
+            /** @example 71.25 */
             suggestedPrice: number;
         };
         ListingRateRule: {
@@ -15610,46 +5077,28 @@ export interface components {
             createdAt: string;
             /**
              * Format: date
-             * @description EXCLUSIVE — the first night the rule no longer applies to.
              * @example 2026-06-20
              */
             endDate: string;
             /**
              * Format: decimal
-             * @description SPLIT-1945 — absolute per-HOUR rate for flexible hourly rentals on the days
-             *     this rule governs (overrides `listing.pricePerHour`). Independent of
-             *     {@link nightlyRate}: a BOTH listing's "Saturday" rule may carry a day rate
-             *     AND an hourly rate. Mutually exclusive with {@link ratePct}.
              * @example 195.00
              */
             hourlyRate?: string | null;
             id: string;
             listing: components["schemas"]["Listing"];
             listingId: string;
-            /** @description Per-date minimum nights, evaluated on the CHECK-IN night only. 1..90. */
             minNights: number | null;
-            /** @description Vendor-facing label, e.g. "Summer peak" or "MEA break". */
             name: string;
             /**
              * Format: decimal
-             * @description Absolute per-night rate. Mutually exclusive with {@link ratePct}.
              * @example 195.00
              */
             nightlyRate?: string | null;
-            /** @description Explicit vendor escape hatch — highest term in the precedence ordering. */
             priority: number;
-            /**
-             * @description Relative delta against the listing base for whichever unit is being
-             *     priced, in percent. −90..+500. Mutually exclusive with every absolute
-             *     rate ({@link nightlyRate}, {@link hourlyRate}, {@link slotRate}).
-             */
             ratePct: number | null;
             /**
              * Format: decimal
-             * @description SPLIT-1948 — absolute per-DEPARTURE price for fixed-slot rentals on the
-             *     days this rule governs (overrides `listing.slotPrice`). Exists so a
-             *     90-minute slot can cost exactly $425 without a fractional hourly rate.
-             *     Mutually exclusive with {@link ratePct}.
              * @example 195.00
              */
             slotRate?: string | null;
@@ -15657,23 +5106,16 @@ export interface components {
             source: "vendor" | "starter";
             /**
              * Format: date
-             * @description Inclusive first night the rule can apply to.
              * @example 2026-06-20
              */
             startDate: string;
             /** Format: date-time */
             updatedAt: string;
-            /**
-             * @description UTC weekdays (0=Sun … 6=Sat) the rule applies to within its range.
-             *     NULL = every day. Deliberately UTC to match the day-count arithmetic in
-             *     `computeBaseRentalPrice`, which is UTC-instant based.
-             */
             weekdayMask: number[] | null;
         };
         ListingUnit: {
             /**
              * Format: decimal
-             * @description SPLIT-723: vendor-declared acquisition value of this unit (insurance/claims basis). DECIMAL, serialized as a string.
              * @example 195.00
              */
             acquisitionValue?: string | null;
@@ -15712,61 +5154,38 @@ export interface components {
             website?: string;
         };
         LogoutDto: {
-            /** @description The opaque refresh token of the session to sign out. The whole session is ended, every token rotated from it included. */
             refreshToken?: string;
         };
         MaintenanceBlock: {
+            amountPaid: string | null;
+            /** @enum {string|null} */
+            bookedVia: "text" | "phone" | "other" | "walk_in" | null;
+            /** Format: date-time */
+            confirmationSentAt: string | null;
+            confirmationSentTo: string | null;
             /** Format: date-time */
             createdAt: string;
+            createdByUserId: string | null;
+            customerEmail: string | null;
+            customerName: string | null;
+            customerPhone: string | null;
             /**
              * Format: date
              * @example 2026-06-20
              */
             endDate: string;
             endTime: string | null;
-            /**
-             * @description SPLIT-1392 — how many UNITS of the listing this block consumes.
-             *
-             *     ⚠️ NULL means "closes the listing entirely", which is both the legacy
-             *     behaviour and the correct semantic for a vendor blackout: a blackout means
-             *     THIS LISTING IS SHUT, not that one unit of it is busy. Every pre-existing
-             *     row is NULL, so the availability gates stay byte-identical until a vendor
-             *     opts in.
-             *
-             *     A positive integer means "N units are rented elsewhere", which is what an
-             *     imported hold actually asserts. iCal has NO quantity property, so a feed
-             *     can only ever say "at least one unit is busy"; the real number comes from
-             *     the per-feed `CalendarFeed.unitsPerHold` setting and is denormalised here
-             *     at insert time so the browse filter can do capacity arithmetic in SQL
-             *     without joining `calendar_feed`.
-             */
             heldUnits: number | null;
             id: string;
             listing: components["schemas"]["Listing"];
             listingId: string;
+            /** @enum {string|null} */
+            paymentMethod: "other" | "cash" | "card_in_person" | "venmo" | "zelle" | "check" | null;
+            price: string | null;
             reason: string;
             sourceFeed: components["schemas"]["CalendarFeed"] | null;
             sourceFeedId: string | null;
-            /**
-             * @description SPLIT-1391 — RECURRENCE-ID of a single overridden occurrence, when the
-             *     source event carries one. Part of the identity key because a recurring
-             *     event's exception shares its parent's UID and would otherwise collide.
-             */
             sourceRecurrenceId: string | null;
-            /**
-             * @description SPLIT-1391 (invariant I5) — the external event's own iCal UID.
-             *
-             *     The reconcile used to key on `toDateKey(start)|toDateKey(end)`, which
-             *     COLLAPSES a 09:00 and a 14:00 hold on the same day into one entry:
-             *     `if (!freshBlocks.has(key))` then silently dropped the second. A vendor
-             *     selling five slots a day lost four of them, and the loss was invisible
-             *     because `importedCount` counted what survived the collapse.
-             *
-             *     Keyed with {@link sourceRecurrenceId} and `sourceFeedId`, this is the
-             *     stable identity the set difference runs over. NULL for vendor-created
-             *     blocks (never feed-sourced) and for legacy SYNC rows imported before this
-             *     column existed, which fall back to the date key so they still reconcile.
-             */
             sourceUid: string | null;
             /**
              * Format: date
@@ -15775,12 +5194,9 @@ export interface components {
             startDate: string;
             startTime: string | null;
             /** @enum {string} */
-            type: "maintenance" | "unavailable" | "sync";
+            type: "maintenance" | "unavailable" | "sync" | "manual_booking";
             /** Format: date-time */
             updatedAt: string;
-        };
-        MarkMessagesAsReadDto: {
-            messageIds: string[];
         };
         MarkNotReturnedDto: {
             note?: string;
@@ -15789,7 +5205,6 @@ export interface components {
             adConsent?: boolean;
             analyticsConsent?: boolean;
             fbclid?: string;
-            /** @description ISO date string: when the browser first saw this visitor. */
             firstSeenAt?: string;
             gclid?: string;
             landingPage?: string;
@@ -15800,13 +5215,6 @@ export interface components {
             utmMedium?: string;
             utmSource?: string;
             utmTerm?: string;
-        };
-        MergeGearModelsDto: {
-            /**
-             * Format: uuid
-             * @description The duplicate to fold into the model in the path; it is retired.
-             */
-            loserId: string;
         };
         Message: {
             content: string;
@@ -15829,24 +5237,11 @@ export interface components {
             createdAt: string;
             id: string;
             isActive: boolean;
-            /**
-             * @description Distinguishes lifecycle (auto-dispatched) templates from QUICK_REPLY
-             *     canned snippets the vendor inserts manually in chat (SPLIT-486). Defaults
-             *     to LIFECYCLE so every pre-existing row keeps its original semantics.
-             * @enum {string}
-             */
+            /** @enum {string} */
             kind: "LIFECYCLE" | "QUICK_REPLY";
-            /** @description Optional vendor-facing label (e.g. "Pickup instructions"). */
             name: string;
-            /** @description Optional subject — used by the email channel (a later increment). */
             subject: string;
-            /**
-             * @description The lifecycle event this template is bound to. Required for LIFECYCLE
-             *     templates; NULL for QUICK_REPLY templates, which have no lifecycle binding
-             *     and are inserted manually in chat (SPLIT-486 — made nullable to allow
-             *     canned quick replies that never auto-fire).
-             * @enum {string|null}
-             */
+            /** @enum {string|null} */
             trigger: "BOOKING_CONFIRMED" | "PICKUP_REMINDER_24H" | "RETURN_REMINDER_24H" | "POST_RETURN" | null;
             /** Format: date-time */
             updatedAt: string;
@@ -15860,36 +5255,22 @@ export interface components {
             /** @enum {string} */
             unit: "mi" | "km";
         };
-        MileageUsageSummaryDto: {
-            /** @description return minus pickup; null when a reading is missing/invalid. */
-            driven: number | null;
-            /** @description Included for the whole trip (days x perDay, capped by capPerBooking); null = unlimited. */
-            included: number | null;
-            /** @description Per-day allowance; null = unlimited. */
-            includedPerDay: number | null;
-            /** @description Units over the allowance; null when `driven` is unknown. */
-            overage: number | null;
-            /** @description USD per unit over the allowance. */
-            overageRate: number;
-            pickup: number | null;
-            pickupPhotoUrl: string | null;
-            return: number | null;
-            returnPhotoUrl: string | null;
-            /** @description round2(overage x overageRate); a PREFILL, nothing is charged. */
-            suggestedAmount: number;
-            /** @enum {string} */
-            unit: "mi" | "km";
+        NearbyPlaceDto: {
+            categories: string[];
+            count: number;
+            distanceKm: number | null;
+            /** @example Eden Prairie, Minnesota */
+            label: string;
+            lat: number;
+            lng: number;
+            region: string | null;
         };
-        ModerateReviewDto: Record<string, never>;
-        ModerationDto: {
-            /** @enum {string} */
-            moderationStatus: "visible" | "hidden";
-        };
-        ModifyBookingDatesDto: {
-            endDate: string;
-            endTime?: string;
-            startDate: string;
-            startTime?: string;
+        NearbyRentalsDto: {
+            places: components["schemas"]["NearbyPlaceDto"][];
+            placesMatchFilters: boolean;
+            regions?: string[];
+            rentalsAtPlace: number;
+            totalRentals?: number;
         };
         Notification: {
             /** Format: date-time */
@@ -15900,212 +5281,83 @@ export interface components {
             message: string;
             recipientId: string;
             /** @enum {string} */
-            type: "NEW_MESSAGE" | "BOOKING_REQUEST" | "BOOKING_CONFIRMED" | "BOOKING_REJECTED" | "NEW_REVIEW" | "SEARCH_ALERT" | "PICKUP_REMINDER" | "RETURN_REMINDER" | "RISK_REVIEW" | "DAMAGE_CLAIM" | "DISPUTE_UPDATE" | "BOOKING_CANCELLED" | "BOOKING_DATE_CHANGED" | "BOOKING_OVERDUE" | "INSURANCE_EXPIRING" | "CALENDAR_SYNC" | "RESCHEDULE_PROPOSAL" | "KYC_APPROVED" | "KYC_REJECTED" | "KYC_INFO_REQUESTED" | "LISTING_PROMOTED" | "REWARD_EARNED" | "LISTING_PROMOTION_ENDED" | "VENDOR_APPLICATION_APPROVED" | "VENDOR_ONBOARDING_APPROVED" | "VENDOR_ONBOARDING_SUBMITTED" | "VENDOR_APPLICATION_RECEIVED" | "CHARGEBACK_DISPUTE" | "PACKAGE_STAFF_ASSIGNMENT_REQUESTED" | "PACKAGE_STAFF_ASSIGNMENT_APPROVED" | "PACKAGE_STAFF_ASSIGNMENT_REJECTED" | "LISTING_PUBLISHED_BY_STAFF" | "LISTING_VIDEO_UNAVAILABLE" | "GEAR_GUIDE_GAP" | "GEAR_GUIDE_READY" | "LISTING_VIDEO_ADDED_BY_STAFF" | "PAYOUT_ALERT" | "BOATER_LICENSE_REMINDER" | "INCIDENTAL_CHARGE" | "GIFT_CARD_RECEIVED" | "GIFT_CARD_REVIEW_HOLD" | "GIFT_CARD_DELIVERED" | "GIFT_CARD_CLAIMED" | "GIFT_CARD_UNDELIVERABLE" | "GIFT_CARD_ACCOUNT_NOTICE" | "PAYOUT_UPDATE" | "PAYMENT_UPDATE" | "BOOKING_COMPLETED" | "REVIEW_REQUEST" | "LISTING_MODERATION" | "VENDOR_APPLICATION_REJECTED";
+            type: "NEW_MESSAGE" | "BOOKING_REQUEST" | "BOOKING_CONFIRMED" | "BOOKING_REJECTED" | "NEW_REVIEW" | "SEARCH_ALERT" | "PICKUP_REMINDER" | "RETURN_REMINDER" | "RISK_REVIEW" | "DAMAGE_CLAIM" | "DISPUTE_UPDATE" | "BOOKING_CANCELLED" | "BOOKING_DATE_CHANGED" | "BOOKING_OVERDUE" | "INSURANCE_EXPIRING" | "CALENDAR_SYNC" | "RESCHEDULE_PROPOSAL" | "KYC_APPROVED" | "KYC_REJECTED" | "KYC_INFO_REQUESTED" | "LISTING_PROMOTED" | "REWARD_EARNED" | "LISTING_PROMOTION_ENDED" | "VENDOR_APPLICATION_APPROVED" | "VENDOR_ONBOARDING_APPROVED" | "VENDOR_ONBOARDING_SUBMITTED" | "VENDOR_APPLICATION_RECEIVED" | "CHARGEBACK_DISPUTE" | "PACKAGE_STAFF_ASSIGNMENT_REQUESTED" | "PACKAGE_STAFF_ASSIGNMENT_APPROVED" | "PACKAGE_STAFF_ASSIGNMENT_REJECTED" | "LISTING_PUBLISHED_BY_STAFF" | "LISTING_VIDEO_UNAVAILABLE" | "GEAR_GUIDE_GAP" | "GEAR_GUIDE_READY" | "LISTING_VIDEO_ADDED_BY_STAFF" | "PAYOUT_ALERT" | "BOATER_LICENSE_REMINDER" | "INCIDENTAL_CHARGE" | "GIFT_CARD_RECEIVED" | "GIFT_CARD_REVIEW_HOLD" | "GIFT_CARD_DELIVERED" | "GIFT_CARD_CLAIMED" | "GIFT_CARD_UNDELIVERABLE" | "GIFT_CARD_ACCOUNT_NOTICE" | "PAYOUT_UPDATE" | "PAYMENT_UPDATE" | "BOOKING_COMPLETED" | "REVIEW_REQUEST" | "LISTING_MODERATION" | "VENDOR_APPLICATION_REJECTED" | "WAIVER_REMINDER" | "WAIVER_ACTIVITY" | "GIFT_CARD_SOLD" | "GIFT_CARD_SALE_REVERSED" | "REVIEW_REPLY" | "TEAM_UPDATE" | "WAITLIST_OPEN" | "VENDOR_EMAIL_UPDATE";
         };
         OAuthExchangeDto: {
             code: string;
         };
-        OfflineTurnDto: {
-            /**
-             * Format: uuid
-             * @description A UUID the device generates per offline answer. Posting the same id again for the same booking records nothing new (the first post is kept), so a retry after a dropped connection is safe.
-             */
-            clientTurnId: string;
-            /** @description Milliseconds the device took to answer. */
-            latencyMs?: number;
-            question: string;
-            /**
-             * @description pack: a ready answer from the downloaded pack; model: the on-device model; procedure: a procedure card from the pack.
-             * @enum {string}
-             */
-            source: "pack" | "model" | "procedure";
-            /** @description The pack topic the answer came from, when there was one. */
-            topicSlug?: string;
-        };
-        OfflineTurnResultDto: {
-            /** Format: uuid */
-            clientTurnId: string;
-            /** @description True when this clientTurnId was already recorded. */
-            duplicate: boolean;
-            /**
-             * Format: uuid
-             * @description The assistant turn recording this answer (the first post of this clientTurnId, for a repeat). Usable with POST /gear-guide/turns/:id/feedback.
-             */
-            turnId: string;
-        };
-        OfflineTurnsDto: {
-            /**
-             * @description Which client answered. Default ios.
-             * @enum {string}
-             */
-            channel?: "ios" | "android" | "web" | "siri";
-            /**
-             * Format: uuid
-             * @description Add the turns to this session of the caller's for this booking. Omitted: a new session.
-             */
-            sessionId?: string;
-            /** @description In the order they were asked. clientTurnId is unique per post. */
-            turns: components["schemas"]["OfflineTurnDto"][];
-        };
-        OfflineTurnsResponseDto: {
-            /** @description Turns recorded by this post. */
-            accepted: number;
-            /** @description Turns already recorded by an earlier post. */
-            duplicates: number;
-            /** Format: uuid */
-            sessionId: string | null;
-            turns: components["schemas"]["OfflineTurnResultDto"][];
-        };
         OtpSendDto: {
-            /** @description The opaque login-challenge token. */
             challengeToken: string;
         };
         OtpVerifyDto: {
-            /** @description The opaque login-challenge token. */
             challengeToken: string;
-            /** @description The six-digit code emailed to the account. */
             code: string;
-        };
-        OverrideFaqDto: {
-            answer: string;
-            /** @description The question as the vendor words it for every renter to see (the FAQ item's title and example question). */
-            title: string;
-        };
-        ParseSearchDto: {
-            query: string;
-        };
-        PasskeyDeleteDto: {
-            /** @description Current account password (re-auth). */
-            password: string;
-        };
-        PasskeyRegisterOptionsDto: {
-            /** @description Current account password (re-auth). */
-            password: string;
-        };
-        PasskeyRegisterVerifyDto: {
-            /** @description The RegistrationResponseJSON produced by @simplewebauthn/browser startRegistration(). */
-            credential: Record<string, never>;
-            /** @description User-chosen label for this passkey. */
-            name?: string;
-            /** @description The opaque registration-challenge token. */
-            registrationToken: string;
-        };
-        PasskeyRenameDto: {
-            /** @description New label for this passkey. */
-            name: string;
-        };
-        PauseTtdVendorDto: {
-            reason: string;
         };
         PayoutDetailDto: {
             /**
              * Format: decimal
-             * @description Gross payout amount (DECIMAL string).
              * @example 195.00
              */
             amount: string;
-            /**
-             * Format: date-time
-             * @description When the payout row was created.
-             */
+            /** Format: date-time */
             createdAt: string;
-            /** @description SPLIT-1870: true while the payout is saved and waiting for funds to settle on our side (nothing for the vendor to do). */
             delayed: boolean;
-            /** @description Human-readable description, or null. */
             description?: string | null;
-            /** @description Failure reason when the payout failed, or null. */
             failureReason?: string | null;
             /**
              * Format: decimal
-             * @description Payout processing fee (DECIMAL string).
              * @example 195.00
              */
             fee: string;
-            /** @description Payout id. */
             id: string;
             /**
              * Format: decimal
-             * @description Net amount after fee (DECIMAL string).
              * @example 195.00
              */
             netAmount: string;
-            /**
-             * Format: date-time
-             * @description When the payout was processed, or null.
-             */
+            /** Format: date-time */
             processedAt?: string | null;
-            /**
-             * @description Payout status.
-             * @enum {string}
-             */
+            /** @enum {string} */
             status: "pending" | "processing" | "completed" | "failed" | "cancelled";
-            /**
-             * @description SPLIT-1870: "Delayed, no action needed" while `delayed` is true, otherwise null.
-             * @example Delayed, no action needed
-             */
+            /** @example Delayed, no action needed */
             statusNote: string | null;
         };
         PayoutDetailResponseDto: {
             payout: components["schemas"]["PayoutDetailDto"];
-            /**
-             * @description Always true on success.
-             * @example true
-             */
+            /** @example true */
             success: boolean;
         };
         PayoutHistoryResponseDto: {
-            /** @description The vendor's payout ledger, newest first. */
             payouts: components["schemas"]["PayoutListItemDto"][];
-            /**
-             * @description Always true on success.
-             * @example true
-             */
+            /** @example true */
             success: boolean;
         };
         PayoutListItemDto: {
             /**
              * Format: decimal
-             * @description Gross payout amount (DECIMAL string).
              * @example 195.00
              */
             amount: string;
-            /**
-             * Format: date-time
-             * @description When the payout row was created.
-             */
+            /** Format: date-time */
             createdAt: string;
-            /** @description SPLIT-1870: true while the payout is saved and waiting for funds to settle on our side (nothing for the vendor to do). */
             delayed: boolean;
-            /** @description Human-readable description, or null. */
             description?: string | null;
             /**
              * Format: decimal
-             * @description Payout processing fee (DECIMAL string).
              * @example 195.00
              */
             fee: string;
-            /** @description Payout id. */
             id: string;
             /**
              * Format: decimal
-             * @description Net amount after fee (DECIMAL string).
              * @example 195.00
              */
             netAmount: string;
-            /**
-             * Format: date-time
-             * @description When the payout was processed, or null.
-             */
+            /** Format: date-time */
             processedAt?: string | null;
-            /**
-             * @description Payout status.
-             * @enum {string}
-             */
+            /** @enum {string} */
             status: "pending" | "processing" | "completed" | "failed" | "cancelled";
-            /**
-             * @description SPLIT-1870: "Delayed, no action needed" while `delayed` is true, otherwise null.
-             * @example Delayed, no action needed
-             */
+            /** @example Delayed, no action needed */
             statusNote: string | null;
         };
         PlanTripDto: {
@@ -16119,63 +5371,15 @@ export interface components {
             activities: string[];
             /** @example Yosemite National Park, CA */
             destination: string;
-            /**
-             * @description Number of days for the trip
-             * @example 3
-             */
+            /** @example 3 */
             duration: number;
             /**
              * @example intermediate
              * @enum {string}
              */
             experienceLevel?: "beginner" | "intermediate" | "advanced";
-            /**
-             * @description Number of people in the group
-             * @example 2
-             */
+            /** @example 2 */
             numPeople: number;
-        };
-        PlannedTripWindowDto: {
-            fromDays: number;
-            toDays: number;
-        };
-        PlatformPayoutPreviewResponseDto: {
-            /** @description Stripe available balance in dollars (settled funds). */
-            available: number;
-            /** @description Payout currency (always 'usd' today). */
-            currency: string;
-            /** @description SPLIT audit 2026-09-07 fix-2: this admin surface's OWN recently-accepted platform payouts, netted out defensively on top of Stripe's own balance. See the service's PLATFORM_PAYOUT_INFLIGHT_WINDOW_MS doc for why this is a bounded, self-expiring margin, never a standing liability. */
-            inFlightPlatformPayout: number;
-            /**
-             * @description Which Stripe key mode produced these numbers.
-             * @enum {string}
-             */
-            keyMode: "live" | "test" | "missing";
-            /** @description Stripe pending balance in dollars. Context only: Stripe already excludes it from `available`, so it is never subtracted twice. */
-            pending: number;
-            /** @description Up to 200 reserved rows, oldest rental end date first (experience rows last). */
-            reservedBreakdown: components["schemas"]["ReservedVendorPayoutRowDto"][];
-            /** @description How many captured charges still await a vendor transfer (the rows reservedTax and the breakdown cover). */
-            reservedCount: number;
-            /** @description SPLIT-1836: what Splitt owes on gift cards (every Splitt Credit balance plus the face value of paid-for cards nobody has claimed yet), in dollars. Kept in the balance: the credit-funded vendor payouts are paid from it (the reserve model). */
-            reservedGiftCardLiability: number;
-            /** @description SPLIT audit 2026-09-07 fix-3b: unremitted Stripe Tax collected on the captured charges still awaiting a vendor transfer (the breakdown's rows), owed to a tax authority, never Splitt's to withdraw. */
-            reservedTax: number;
-            /** @description What Splitt owes its payees: the sum of every vendor and experience-host ledger balance, floored at 0 per payee (SPLIT-1780). Shares kept on cancelled bookings and the remainder of a partial withdrawal count; shares already transferred do not. */
-            reservedVendorPayout: number;
-            /** @description available minus reservedVendorPayout minus reservedTax minus inFlightPlatformPayout minus reservedGiftCardLiability, clamped at zero. The ceiling the POST route enforces. */
-            safeAmount: number;
-            /** @description Always true on a 200. */
-            success: boolean;
-        };
-        PrefillListingDto: {
-            /**
-             * @description Optional free-text nudge from the vendor (e.g. "2021 Trek Marlin, size L").
-             *     Capped to keep the prompt bounded and the AI-quota spend predictable.
-             */
-            hint?: string;
-            /** Format: uri */
-            imageUrl: string;
         };
         PricingRecommendation: {
             applied: boolean;
@@ -16219,164 +5423,25 @@ export interface components {
              */
             suggestedPrice: string;
         };
-        ProcessAutomaticPayoutsDto: {
-            minimumBalance?: number;
-        };
-        ProcessRefundDto: {
-            amount?: number;
-            /** Format: uuid */
-            bookingId: string;
-            /** @description Renter-visible free-text reason (max 500 characters); shown on the booking and emailed. */
-            reason?: string;
-            /**
-             * @description Why the refund was issued. REQUIRED for a vendor-family caller (400 otherwise); an admin may omit it.
-             * @enum {string}
-             */
-            reasonCode?: "early_return" | "unused_days" | "service_issue" | "goodwill" | "overcharge" | "other";
-            /** @description REQUIRED (SPLIT-1876; 400 without it). A client-generated id for THIS refund request: send a fresh UUID each time the refund form is submitted. A retry of the same request sends the same id and is answered with the refund it already made (no second refund, whatever the booking was paid with); two different refunds, even of the same amount minutes or months apart, send different ids and are both issued. Reusing an id with a different amount is a 409 (REFUND_REQUEST_ID_REUSED). */
-            requestId: string;
-        };
-        PromoCode: {
-            code: string;
-            /** Format: date-time */
-            createdAt: string;
-            createdBy: components["schemas"]["User"] | null;
-            /**
-             * @description SPLIT-1403 — who minted this code. Set from the JWT on the vendor create
-             *     path (never client-settable); `null` for every code that predates this
-             *     ticket and for admin-created codes that do not record an author.
-             *
-             *     ON DELETE SET NULL (not CASCADE): a promo code is a money-off instrument
-             *     whose redemption history is financial record — deleting the staff member or
-             *     vendor who created it must never delete the instrument itself.
-             */
-            createdById: string | null;
-            description: string | null;
-            /** @enum {string} */
-            discountType: "PERCENT" | "FIXED";
-            /**
-             * Format: decimal
-             * @example 195.00
-             */
-            discountValue: string;
-            id: string;
-            isActive: boolean;
-            listing: components["schemas"]["Listing"] | null;
-            /**
-             * @description SPLIT-1403 — the listing this code is SCOPED to, or `null` for a
-             *     PLATFORM-WIDE code.
-             *
-             *     `null` is the pre-existing behaviour and the default: every code that
-             *     existed before this ticket stays platform-wide and is completely
-             *     unaffected. A non-null value makes the code redeemable ONLY against a
-             *     booking of that listing — enforced in `PromoCodeService.validateForAmount`
-             *     (the checkout preview + the booking path's price computation) AND again in
-             *     `redeemUnderLock` under the row lock, so the scope can never be bypassed by
-             *     validating against one listing and booking another.
-             *
-             *     `code` remains GLOBALLY unique — scoping narrows where a code may be used,
-             *     it does not create a per-listing code namespace. Two vendors cannot both
-             *     mint "SUMMER10".
-             *
-             *     ON DELETE CASCADE: a listing's promo codes are meaningless once the listing
-             *     is gone, and leaving them behind would silently convert a vendor's
-             *     listing-scoped code into an orphan holding a globally-unique code string.
-             */
-            listingId: string | null;
-            maxRedemptions: number | null;
-            /**
-             * Format: decimal
-             * @example 195.00
-             */
-            minBookingAmount?: string | null;
-            perUserLimit: number;
-            timesRedeemed: number;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            validFrom: string | null;
-            /** Format: date-time */
-            validUntil: string | null;
-        };
         PublicBookingUserDto: {
-            /** @description First name. */
             firstName: string;
-            /** @description User id. */
             id: string;
-            /** @description Last name. */
             lastName: string;
-            /** @description Public avatar URL, or null. */
             profileImageUrl?: string | null;
         };
         PublicOwnerDto: {
-            /** @description SPLIT-684: whether this vendor can accept payments. True when a Stripe Connect account is linked. The raw `stripeAccountId` is never exposed. */
             acceptsPayments: boolean;
-            /** @description Average review rating. */
             averageRating: number;
-            /** @description SPLIT-992: the owner's own bio. Absent means render nothing; no placeholder copy is substituted. */
             bio?: string | null;
-            /** @description First name. */
             firstName: string;
-            /** @description Owner (vendor) user id. */
             id: string;
-            /** @description SPLIT-991: whether this owner has completed ID verification (KYC). Clients MUST gate any verified badge on `=== true`. Unlike `acceptsPayments` above, this field fails CLOSED, so an absent value means "show no badge", never "verified". */
             isVerified: boolean;
-            /** @description Last name. */
             lastName: string;
-            /**
-             * Format: date-time
-             * @description SPLIT-992: the owner account-creation timestamp, for a real tenure line. Clients suppress the line entirely under one full year rather than rounding up.
-             */
+            /** Format: date-time */
             memberSince?: string | null;
-            /** @description Public avatar URL, or null. */
             profileImageUrl?: string | null;
-            /** @description Public store name, or null. */
             storeName?: string | null;
-            /** @description Total number of reviews. */
             totalReviews: number;
-        };
-        PushPreviewDto: {
-            context?: {
-                [key: string]: unknown;
-            };
-        };
-        PushTemplate: {
-            /**
-             * @description APNs `aps.alert.body` / FCM `notification.body`. Supports `{{variable}}`
-             *     interpolation; hard-capped at 500 (the existing `MAX_BODY_LENGTH`).
-             */
-            body: string;
-            category: string;
-            /** Format: date-time */
-            createdAt: string;
-            /**
-             * @description Destination for a MARKETING push (transactional pushes derive theirs from
-             *     the bell's own link, so this stays null for them).
-             */
-            deepLink: string;
-            id: string;
-            isActive: boolean;
-            /**
-             * @description Unique lookup key. Transactional rows key on the `NotificationType` value
-             *     (e.g. `BOOKING_CONFIRMED`); marketing rows on an operator slug (e.g.
-             *     `spring-sale-2026`). Uniqueness is what makes `resolveTransactional` a
-             *     single indexed read on the push hot path.
-             */
-            key: string;
-            name: string;
-            /** @description APNs `aps.alert.title` / FCM `notification.title`. Hard-capped at 120. */
-            title: string;
-            /** @enum {string} */
-            type: "transactional" | "marketing";
-            /** Format: date-time */
-            updatedAt: string;
-            /** @description Variable names discovered in `title` + `body` (recomputed on write). */
-            variables: string[];
-        };
-        PushTestSendDto: {
-            context?: {
-                [key: string]: unknown;
-            };
         };
         QuirkChipDto: {
             id: string;
@@ -16397,140 +5462,24 @@ export interface components {
             startDate: string;
             startTime?: string;
         };
-        ReactivateAccountDto: {
-            /** Format: email */
-            email: string;
-            password: string;
-        };
-        ReassignUnitDto: {
-            /** Format: uuid */
-            unitId: string;
-        };
-        ReconciliationReport: {
-            /** Format: date-time */
-            createdAt: string;
-            /** @description The drifted vendors (empty when CLEAN). */
-            discrepancies: Record<string, never>[] | null;
-            /** @description Number of vendors whose stored balance drifted beyond tolerance. */
-            discrepancyCount: number;
-            id: string;
-            /**
-             * Format: date-time
-             * @description When the reconciliation run executed.
-             */
-            runAt: string;
-            /** @description What was reconciled. Currently always `vendor-balances`. */
-            scope: string;
-            /**
-             * @description `clean` | `discrepancies_found`. varchar, not a PG enum (project convention).
-             * @enum {string}
-             */
-            status: "clean" | "discrepancies_found";
-            /**
-             * @description Number of vendors checked this run: those with ledger activity plus every
-             *     Stripe-connected vendor (SPLIT audit 2026-09-07 vendor payouts).
-             */
-            vendorsChecked: number;
-        };
         RecordMaintenanceDto: {
-            /** @description Uploaded receipt/photo URLs (upload-host allow-listed). */
             attachmentUrls?: string[];
-            /**
-             * @description Parts/labor cost of this maintenance event (USD).
-             * @example 129.99
-             */
+            /** @example 129.99 */
             cost?: number;
             /** @example Replaced air filter and spark plugs; topped up coolant. */
             description: string;
-            /**
-             * @description Hour-meter / odometer reading at the time of service.
-             * @example 340
-             */
+            /** @example 340 */
             hoursReadingAt?: number;
             /**
              * @example service
              * @enum {string}
              */
             kind: "service" | "repair" | "inspection";
-            /**
-             * @description When the maintenance was actually performed (defaults to now if omitted).
-             * @example 2026-07-09T14:30:00.000Z
-             */
+            /** @example 2026-07-09T14:30:00.000Z */
             performedAt?: string;
         };
-        RecordManualDto: {
-            /** @description Must be true: the caller attests they own or may share the manual. The attestation text is stored server-side. */
-            attested: boolean;
-            /**
-             * Format: uri
-             * @description The private blob URL the client upload returned (https, on the private store, under manuals/<modelId>/).
-             */
-            blobUrl: string;
-            /** @description Which manual this is: 'hull', 'engine', 'manual' (default). */
-            label?: string;
-        };
         RefreshTokenDto: {
-            /** @description The opaque refresh token issued at login. */
             refreshToken: string;
-        };
-        RefundIncidentalChargeDto: {
-            /** @description Dollars to refund (at most two decimals). Omit to refund everything still refundable (captured - already refunded). */
-            amount?: number;
-            /** @description Renter-visible reason for the refund (max 500 characters). */
-            reason: string;
-        };
-        RefundableBalanceResponseDto: {
-            /**
-             * @description The captured rental charge, pre-tax (what a refund is clamped against). 0 when the booking is unpaid.
-             * @example 450
-             */
-            charged: number;
-            /** @example usd */
-            currency: string;
-            /**
-             * @description charged - refunded (never negative): the largest amount `POST /payments/refund` accepts now. 0 when unpaid.
-             * @example 410
-             */
-            refundable: number;
-            /**
-             * @description Completed refunds already issued against that charge.
-             * @example 40
-             */
-            refunded: number;
-        };
-        RegisterDeviceTokenDto: {
-            /** @enum {string} */
-            environment?: "sandbox" | "production";
-            /** @enum {string} */
-            platform: "ios" | "android";
-            token: string;
-        };
-        RegisterFcmTokenDto: {
-            fcmToken: string;
-            /** @enum {string} */
-            platform?: "ios" | "android";
-        };
-        RejectAccessGrantDto: {
-            reason?: string;
-        };
-        RejectBookingDto: {
-            reason?: string;
-        };
-        RejectGiftCardOrderDto: {
-            /** @example Card fingerprint seen on three accounts this week */
-            reason: string;
-        };
-        RejectInsurancePolicyDto: {
-            /** @description Reason for rejection, surfaced to the vendor. */
-            rejectionReason: string;
-        };
-        RejectVerificationDto: {
-            /** @description Reason for rejection, surfaced to the user. */
-            rejectionReason: string;
-        };
-        ReleaseCreditPayoutHoldDto: {
-            /** @example Dispute won; the booking was real and the vendor delivered. */
-            reason: string;
         };
         RenterBoaterLicenseDto: {
             expiresAt?: string | null;
@@ -16541,166 +5490,53 @@ export interface components {
         RenterCardDto: {
             averageRating: number | null;
             boaterLicense: components["schemas"]["RenterBoaterLicenseDto"] | null;
-            /** @description Bookings this renter has COMPLETED platform-wide. */
             completedRentals: number;
-            /** @description ISO instant contact access closes (rental end + 7 days). */
             contactAvailableUntil: string | null;
             /** @enum {string} */
             disclosureTier: "NONE" | "REQUEST" | "CONTACT" | "PICKUP" | "RECORD";
-            /** @description Whether a phone number exists at all, so the UI can say "no phone on file" rather than render an empty reveal. */
             hasPhoneOnFile: boolean;
             isIdVerified: boolean;
             isPhoneVerified: boolean;
-            /** @description ISO date the renter joined. */
             memberSince: string | null;
-        };
-        RenterContactResponseDto: {
-            /** @description The booking this disclosure was made for. */
-            bookingId: string;
-            /** @description ISO instant this access closes (rental end + 7 days). The UI renders it so the vendor knows the window is finite. */
-            disclosedUntil: string | null;
-            /** @description The renter's email address. */
-            email: string | null;
-            /** @description The renter's phone number, or null when they have none on file (phone is optional at registration and checkout). */
-            phone: string | null;
-            /** @description Whether that phone number has been verified by Splitt. */
-            phoneVerified: boolean;
-            /** @description Purpose limitation shown to the vendor at the moment of disclosure. */
-            purposeNotice: string;
-        };
-        ReportReviewDto: {
-            details?: string;
-            /** @enum {string} */
-            reason: "spam" | "harassment" | "inappropriate" | "scam" | "other";
-        };
-        ReportReviewResponseDto: {
-            reported: boolean;
-        };
-        RequestDeletionCodeDto: {
-            password: string;
-        };
-        RequestMoreInfoDto: {
-            /** @description What the user needs to fix or resubmit, surfaced to them. */
-            note: string;
         };
         RequestPayoutDto: {
             amount?: number;
             description?: string;
         };
         RequestPayoutResponseDto: {
-            /**
-             * @description Of `notWithdrawnAmount`, dollars in a payout that is saved and will be sent automatically once funds settle.
-             * @example 0
-             */
+            /** @example 0 */
             delayedAmount: number;
-            /**
-             * @description Dollars asked for (or withdrawable, when no amount was given) that this request did not send, delayed ones included; they stay in the balance or in a saved payout. Server-computed.
-             * @example 28
-             */
+            /** @example 28 */
             notWithdrawnAmount: number;
-            /** @description The first payout of the request. Kept for compatibility: read `payouts` and the amounts for the whole outcome. */
             payout: components["schemas"]["RequestedPayoutDto"];
-            /** @description Every payout this request minted or resumed (a card-funded one and a credit-funded one at most), card-funded first. */
             payouts: components["schemas"]["RequestedPayoutDto"][];
-            /**
-             * @description Always true on success.
-             * @example true
-             */
+            /** @example true */
             success: boolean;
-            /**
-             * @description Dollars this request sent (the payouts that completed), server-computed.
-             * @example 60
-             */
+            /** @example 60 */
             withdrawnAmount: number;
         };
         RequestedPayoutDto: {
             /**
              * Format: decimal
-             * @description Gross payout amount (DECIMAL string).
              * @example 195.00
              */
             amount: string;
-            /**
-             * Format: date-time
-             * @description When the payout row was created.
-             */
+            /** Format: date-time */
             createdAt: string;
-            /** @description True while the payout is saved and waiting for funds to settle on our side (nothing for the vendor to do). */
             delayed: boolean;
-            /** @description Payout id. */
             id: string;
             /**
              * Format: decimal
-             * @description Net amount after fee (DECIMAL string).
              * @example 195.00
              */
             netAmount: string;
-            /**
-             * @description Payout status.
-             * @enum {string}
-             */
+            /** @enum {string} */
             status: "pending" | "processing" | "completed" | "failed" | "cancelled";
-            /**
-             * @description "Delayed, no action needed" while `delayed` is true, otherwise null.
-             * @example Delayed, no action needed
-             */
+            /** @example Delayed, no action needed */
             statusNote: string | null;
         };
         ResendVerificationDto: {
-            /** @description Safe in-app relative path to land on after verifying (starts with a single "/"). An unsafe value is silently dropped. */
             returnTo?: string;
-        };
-        ReservedVendorPayoutRowDto: {
-            /** @description The rental booking or experience booking id the cut belongs to. See `bookingKind`. */
-            bookingId: string;
-            /**
-             * @description Which table `bookingId` names: `booking` (rental) or `experience_booking` (package).
-             * @enum {string}
-             */
-            bookingKind: "rental" | "experience";
-            /**
-             * @description Booking (or experience booking) status. CONFIRMED rows are reserved too: the money is already in the platform balance and already promised to the payee.
-             * @enum {string}
-             */
-            bookingStatus: "draft" | "pending" | "confirmed" | "cancelled" | "completed" | "rejected";
-            /** @description Rental end date (YYYY-MM-DD), oldest first. Null for an experience row, which sorts last (after every dated rental row), never ahead of one. */
-            endDate: string | null;
-            /** @description Ledger transaction id holding the cut. */
-            transactionId: string;
-            /** @description Listing owner (rental) or experience host (package) who is owed the payout. */
-            vendorId: string;
-            /** @description Payee cut still owed, in dollars. */
-            vendorPayout: number;
-        };
-        ResetPasswordDto: {
-            /** @example NewSecureP@ss1 */
-            newPassword: string;
-            /** @description Password reset token from email */
-            token: string;
-        };
-        ResolveBouncedRefundDto: {
-            /** @example true */
-            guestAgreed?: boolean;
-            /** @enum {string} */
-            method: "outside_stripe" | "splitt_credit";
-            /** @example Bank transfer 2026-11-05, ref 88213 */
-            reference?: string;
-        };
-        ResolveClaimDto: {
-            /** @description Amount approved to capture (required for approved/partial; ignored/forced to 0 for denied). */
-            approvedAmount?: number;
-            /** @enum {string} */
-            resolution: "resolved_approved" | "resolved_partial" | "resolved_denied";
-            /** @description Admin adjudication notes. */
-            resolutionNotes?: string;
-        };
-        ResolveIncidentalChargeDto: {
-            /** @description Amount approved to capture on APPROVE (defaults to the full filed amount; clamped to it). Ignored on DENY. */
-            approvedAmount?: number;
-            /** @enum {string} */
-            decision: "approve" | "deny";
-            /** @description Admin adjudication notes. */
-            notes?: string;
         };
         RespondClaimDto: {
             evidence?: components["schemas"]["EvidenceItemDto"][];
@@ -16710,7 +5546,6 @@ export interface components {
         RespondIncidentalChargeDto: {
             /** @enum {string} */
             action: "accept" | "dispute";
-            /** @description Optional note (stored as the dispute reason when disputing). */
             note?: string;
         };
         RespondToReviewDto: {
@@ -16771,21 +5606,9 @@ export interface components {
             name: string;
             note?: string;
         };
-        SaveChatReplyDto: {
-            /** @description The question as the vendor words it, fresh: the renter's own wording (names, codes) must not be copied into published content. */
-            title: string;
-            /** @description Topic slug; derived from the title when omitted. */
-            topicSlug?: string;
-        };
         SelectedAddOnDto: {
             name: string;
             quantity: number;
-        };
-        SendTestReportDto: {
-            /** Format: email */
-            email?: string;
-            /** @enum {string} */
-            period?: "weekly" | "monthly" | "quarterly";
         };
         Service: {
             averageRating: number;
@@ -16870,111 +5693,13 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        SetAiProviderDto: {
-            /** @enum {string} */
-            provider: "openai" | "openrouter" | "free";
-            /** @enum {string} */
-            task: "moderation" | "search" | "content_gen";
-        };
         SetAutoApproveDto: {
             enabled: boolean;
-        };
-        SetEntitlementsDto: {
-            entitlements: ("admin" | "crm" | "crm_write" | "finance" | "finance_write" | "operations" | "operations_write" | "users" | "users_write" | "catalog" | "catalog_write" | "content" | "content_write" | "vendor_onboarding" | "vendor_onboarding_write")[];
-        };
-        SetExperienceGearDto: {
-            links: components["schemas"]["ExperienceGearLinkDto"][];
-        };
-        SetGearModelStatusDto: {
-            /** @enum {string} */
-            status: "pending" | "building" | "published" | "retired";
-        };
-        SetModerationBypassDto: {
-            enabled: boolean;
-        };
-        SetRoleDto: {
-            /** @enum {string} */
-            role: "renter" | "vendor" | "vendor_owner" | "vendor_manager" | "vendor_staff" | "crm_manager" | "admin";
         };
         SetRouteLinksDto: {
             routeIds: string[];
             /** Format: uuid */
             vendorId?: string;
-        };
-        SetStaffDto: {
-            /**
-             * @description SPLIT-1224. Deliberate escape hatch past the corporate-email gate on
-             *     designation (isStaff:true) — lets an admin designate a non-corporate
-             *     email address as a Splitt employee for a genuine exception (e.g. a
-             *     contractor). Same `enableImplicitConversion` landmine as `isStaff` above
-             *     — this is OPTIONAL, so the raw-body check in the controller must also
-             *     tolerate an absent value, not just reject a non-boolean one. Every use
-             *     (a designation the override actually let through) is audited under the
-             *     distinct `access.staff.designate.override` action, separate from the
-             *     routine `access.staff.set` the `@Audited` decorator always records.
-             */
-            allowNonCorporate?: boolean;
-            isStaff: boolean;
-            staffTitle?: string;
-        };
-        SetSuspensionDto: {
-            reason?: string;
-            suspended: boolean;
-        };
-        SetTtdEnabledDto: {
-            enabled: boolean;
-        };
-        SetTtdIncludedDto: {
-            included: boolean;
-        };
-        SetTtdPlaceStatusDto: {
-            /** @enum {string} */
-            status: "auto" | "pinned" | "removed";
-        };
-        SetUserAccessDto: {
-            entitlements: ("admin" | "crm" | "crm_write" | "finance" | "finance_write" | "operations" | "operations_write" | "users" | "users_write" | "catalog" | "catalog_write" | "content" | "content_write" | "vendor_onboarding" | "vendor_onboarding_write")[];
-            /** @enum {string} */
-            role: "renter" | "vendor" | "vendor_owner" | "vendor_manager" | "vendor_staff" | "crm_manager" | "admin";
-        };
-        SetVisibilityDto: {
-            isHidden: boolean;
-        };
-        SettleGiftCardRefundDto: {
-            /** @example Stripe refuses another refund to this card. */
-            reason: string;
-            /** @example Bank transfer 2026-11-12, ref 88213 */
-            reference: string;
-        };
-        SignVendorWaiverDto: {
-            signature: string;
-            /**
-             * Format: uuid
-             * @description SPLIT-737 (TOCTOU guard): the id + version of the vendor waiver the client
-             *     actually rendered. OPTIONAL for back-compat — an older FE that POSTs only
-             *     `{ signature }` still signs the currently-active waiver. When present,
-             *     `signWaiver` asserts they match the freshly-resolved active waiver and
-             *     throws 409 on a mismatch, so the frozen contentSnapshot can never attest to
-             *     terms the vendor never saw.
-             */
-            waiverId?: string;
-            waiverVersion?: number;
-        };
-        SignWaiverDto: {
-            /** Format: uuid */
-            bookingId?: string;
-            signature: string;
-        };
-        SimulateDisputeDto: {
-            /** Format: uuid */
-            bookingId?: string;
-            /** Format: uuid */
-            experienceBookingId?: string;
-        };
-        StartBuildDto: {
-            /** @description Abandon a build that is still running and start a new one. Without it a running build is returned unchanged. */
-            force?: boolean;
-            /** @description Re-queue the dead and pending steps of the latest build (attempts reset), keeping the finished ones. This is also what a build with a dead step does by default; send it to clear the retry back-off of a running one. */
-            resume?: boolean;
         };
         StayBedTypeDto: {
             count: number;
@@ -17019,320 +5744,84 @@ export interface components {
             /** @enum {string} */
             type: "PICKUP" | "RETURN";
         };
-        SuggestPriceDto: {
-            category: string;
-            /** @description Optional city — a narrower location alias used the same way as `location`. */
-            city?: string;
-            /**
-             * @description Optional listing location (free-text, e.g. "Minneapolis, MN"). When present
-             *     it narrows comparables via a case-insensitive ILIKE match (the same text
-             *     approach the dynamic-pricing demand signal uses — there is no PostGIS
-             *     radius). `city` is the narrower alias; either may be supplied.
-             */
-            location?: string;
-        };
-        SystemSetting: {
-            description: string;
-            key: string;
-            /** Format: date-time */
-            updatedAt: string;
-            value: string;
-        };
-        TestSendDto: {
-            html?: string;
-            subject?: string;
-            templateId?: string;
-            /** Format: email */
-            to: string;
-            variables?: {
-                [key: string]: unknown;
-            };
-        };
-        TieredRateDto: {
-            description?: string;
-            minAmount: number;
-            rate: number;
-        };
         TopicChipDto: {
             exampleQuestions: string[];
             slug: string;
             title: string;
         };
-        TrackConsentDto: {
-            analytics: boolean;
-            personalization: boolean;
-            /** @description Published consent-schema version; currently only `2` is accepted. */
-            version: number;
-        };
-        TrackEventDto: {
-            /**
-             * @description Semantic action, e.g.:
-             *     view_listing | start_booking | contact_vendor | share_listing
-             *     add_to_favorites | apply_filter | open_chat | request_booking
-             */
-            action: string;
-            /**
-             * @description Analytics grouping, e.g.:
-             *     listing_card | search_cta | nav_menu | hero_banner | booking_flow
-             */
-            category: string;
-            elementId?: string;
-            elementText?: string;
-            /** @description DOM element type: button | link | card | cta | nav | image | etc. */
-            elementType: string;
-            label?: string;
-            /** @description Listing associated with this click, if applicable */
-            listingId?: string;
-            metadata?: {
-                [key: string]: unknown;
-            };
-            /** @description Page path where the click occurred */
-            page?: string;
-            /**
-             * @description SPLIT-1247/1248 — session token carried in the BODY, for `navigator
-             *     .sendBeacon` callers only.
-             *
-             *     Why this field has to exist: the unload-time events (`pay_redirect`,
-             *     `checkout_abandon`) are sent with `sendBeacon`, because an in-flight axios
-             *     POST is cancelled when the document unloads — which is exactly what happens
-             *     on the Stripe redirect and on every abandonment. `sendBeacon` CANNOT set
-             *     request headers, so those callers cannot send the usual `X-SMG-Session`
-             *     header, and the `smg_session` cookie is `SameSite=Lax` across a different
-             *     `*.vercel.app` origin (public-suffix list → cross-site) so browsers never
-             *     attach it to these requests either. The body is the only channel left.
-             *
-             *     ⚠️ This field is REQUIRED for the beacon path to work at all. The global
-             *     `ValidationPipe` runs with `forbidNonWhitelisted: true` (set in BOTH
-             *     `main.ts` AND the Vercel entry `api/index.ts`), so a beacon body carrying an
-             *     undeclared `sessionToken` is rejected with a 400 and the event is lost
-             *     silently — `sendBeacon`'s boolean return only says the request was QUEUED,
-             *     never that the server accepted it, so nothing surfaces client-side. Do not
-             *     remove this field without also removing the beacon transport.
-             *
-             *     `WebAnalyticsController.resolveSession` consults it LAST, after the cookie
-             *     and the `X-SMG-Session` header, so header-bearing callers are unaffected.
-             *     It is deliberately NOT persisted: `trackClickEvent` maps DTO → entity field
-             *     by field (no spread), and the resolved `sessionId` is what gets stored.
-             */
-            sessionToken?: string;
-            targetUrl?: string;
-        };
-        TrackPageviewDto: {
-            /** @description Gear category context, e.g. "kayaks", "ski-gear" */
-            category?: string;
-            /** @description Set when the user is viewing a listing detail page */
-            listingId?: string;
-            metadata?: {
-                [key: string]: unknown;
-            };
-            pageTitle?: string;
-            path: string;
-            /**
-             * @description Seconds spent on the *previous* page.
-             *     The client sends this alongside the new pageview so we can
-             *     retroactively update the previous page_view record.
-             */
-            previousPageTime?: number;
-            referrer?: string;
-        };
-        TrackScanDto: {
-            content: string;
-            medium: string;
-            source: string;
-        };
-        TrackSearchClickDto: {
-            clickedResultId: string;
-            /** @description Zero-based index of the clicked result in the displayed list. */
-            position?: number;
-            /** @description The query the click came from — narrows attribution to the matching search. */
-            query?: string;
-        };
-        TrackSearchDto: {
-            category?: string;
-            /** @description Active filter values applied to this search */
-            filters?: {
-                [key: string]: unknown;
-            };
-            location?: string;
-            metadata?: {
-                [key: string]: unknown;
-            };
-            query: string;
-            resultsCount?: number;
-            /**
-             * @description Origin of the search:
-             *     main_search | ai_search | category_browse | autocomplete | search_alert
-             */
-            source?: string;
-        };
-        TrackVitalDto: {
-            /** @enum {string} */
-            metric: "LCP" | "CLS" | "INP" | "FCP" | "TTFB";
-            /** @enum {string} */
-            route: "other" | "/" | "/bookings" | "/rentals" | "/rentals/[id]" | "/packages" | "/packages/[id]" | "/checkout/[bookingId]" | "/checkout/success" | "/login" | "/register" | "/plan-a-trip" | "/blog" | "/about" | "/partners" | "/profile" | "/favorites" | "/notifications";
-            /**
-             * @description The raw metric value in its native unit (ms for LCP/INP/FCP/TTFB,
-             *     ×1000-scaled CLS — see `vitals-thresholds.ts`). Upper-bounded at one
-             *     hour in milliseconds: a legitimate vitals sample is always far smaller
-             *     than this, so the cap exists purely to reject a garbage/hostile payload
-             *     before it skews `sumValue`'s running mean, not to model a real-world
-             *     value anywhere near it.
-             */
-            value: number;
-        };
         TransactionDetailDto: {
             /**
              * Format: decimal
-             * @description Gross transaction amount (DECIMAL string).
              * @example 195.00
              */
             amount: string;
-            /** @description The booking this transaction is for. */
             bookingId: string;
-            /**
-             * Format: date-time
-             * @description When the transaction row was created.
-             */
+            /** Format: date-time */
             createdAt: string;
-            /** @description Human-readable description, or null. */
             description?: string | null;
-            /** @description Failure reason when the transaction failed, or null. */
             failureReason?: string | null;
-            /** @description Transaction id. */
             id: string;
             /**
              * Format: decimal
-             * @description Platform commission fee (DECIMAL string). Admin only.
              * @example 195.00
              */
             platformFee?: string;
-            /**
-             * Format: date-time
-             * @description When the transaction was processed, or null.
-             */
+            /** Format: date-time */
             processedAt?: string | null;
-            /**
-             * @description Transaction status.
-             * @enum {string}
-             */
+            /** @enum {string} */
             status: "pending" | "processing" | "completed" | "failed" | "cancelled";
             /**
              * Format: decimal
-             * @description SPLIT-724: sales/rental tax computed at checkout (DECIMAL string), or null when no tax was computed (pre-seam / flag-off default).
              * @example 195.00
              */
             taxAmount?: string | null;
             /**
-             * @description Transaction type.
-             * @enum {string}
+             * Format: decimal
+             * @example 195.00
              */
-            type: "payment" | "refund" | "payout" | "platform_fee" | "deposit" | "deposit_release" | "deposit_claim" | "date_change" | "incidental" | "gift_card_purchase";
+            taxCommission?: string;
+            /** @enum {string} */
+            type: "payment" | "refund" | "payout" | "platform_fee" | "deposit" | "deposit_release" | "deposit_claim" | "date_change" | "incidental" | "gift_card_purchase" | "tip";
             /**
              * Format: decimal
-             * @description Vendor payout share (DECIMAL string). Admin only.
              * @example 195.00
              */
             vendorPayout?: string;
         };
         TransactionDetailResponseDto: {
-            /**
-             * @description Always true on success.
-             * @example true
-             */
+            /** @example true */
             success: boolean;
             transaction: components["schemas"]["TransactionDetailDto"];
         };
         TransactionListItemDto: {
             /**
              * Format: decimal
-             * @description Gross transaction amount (DECIMAL string).
              * @example 195.00
              */
             amount: string;
-            /**
-             * Format: date-time
-             * @description When the transaction row was created.
-             */
+            /** Format: date-time */
             createdAt: string;
-            /** @description Human-readable description, or null. */
             description?: string | null;
-            /** @description Transaction id. */
             id: string;
             /**
              * Format: decimal
-             * @description Platform commission fee (DECIMAL string).
              * @example 195.00
              */
             platformFee: string;
-            /**
-             * @description Transaction status.
-             * @enum {string}
-             */
+            /** @enum {string} */
             status: "pending" | "processing" | "completed" | "failed" | "cancelled";
             /**
              * Format: decimal
-             * @description SPLIT-724: sales/rental tax computed at checkout (DECIMAL string), or null when no tax was computed (pre-seam / flag-off default).
              * @example 195.00
              */
             taxAmount?: string | null;
             /**
-             * @description Transaction type.
-             * @enum {string}
+             * Format: decimal
+             * @example 195.00
              */
-            type: "payment" | "refund" | "payout" | "platform_fee" | "deposit" | "deposit_release" | "deposit_claim" | "date_change" | "incidental" | "gift_card_purchase";
-        };
-        TransactionalOverrideDto: {
-            bodyHtml: string;
-            bodyText?: string;
-            subject: string;
-        };
-        TransactionalPreviewDto: {
-            props?: {
-                [key: string]: unknown;
-            };
-            /**
-             * @description Which copy to render. Omitted = what DELIVERY would do (the active override
-             *     if one exists, else the code default), so a preview never lies about what a
-             *     renter receives. `'default'` forces the shipped code copy (useful to diff
-             *     against an override); `'override'` forces the stored row even when it is
-             *     PAUSED (404 when there is no override row at all).
-             * @enum {string}
-             */
-            source?: "default" | "override";
-        };
-        TransactionalTestSendDto: {
-            /** Format: email */
-            to: string;
-        };
-        TranslateDto: Record<string, never>;
-        TriggerReportsDto: {
+            taxCommission?: string;
             /** @enum {string} */
-            frequency: "daily" | "weekly" | "monthly" | "quarterly" | "annual" | "none";
-        };
-        TriggerTtdRunDto: {
-            /** @enum {string} */
-            mode: "upload" | "dry_run";
-        };
-        TripGuideDto: {
-            /**
-             * @example [
-             *       "hiking",
-             *       "camping"
-             *     ]
-             */
-            activities: string[];
-            /** @example Yosemite National Park, CA */
-            destination: string;
-            /**
-             * @description Number of days for the trip
-             * @example 3
-             */
-            duration: number;
-            /**
-             * @example june
-             * @enum {string}
-             */
-            month?: "january" | "february" | "march" | "april" | "may" | "june" | "july" | "august" | "september" | "october" | "november" | "december";
+            type: "payment" | "refund" | "payout" | "platform_fee" | "deposit" | "deposit_release" | "deposit_claim" | "date_change" | "incidental" | "gift_card_purchase" | "tip";
         };
         TripPlanGearCategoryDto: {
             /** @example Camping */
@@ -17342,199 +5831,91 @@ export interface components {
             /** @example High */
             priority?: string;
         };
+        TripPlanItineraryDayDto: {
+            /** @example 2026-07-18 */
+            date: string;
+            /**
+             * @example [
+             *       "Winchell Trail",
+             *       "Holmes Park"
+             *     ]
+             */
+            stops: string[];
+            /** @example Trail day */
+            title: string;
+        };
         TripPlanPoiHighlightDto: {
             /** @example Food & Drink */
             group?: string;
             /** @example Lakeside Grill */
             name: string;
         };
-        TurnFeedbackDto: {
-            /** @enum {string} */
-            feedback: "up" | "down";
-            note?: string;
-        };
-        TwoFactorDisableConfirmDto: {
-            /** @description The six-digit code emailed to the account. */
-            code: string;
-        };
-        TwoFactorDisableStartDto: {
-            /** @description Current account password (re-auth). */
-            password: string;
-        };
-        TwoFactorEnrollConfirmDto: {
-            /** @description The six-digit code emailed to the account. */
-            code: string;
-        };
-        TwoFactorEnrollStartDto: {
-            /** @description Current account password (re-auth). */
-            password: string;
-        };
         UnitMaintenanceRecord: {
-            /**
-             * @description Uploaded receipts/photos substantiating the work (optional). Stored inline
-             *     as jsonb — small, always fetched with the record — exactly like
-             *     IncidentalCharge.evidence. URLs are upload-host allow-listed at the DTO.
-             */
             attachmentUrls: string[] | null;
             /**
              * Format: decimal
-             * @description SPLIT-748: cost of this maintenance event. DECIMAL, serialized as a string.
              * @example 195.00
              */
             cost?: string | null;
             /** Format: date-time */
             createdAt: string;
-            /** @description What was done (required — the substance of the evidence). */
             description: string;
-            /** @description Hour-meter / odometer reading at the time of service (optional). */
             hoursReadingAt: number | null;
             id: string;
             /** @enum {string} */
             kind: "service" | "repair" | "inspection";
-            /**
-             * Format: date-time
-             * @description When the maintenance was actually performed (settable; defaults now()).
-             */
+            /** Format: date-time */
             performedAt: string;
-            /** @description The vendor/staff user who performed (or logged) the maintenance. */
             performedBy: string;
             performer: components["schemas"]["User"];
             unit: components["schemas"]["ListingUnit"];
-            /** @description The physical unit this maintenance event belongs to. */
             unitId: string;
         };
-        UnsubscribeDto: {
-            token: string;
-        };
         UpcomingHeldBookingDto: {
-            /** @description The held portion of this booking's vendor payout share. */
             amount: number;
-            /** @description The RENTAL booking whose vendor share is held, or null when this share is backed by an experience (package) booking; see `experienceBookingId`. Exactly one of the two is set. */
             bookingId: string | null;
-            /** @description SPLIT-1075: the EXPERIENCE (package) booking whose host share is held, or null for a rental-backed share. */
             experienceBookingId: string | null;
-            /**
-             * Format: date-time
-             * @description The instant this share releases (terminalAt + holdDays), or null while the booking is still active (not yet knowable).
-             */
+            /** Format: date-time */
             releaseAt: string | null;
         };
         UpcomingPayoutItemDto: {
-            /** @description The booking driving this projected payout. */
             bookingId: string;
-            /**
-             * Format: date-time
-             * @description Rental end (full ISO date-time).
-             */
+            /** Format: date-time */
             endDate: string;
-            /** @description Projected net payout (server-computed number). For a captured booking, what the payout cron will transfer: the recorded vendor shares net of refunds and chargebacks; else the estimate at the current commission. */
             expectedNetPayout: number;
-            /**
-             * Format: date-time
-             * @description Earliest payout release (ISO date-time): PAYOUT_HOLD_DAYS after the end of the rental day, or after the latest post-trip credit when later (the payout hold clock).
-             */
+            /** Format: date-time */
             expectedReleaseDate: string;
-            /** @description Gross booking amount (server-computed number). */
             grossAmount: number;
-            /** @description Listing name (falls back to "Unknown"). */
             listingName: string;
-            /** @description Projected platform fee (server-computed number): the recorded fee of a captured booking, else the estimate at the current commission. */
             platformFee: number;
-            /**
-             * Format: date-time
-             * @description Rental start (full ISO date-time).
-             */
+            /** Format: date-time */
             startDate: string;
-            /** @description The booking status (confirmed/pending). */
             status: string;
         };
         UpcomingPayoutsResponseDto: {
-            /** @description Projected payouts for active/confirmed bookings. */
             bookings: components["schemas"]["UpcomingPayoutItemDto"][];
-            /**
-             * @description The held portion of the vendor's CURRENT availableBalance (server-computed), distinct from `pendingBalance` above.
-             * @example 200
-             */
+            /** @example 200 */
             heldBalance: number;
-            /** @description One line per booking contributing to `heldBalance`. */
             heldBookings: components["schemas"]["UpcomingHeldBookingDto"][];
-            /**
-             * @description Days after a booking reaches a terminal state before its vendor payout share becomes withdrawable (`PAYOUT_HOLD_DAYS`, default 5).
-             * @example 5
-             */
+            /** @example 5 */
             holdDays: number;
-            /** @description Sum of the projected net payouts below (server-computed). */
             pendingBalance: number;
-            /**
-             * @description Always true on success.
-             * @example true
-             */
+            /** @example true */
             success: boolean;
-            /**
-             * @description The withdrawable portion of the vendor's CURRENT availableBalance (server-computed: availableBalance − heldBalance).
-             * @example 1040.5
-             */
+            /** @example 1040.5 */
             withdrawableBalance: number;
-        };
-        UpdateBlogPostDto: {
-            author?: string;
-            content?: string;
-            /** @enum {string} */
-            contentFormat?: "text" | "html";
-            excerpt?: string;
-            /** Format: uri */
-            imageUrl?: string;
-            /** @enum {string} */
-            status?: "draft" | "published" | "archived";
-            tags?: string[];
-            title?: string;
         };
         UpdateBookingStatusDto: {
             /** @enum {string} */
-            reason?: "severe_weather" | "dates_unavailable" | "draft_abandoned_with_authorization";
+            reason?: "severe_weather" | "dates_unavailable" | "draft_abandoned_with_authorization" | "payment_failed";
             /** @enum {string} */
             status: "draft" | "pending" | "confirmed" | "cancelled" | "completed" | "rejected";
         };
         UpdateCalendarFeedDto: {
             isEnabled?: boolean;
             label?: string;
-            /** @description SPLIT-1400 — see `CalendarFeed.treatFreeAllDayAsBusy`. */
             treatFreeAllDayAsBusy?: boolean;
             unitsPerHold?: number | null;
-        };
-        UpdateCampaignDto: Record<string, never>;
-        UpdateCategoryDto: Record<string, never>;
-        UpdateCategoryItemDto: {
-            bodyMd?: string;
-            /** @enum {string} */
-            kind?: "procedure" | "fact" | "warning" | "faq" | "quirk";
-            /** @enum {string} */
-            status?: "draft" | "published" | "retired";
-            steps?: components["schemas"]["GearStepDto"][];
-            tags?: string[];
-            title?: string;
-            topicSlug?: string;
-        };
-        UpdateCommissionConfigDto: {
-            defaultCommissionRate?: number;
-            enableTieredCommission?: boolean;
-            isActive?: boolean;
-            maximumCommissionFee?: number;
-            minimumCommissionFee?: number;
-            /**
-             * @description SPLIT-1670: flat platform commission (percent) on post-trip / incidental
-             *     charges. `null` CLEARS it (post-trip charges then use the vendor's normal
-             *     commission); omitted leaves it unchanged.
-             */
-            postTripCommissionRate?: number | null;
-            renterServiceFeeRate?: number;
-            tieredRates?: components["schemas"]["TieredRateDto"][];
-        };
-        UpdateDisputeDto: {
-            /** @description Admin resolution notes */
-            adminResolutionNotes?: string;
-            /** @enum {string} */
-            status?: "open" | "under_review" | "resolved_renter" | "resolved_vendor" | "compromise" | "closed";
         };
         UpdateDynamicPricingConfigDto: {
             /** @enum {string} */
@@ -17552,79 +5933,12 @@ export interface components {
             maxPrice?: number;
             minPrice?: number;
         };
-        UpdateEWaiverDto: {
-            categories?: string[] | null;
-            content?: string;
-            description?: string;
-            isActive?: boolean;
-            minAge?: number | null;
-            name?: string;
-            /** @enum {string} */
-            requiredFor?: "renter" | "vendor" | "all";
-        };
         UpdateEmailPreferencesDto: {
             marketingEmails?: boolean;
             productUpdateEmails?: boolean;
-            /**
-             * @description SPLIT-982 (Consent v2): self-service "stop building a profile from my
-             *     browsing" toggle, independent of the analytics/personalization consent
-             *     banner decision (`POST /web-analytics/consent`). Either signal alone is
-             *     sufficient to gate personalization.
-             */
             profilingOptOut?: boolean;
         };
         UpdateExperienceDto: Record<string, never>;
-        UpdateExperienceScheduleDto: {
-            /** Format: uuid */
-            assignedStaffId?: string;
-            customPrice?: number;
-            endTime?: string;
-            notes?: string;
-            spotsTotal?: number;
-            /** @enum {string} */
-            status?: "available" | "full" | "cancelled";
-        };
-        UpdateFeatureFlagDto: {
-            description?: string;
-            enabled?: boolean;
-            rolloutPercentage?: number;
-        };
-        UpdateGearGuideSettingsDto: {
-            alwaysHandOffTopics?: string[];
-            enabled?: boolean;
-            /** @enum {string} */
-            window?: "rental_only" | "always";
-        };
-        UpdateGearModelDto: {
-            aliases?: string[];
-            /** @enum {string} */
-            category?: "E-Bikes" | "Biking" | "Camping" | "RV" | "Hiking" | "Water Sports" | "Winter Sports" | "Snow Sports" | "Climbing" | "Surfing" | "Fishing" | "Golf" | "Kayaking" | "Skiing" | "Tennis" | "Boating" | "ATVs" | "Photography" | "Electronics" | "Cabins" | "Campsites" | "RV Sites" | "Glamping" | "Other";
-            make?: string;
-            /** Format: uri */
-            manufacturerUrl?: string;
-            model?: string;
-            variant?: string;
-            yearFrom?: number;
-            yearTo?: number;
-        };
-        UpdateGiftCardSettingsDto: {
-            credit_account_cap?: number;
-            credit_payout_min_lot_age_days?: number;
-            /** @description 1 pauses Splitt Credit spending, 0 turns it back on. */
-            credit_spend_paused?: number;
-            gift_card_30d_cap?: number;
-            /**
-             * @description SPLIT-1868: US states where gift cards are not sold, two-letter codes separated by commas. An empty string clears the list (nothing blocked).
-             * @example NY,CA
-             */
-            gift_card_blocked_states?: string;
-            gift_card_daily_cap?: number;
-            gift_card_max?: number;
-            gift_card_min?: number;
-            gift_card_new_account_days?: number;
-            gift_card_pii_retention_months?: number;
-            gift_card_review_amount?: number;
-        };
         UpdateInsurancePolicyDto: Record<string, never>;
         UpdateListingDto: {
             addOns?: components["schemas"]["AddOnDto"][];
@@ -17657,15 +5971,6 @@ export interface components {
             icalUrl?: string;
             imageFocalPoints?: components["schemas"]["FocalPointDto"][];
             imageUrls?: string[];
-            /**
-             * @description Adventure Bundles (design §2.4/§3.2) — Polaris-style "what's included"
-             *     chips. `icon` is validated against a closed allowlist by
-             *     {@link IncludedItemDto} (never a free string). Max 12 items — a vendor
-             *     doesn't need more than a dozen highlight chips, and it caps the jsonb
-             *     payload. Full-replace on every PUT that includes the field (mirrors
-             *     `addOns`/`attributes` — Object.assign in `updateListing` overwrites the
-             *     whole array, it does not merge item-by-item).
-             */
             includedItems?: components["schemas"]["IncludedItemDto"][];
             instantBook?: boolean;
             latitude?: number | null;
@@ -17682,16 +5987,6 @@ export interface components {
             model?: string;
             monthlyDiscountPct?: number;
             name?: string;
-            /**
-             * @description SPLIT-1708 - lets the admin UI opt out of the "Splitt added a video to your
-             *     listing" bell + email for THIS save. Omitted means true. Honoured only for a
-             *     write-level curator saving a listing they do not own; for the owner it is
-             *     ignored (a vendor save never notifies anyone). A request instruction, not
-             *     listing state: it is never persisted. `@StrictBoolean` is mandatory (see
-             *     instantBook above): implicit conversion would turn the string "false" into
-             *     true and silently notify a vendor the admin asked not to notify.
-             *     Not a pricing field.
-             */
             notifyVendor?: boolean;
             pricePerDay?: number;
             pricePerHour?: number;
@@ -17714,33 +6009,16 @@ export interface components {
             taxResponsibilityAck?: boolean;
             taxState?: string;
             timeSlotDuration?: number;
+            /** @enum {number|null} */
+            timeSlotMinutes?: 30 | 60 | null;
             timezone?: string | null;
             usagePolicy?: components["schemas"]["UsagePolicyDto"] | null;
-            /**
-             * @description SPLIT-1700 - up to 3 YouTube links, `{ url }` only. The server resolves
-             *     each into the stored object (id, title, orientation, thumbnail, addedBy);
-             *     a client-sent `title`/`status`/`addedBy` is a 400. Full replace on every PUT
-             *     that includes the field (`[]` or `null` clears); omitting it leaves the column
-             *     alone.
-             *     Not a pricing field.
-             */
             videoEmbeds?: components["schemas"]["VideoEmbedInputDto"][] | null;
             videoUrls?: string[];
             /** @enum {string} */
             weatherPolicy?: "none" | "full_refund";
             weeklyDiscountPct?: number;
             year?: number;
-        };
-        UpdateListingItemDto: {
-            bodyMd?: string;
-            /** @enum {string} */
-            kind?: "procedure" | "fact" | "warning" | "faq" | "quirk";
-            /** @enum {string} */
-            status?: "draft" | "published" | "retired";
-            steps?: components["schemas"]["GearStepDto"][];
-            tags?: string[];
-            title?: string;
-            topicSlug?: string;
         };
         UpdateListingRouteDto: Record<string, never>;
         UpdateMessageTemplateDto: {
@@ -17753,78 +6031,31 @@ export interface components {
             /** @enum {string} */
             trigger?: "BOOKING_CONFIRMED" | "PICKUP_REMINDER_24H" | "RETURN_REMINDER_24H" | "POST_RETURN";
         };
-        UpdateModelItemDto: {
-            bodyMd?: string;
-            steps?: components["schemas"]["GearStepDto"][];
-            title?: string;
-            topicSlug?: string;
-        };
-        UpdateModelMediaDto: {
-            alt?: string | null;
-            caption?: string | null;
-        };
         UpdateNotificationPreferenceDto: {
             /** @enum {string} */
-            category: "BOOKING_REMINDER" | "REVIEW_REQUEST" | "LISTING_INQUIRY" | "PRICE_ALERT" | "NEW_MESSAGE" | "GEAR_GUIDE";
+            category: "BOOKING_REMINDER" | "REVIEW_REQUEST" | "LISTING_INQUIRY" | "PRICE_ALERT" | "NEW_MESSAGE" | "GEAR_GUIDE" | "WAIVER_ACTIVITY" | "CHECKOUT_REMINDER";
             emailEnabled?: boolean;
             inAppEnabled?: boolean;
             pushEnabled?: boolean;
         };
-        UpdatePromoCodeDto: {
-            code?: string;
-            description?: string;
-            /** @enum {string} */
-            discountType?: "PERCENT" | "FIXED";
-            discountValue?: number;
-            isActive?: boolean;
-            /**
-             * Format: uuid
-             * @description SPLIT-1403 — re-scope the code. An explicit `null` UN-scopes it back to
-             *     platform-wide (`@IsOptional()` passes null through, which is exactly why
-             *     "absent" and "explicitly null" must mean different things here: the service
-             *     keys on `dto.listingId !== undefined`, so omitting the field leaves the
-             *     existing scope alone).
-             *
-             *     The VENDOR update path IGNORES this field — see
-             *     `PromoCodeService.updateForListing`. The `:listingId` path segment the
-             *     vendor was authorized against is authoritative there.
-             */
-            listingId?: string | null;
-            maxRedemptions?: number;
-            minBookingAmount?: number;
-            perUserLimit?: number;
-            validFrom?: string;
-            validUntil?: string;
-        };
-        UpdatePushTemplateDto: Record<string, never>;
         UpdateRateRuleDto: {
             /**
              * Format: date
-             * @description EXCLUSIVE: the first night the rule no longer applies to.
              * @example 2026-06-20
              */
             endDate?: string;
-            /** @description SPLIT-1945: absolute per-hour rate in USD for hourly rentals on the days this rule governs. Mutually exclusive with ratePct. */
             hourlyRate?: number | null;
-            /** @description Minimum nights required when this date is the CHECK-IN night. */
             minNights?: number | null;
-            /** @description Vendor-facing label, e.g. "Summer peak". */
             name?: string;
-            /** @description Absolute per-night rate in USD. Mutually exclusive with ratePct; setting it clears any stored ratePct. */
             nightlyRate?: number | null;
-            /** @description Explicit override tier: the highest term of the precedence ordering. */
             priority?: number;
-            /** @description Percentage adjustment against the listing base rate. Mutually exclusive with nightlyRate; setting it clears any stored nightlyRate. */
             ratePct?: number | null;
-            /** @description SPLIT-1948: absolute price per departure in USD for fixed-slot rentals on the days this rule governs. Mutually exclusive with ratePct. */
             slotRate?: number | null;
             /**
              * Format: date
-             * @description Inclusive first night the rule applies to.
              * @example 2026-06-20
              */
             startDate?: string;
-            /** @description UTC weekdays the rule narrows to (0=Sun … 6=Sat). Send null to clear the mask (back to every day in the range). */
             weekdayMask?: number[] | null;
         };
         UpdateReportSubscriptionDto: {
@@ -17838,14 +6069,6 @@ export interface components {
         UpdateReviewDto: {
             comment?: string;
             rating?: number;
-        };
-        UpdateRewardProgramDto: {
-            isActive?: boolean;
-            minQualifyingSubtotal?: number | null;
-            minRedeemSubtotal?: number | null;
-            rentalsRequired?: number;
-            rewardAmount?: number;
-            rewardExpiryDays?: number | null;
         };
         UpdateRouteDto: {
             /** Format: uuid */
@@ -17873,15 +6096,10 @@ export interface components {
             title?: string;
             videoUrls?: string[];
         };
-        UpdateTemplateDto: Record<string, never>;
         UpdateUnitDto: {
+            /** @example 8499.99 */
+            acquisitionValue?: number | null;
             /**
-             * @description What the vendor paid to acquire this unit (insurance/claims basis).
-             * @example 8499.99
-             */
-            acquisitionValue?: number;
-            /**
-             * @description Fixed departure times for this unit (HH:MM, 24h, listing-local).
              * @example [
              *       "13:00",
              *       "15:30",
@@ -17889,46 +6107,33 @@ export interface components {
              *     ]
              */
             departureTimes?: string[] | null;
-            /**
-             * @description Hull Identification Number (boats, jet skis / PWC).
-             * @example YAM12345D404
-             */
-            hin?: string;
+            /** @example YAM12345D404 */
+            hin?: string | null;
             /** @example Unit #1 */
-            label?: string;
-            /**
-             * @description Hours between maintenance checks
-             * @example 100
-             */
+            label?: string | null;
+            /** @example 100 */
             maintenanceIntervalHours?: number;
             /** @example Polaris */
-            make?: string;
+            make?: string | null;
             /** @example Sportsman 570 */
-            model?: string;
-            notes?: string;
-            /**
-             * @description State/DMV registration number, where required.
-             * @example MN-4832-XZ
-             */
-            registrationNumber?: string;
+            model?: string | null;
+            notes?: string | null;
+            /** @example MN-4832-XZ */
+            registrationNumber?: string | null;
             /** @example SN-TRK-2023-001 */
-            serialNumber?: string;
+            serialNumber?: string | null;
             /** @enum {string} */
             status?: "available" | "rented" | "maintenance" | "retired";
-            /**
-             * @description Vehicle Identification Number (motorized land vehicles).
-             * @example 1HD1KB4197Y675231
-             */
-            vin?: string;
-            /**
-             * @description Model year.
-             * @example 2024
-             */
-            year?: number;
+            /** @example 1HD1KB4197Y675231 */
+            vin?: string | null;
+            /** @example 2024 */
+            year?: number | null;
         };
         UpdateUserDto: {
             addressLine1?: string;
             bio?: string;
+            /** Format: uri */
+            brandLogoUrl?: string | null;
             businessAddress?: string;
             businessPhone?: string;
             city?: string;
@@ -17945,9 +6150,6 @@ export interface components {
             storeDescription?: string;
             storeName?: string;
         };
-        UpdateVendorCommissionDto: {
-            customCommissionRate: number | null;
-        };
         UpdateVendorNotesDto: {
             vendorNotes?: string | null;
         };
@@ -17955,91 +6157,20 @@ export interface components {
             content?: string;
             description?: string;
             isActive?: boolean;
+            listingIds?: string[] | null;
             minAge?: number | null;
             name?: string;
-        };
-        UploadVerificationDto: {
-            licenseClass?: string;
-            licenseNumber?: string;
-            /** @enum {string} */
-            verificationType: "DRIVERS_LICENSE" | "INSURANCE" | "BOATER_LICENSE" | "BIOMETRIC_LIVENESS";
-        };
-        UpsertCategoryItemDto: {
-            bodyMd: string;
-            /** @enum {string} */
-            category: "E-Bikes" | "Biking" | "Camping" | "RV" | "Hiking" | "Water Sports" | "Winter Sports" | "Snow Sports" | "Climbing" | "Surfing" | "Fishing" | "Golf" | "Kayaking" | "Skiing" | "Tennis" | "Boating" | "ATVs" | "Photography" | "Electronics" | "Cabins" | "Campsites" | "RV Sites" | "Glamping" | "Other";
-            /** @enum {string} */
-            kind: "procedure" | "fact" | "warning" | "faq" | "quirk";
-            /**
-             * @default draft
-             * @enum {string}
-             */
-            status: "draft" | "published" | "retired";
-            steps?: components["schemas"]["GearStepDto"][];
-            tags?: string[];
-            title: string;
-            /** @example water-heater-bypass */
-            topicSlug: string;
-        };
-        UpsertFeatureFlagDto: {
-            description?: string;
-            enabled?: boolean;
-            key: string;
-            rolloutPercentage?: number;
+            requireAllParticipants?: boolean;
         };
         UsagePolicyDto: {
             fuel?: components["schemas"]["FuelPolicyDto"];
             generator?: components["schemas"]["GeneratorPolicyDto"];
             mileage?: components["schemas"]["MileagePolicyDto"];
         };
-        UsageSummaryResponseDto: {
-            fuel: components["schemas"]["FuelUsageSummaryDto"] | null;
-            generator: components["schemas"]["GeneratorUsageSummaryDto"] | null;
-            mileage: components["schemas"]["MileageUsageSummaryDto"] | null;
-            /** @description Absent/inconsistent readings, e.g. ['return.odometer'] (see computeUsageSummary). */
-            missing: string[];
-            /** @description Billable days of the trip (an hourly booking bills one). */
-            rentalDays: number;
-            /**
-             * @description 'snapshot' = the policy the renter booked under; 'listing' is legacy and no longer emitted (SPLIT-1680: a booking made before snapshots existed has no usage terms and 400s with reason no_usage_policy); kept so existing client decoders stay valid.
-             * @enum {string}
-             */
-            source: "snapshot" | "listing";
-        };
         User: {
-            /**
-             * @description SPLIT-731 (identity depth): the renter's own postal address + emergency
-             *     contact, self-editable via the profile-update endpoint (UpdateUserDto). Held
-             *     for post-incident insurer/police follow-up on high-value rentals. All
-             *     nullable and — like verifiedLegalName — PII: stripped from every public
-             *     serialization (toJSON + mappers), returned only on the owner's own
-             *     /users/me profile.
-             */
             addressLine1: string | null;
-            /**
-             * Format: date-time
-             * @description SPLIT-786 — set by the daily account-deletion finalizer
-             *     (AccountDeletionFinalizerService, `cron/daily-maintenance`) the moment a
-             *     soft-deleted account's grace window (ACCOUNT_DELETION_GRACE_PERIOD_DAYS,
-             *     user.service.ts) has elapsed and its PII has been irreversibly anonymized.
-             *     Null until then; once set, the sweep's candidate query excludes the row
-             *     forever (idempotency guard — it is never re-processed). The row itself is
-             *     NEVER hard-deleted (booking.renterId carries `onDelete: CASCADE` — an actual
-             *     DELETE would destroy the user's booking/financial/waiver history, which must
-             *     be retained) — only its PII columns are scrubbed in place. `deletedAt` stays
-             *     set; reactivateAccount's grace-window check means an anonymized row is past
-             *     recovery regardless, but this column is the authoritative "PII is gone"
-             *     marker for the sweep itself. Column added via
-             *     `migrations/*-Split786AccountDeletionFinalizer.ts` (NOT auto-applied —
-             *     synchronize:false in prod).
-             */
+            /** Format: date-time */
             anonymizedAt: string | null;
-            /**
-             * @description Vendor-level default for auto-approving bookings (SPLIT-542). When true,
-             *     NEW listings this vendor creates inherit instantBook=true; toggling it also
-             *     bulk-applies instantBook to all existing listings (VendorService.setAutoApprove).
-             *     Reuses the existing listing instantBook auto-confirm flow.
-             */
             autoApproveBookings: boolean;
             /**
              * Format: decimal
@@ -18048,29 +6179,15 @@ export interface components {
             availableBalance: string;
             averageRating: number;
             bio: string;
+            brandLogoUrl: string | null;
             businessAddress: string;
             businessPhone: string;
-            /**
-             * @description SPLIT-1178 — the bearer token for this vendor's PRIVATE account-level
-             *     calendar subscription feed (`GET /vendor/calendar/:token`, no auth guard
-             *     — external calendar clients like Google/Apple/Outlook subscribe by URL
-             *     and cannot send a JWT). Minted lazily on first
-             *     `GET /vendor/calendar/subscription` call, rotatable via
-             *     `POST /vendor/calendar/subscription/rotate` (old token immediately stops
-             *     resolving — the lookup is by exact value, so a rotated token 404s).
-             *     UNIQUE so a token collision can never resolve to the wrong vendor.
-             *     Possessing this token is equivalent to read access on every booking/
-             *     maintenance-block detail across the vendor's listings — it must NEVER
-             *     ride along on a raw User entity serialized as an embedded relation, so it
-             *     is stripped in `toJSON()` below exactly like `passwordResetToken`.
-             */
             calendarFeedToken: string | null;
             /** Format: date-time */
             calendarFeedTokenIssuedAt: string | null;
             city: string | null;
             /** Format: date-time */
             consentDecidedAt: string | null;
-            /** @description The published consent-schema version (`TrackConsentDto.version`) affirmed. */
             consentVersion: number | null;
             /** Format: date-time */
             createdAt: string;
@@ -18088,61 +6205,27 @@ export interface components {
             emailVerificationToken: string | null;
             emergencyContactName: string | null;
             emergencyContactPhone: string | null;
-            /**
-             * @description SPLIT-260: additive internal-staff grants (Entitlement[]). Stored as a
-             *     comma-joined text column (TypeORM simple-array), mirroring
-             *     `reportSubscribedTypes`. Empty for ordinary renters/vendors. Granted only
-             *     via admin-guarded endpoints; never read from public registration input.
-             */
             entitlements: string[];
             firstName: string;
-            /**
-             * Format: date-time
-             * @description SPLIT-1812 (epic SPLIT-1811) — set when a gift card this user bought was
-             *     charged back and lost, or by an admin: the user may no longer BUY gift
-             *     cards. Claiming and spending credit are unaffected. Admin-clearable, audited.
-             */
+            /** Format: date-time */
             giftCardBlockedAt: string | null;
             giftCardBlockedReason: string | null;
             id: string;
+            isDemo: boolean;
             isEmailVerified: boolean;
             isPhoneVerified: boolean;
-            /**
-             * @description SPLIT-763: explicit Splitt-employee designation. Set ONLY via the
-             *     admin-role-only staff endpoint (PATCH /admin/users/:id/staff) — never from
-             *     registration or self-service. Employment is a PRECONDITION for holding any
-             *     entitlement OR a staff persona (admin/crm_manager); the invariants
-             *     are enforced in AdminService so a renter/vendor can never be handed
-             *     platform privileges accidentally. A vendor-family account can never be an
-             *     employee (conflict of interest).
-             */
             isStaff: boolean;
-            /**
-             * @description SPLIT-433 (AA-15): platform ban/suspend. When true, the account is barred —
-             *     `AuthService.validateUser` refuses to issue a JWT and booking creation is
-             *     rejected. Admin-controlled only (PATCH /admin/users/:id/suspension); never
-             *     self-set. `suspendedAt` records when the suspension was applied and
-             *     `suspensionReason` the admin's note; both are nulled on reinstatement.
-             */
             isSuspended: boolean;
             isVerified: boolean;
             /** Format: date-time */
             lastLogin: string;
             lastName: string;
-            /**
-             * @description Marketing-email consent (SPLIT-29, CAN-SPAM/CASL/GDPR). Campaign audience
-             *     selection excludes users with marketingEmailsEnabled=false; one-click
-             *     unsubscribe sets both flags false. Transactional email is unaffected.
-             */
+            lateRescheduleFeePercent: number | null;
             marketingEmailsEnabled: boolean;
             /** Format: date-time */
             marketingOptOutAt: string;
-            /**
-             * @description SPLIT-328: trusted-vendor flag. When true, this vendor's listings bypass AI
-             *     moderation AND manual approval — `moderation.service.moderateListing()`
-             *     auto-approves them. Admin-controlled; never self-set.
-             */
             moderationBypassEnabled: boolean;
+            partnerLandingEnabled: boolean;
             password: string;
             /** Format: date-time */
             passwordResetExpires: string | null;
@@ -18152,18 +6235,6 @@ export interface components {
              * @example 195.00
              */
             pendingBalance: string;
-            /**
-             * @description SPLIT-982 (Consent v2): the renter/vendor's most recent
-             *     analytics/personalization decision, stamped by
-             *     `POST /web-analytics/consent` ONLY when a valid bearer resolved this
-             *     user on that call (anonymous decisions live solely in the
-             *     `user_sessions.metadata.consent` jsonb blob — see
-             *     `web-analytics/entities/user-session.entity.ts`). Null until the user
-             *     has ever made an authenticated consent decision — NEVER defaulted to
-             *     true/false, so "missing" is unambiguously distinguishable from an
-             *     explicit choice everywhere this is read (dispatch gating, persona
-             *     refresh, DSAR).
-             */
             personalizationConsent: boolean | null;
             phone: string;
             phoneVerificationCode: string;
@@ -18172,28 +6243,15 @@ export interface components {
             postalCode: string | null;
             productUpdateEmailsEnabled: boolean;
             profileImageUrl: string;
-            /**
-             * @description SPLIT-982: explicit self-service "stop building a profile from my
-             *     browsing" toggle (PUT /email-preferences), independent of
-             *     `personalizationConsent` (which records the LAST answer to the consent
-             *     banner). Either signal alone is sufficient to gate personalization —
-             *     see `WebAnalyticsService`'s dispatch gating and
-             *     `PersonaRefreshService.recomputeProfile`. Defaults false (opted IN),
-             *     matching every other consent flag in this entity.
-             */
             profilingOptOut: boolean;
             /** Format: date-time */
             profilingOptOutAt: string | null;
+            provisionalFromPayRequestId: string | null;
             /** @enum {string} */
             reportFrequency: "daily" | "weekly" | "monthly" | "quarterly" | "annual" | "none";
-            /**
-             * @description Which report types are included in scheduled emails.
-             *     Stored as a simple text array. Default: ['all'] = every report.
-             */
             reportSubscribedTypes: string[];
             /** @enum {string} */
             role: "renter" | "vendor" | "vendor_owner" | "vendor_manager" | "vendor_staff" | "crm_manager" | "admin";
-            /** @description SPLIT-763: display title shown in the admin Employee directory. */
             staffTitle: string | null;
             state: string | null;
             storeDescription: string;
@@ -18208,271 +6266,61 @@ export interface components {
             /** Format: date-time */
             suspendedAt: string | null;
             suspensionReason: string | null;
-            /**
-             * Format: date-time
-             * @description SPLIT-491: when the user accepted the Terms of Service at signup. The
-             *     frontend enforces the checkbox; the backend persists the timestamp when the
-             *     register request reports acceptance (`termsAccepted: true`). Null for
-             *     accounts created before this field existed or that never affirmed.
-             */
+            /** Format: date-time */
             termsAcceptedAt: string | null;
             termsAcceptedIp: string | null;
             termsAcceptedUserAgent: string | null;
-            /**
-             * @description SPLIT-744: versioned legal-acceptance evidence. `termsAcceptedVersion`
-             *     records WHICH published ToS version was affirmed (the {@link TOS_VERSION}
-             *     string at acceptance time), and `termsAcceptedIp` / `termsAcceptedUserAgent`
-             *     the request context that affirmed it. Together with `termsAcceptedAt` they
-             *     form a defensible assent record (who, when, from where, to WHICH terms) and
-             *     let the app detect when a user is owed a re-acceptance prompt (their stored
-             *     version no longer equals the live {@link TOS_VERSION}). All nullable — legacy
-             *     accounts and social/onboarding provisioning that carry no request context
-             *     leave the ip/ua null. Never client-settable; the version comes from the
-             *     server-side constant, never from the request body.
-             */
             termsAcceptedVersion: string | null;
+            tipsEnabled: boolean;
             totalReviews: number;
             trustScore: number;
-            /**
-             * @description SPLIT-1078 — optional two-factor authentication. `twoFactorEnabled` is the
-             *     single umbrella flag the login gate keys on (email OTP is the baseline
-             *     factor; WebAuthn passkeys, `WebauthnCredential` rows, are additive and can
-             *     never be the ONLY factor). Never self-set directly — only
-             *     `TwoFactorService.confirmEnroll`/`confirmDisable` flip it, each time
-             *     after a verified OTP AND with `revokeAllUserTokens` in the same
-             *     transaction path. `twoFactorEnrolledAt` is stamped alongside `true` and
-             *     cleared alongside `false`.
-             */
             twoFactorEnabled: boolean;
             /** Format: date-time */
             twoFactorEnrolledAt: string | null;
             /** Format: date-time */
             updatedAt: string;
-            /**
-             * @description SPLIT-260: RENTER → VENDOR onboarding pipeline state. Defaults to
-             *     NOT_STARTED. ACTIVE is required before a vendor may create listings.
-             */
             vendorOnboardingStatus: string;
             /** Format: date-time */
             vendorOnboardingUpdatedAt: string;
-            /**
-             * Format: date-time
-             * @description SPLIT-260: set when the applicant signs the vendor liability waiver.
-             */
+            /** Format: date-time */
             vendorWaiverSignedAt: string;
             verificationBadges: string[];
-            /**
-             * @description SPLIT-731 (identity depth): the renter's VERIFIED legal name, stamped from
-             *     the decrypted full name on an identity verification when an admin marks it
-             *     VERIFIED (VerificationService.approveVerification). Plaintext parity with
-             *     firstName/lastName so insurer/police/admin review has a name that has been
-             *     proven against a government document. Never self-set (absent from
-             *     UpdateUserDto); never overwritten with null once set. Excluded from every
-             *     public serialization (toJSON strip below + the allowlist mappers); surfaced
-             *     ONLY on the authenticated self profile (toAuthenticatedUserProfile).
-             */
             verifiedLegalName: string | null;
+            waitlistEnabled: boolean;
         };
         UserTransactionsResponseDto: {
-            /**
-             * @description Always true on success.
-             * @example true
-             */
+            /** @example true */
             success: boolean;
-            /** @description The caller's transaction history, newest first. */
             transactions: components["schemas"]["TransactionListItemDto"][];
-        };
-        UserVerification: {
-            /** Format: date-time */
-            createdAt: string;
-            /**
-             * Format: date
-             * @example 2026-06-20
-             */
-            documentExpiry?: string | null;
-            documentUrl: string;
-            encryptedDateOfBirth: components["schemas"]["Buffer"];
-            encryptedFullName: components["schemas"]["Buffer"];
-            /**
-             * @description SPLIT-731 (identity depth): the driver's-license number, encrypted at rest
-             *     with the SAME AES-256-GCM path as `encryptedFullName`
-             *     (EncryptionService.encrypt on write, .decrypt on read). Written by the KYC
-             *     document-upload flow when the renter optionally supplies it; readable ONLY
-             *     where the full name is readable — the admin review path
-             *     (VerificationService.getVerificationById, admin/owner gated). Never
-             *     serialized elsewhere. Held for insurer/police follow-up post-incident.
-             */
-            encryptedLicenseNumber: components["schemas"]["Buffer"];
-            id: string;
-            isManualReview: boolean;
-            issuingState: string;
-            /**
-             * @description SPLIT-731: the licence class/endorsement (e.g. `C`, `M`, `A1`). Short,
-             *     low-sensitivity free text — stored in plaintext (unlike the number), capped
-             *     at 8 chars to match the DB column.
-             */
-            licenseClass: string;
-            ocrConfidence: number;
-            rejectionReason: string;
-            /** Format: date-time */
-            reviewedAt: string;
-            reviewedBy: string;
-            /** @enum {string} */
-            status: "PENDING_REVIEW" | "VERIFIED" | "REJECTED" | "LIVENESS_FAILED" | "NEEDS_MORE_INFO";
-            /** Format: date-time */
-            updatedAt: string;
-            user: components["schemas"]["User"];
-            userId: string;
-            /** @enum {string} */
-            verificationType: "DRIVERS_LICENSE" | "INSURANCE" | "BOATER_LICENSE" | "BIOMETRIC_LIVENESS";
-        };
-        ValidatePromoDto: {
-            amount: number;
-            code: string;
-            /**
-             * Format: uuid
-             * @description SPLIT-1403 — the listing the renter is previewing this code against.
-             *
-             *     OPTIONAL on the wire (a platform-wide code ignores it entirely, and the
-             *     pre-1403 checkout callers that omit it keep working byte-identically), but
-             *     REQUIRED in practice for a listing-scoped code: `validateForAmount` 400s
-             *     with "This code is not valid for this listing" when a scoped code is
-             *     validated without a listing id, or against a different one. Absent-vs-wrong
-             *     are deliberately the same 400 — a distinct "you forgot the listing id"
-             *     error would let a caller enumerate which codes are scoped.
-             */
-            listingId?: string;
         };
         VendorEarningsDto: {
             /**
              * Format: decimal
-             * @description The vendor's current available balance, straight off the User DECIMAL column (string; 0 when the vendor row is missing).
              * @example 195.00
              */
             availableBalance: string;
-            /**
-             * @description The portion of `availableBalance` still ON HOLD (server-computed): an active (unconfirmed/still-running) booking's share, or a completed/cancelled/rejected booking's share still inside the `holdDays` window after it reached that terminal state.
-             * @example 200
-             */
+            /** @example 200 */
             heldBalance: number;
-            /**
-             * @description Days after a booking reaches a terminal state (completed/cancelled/rejected) before its vendor payout share becomes withdrawable (`PAYOUT_HOLD_DAYS`, default 5; 0 disables the hold).
-             * @example 5
-             */
+            /** @example 5 */
             holdDays: number;
-            /**
-             * @description totalEarnings (already net of refund clawbacks and retained chargeback debits) − totalPayouts, rounded to cents (server-computed).
-             * @example 440.5
-             */
+            /** @example 440.5 */
             netEarnings: number;
             /**
              * Format: decimal
-             * @description Projected net payout of the vendor's still-active (confirmed / pending) bookings: the pendingBalance of GET /vendor/payouts/upcoming.
              * @example 195.00
              */
             pendingBalance: string;
-            /**
-             * @description Everything credited to the vendor's balance (rental captures, extensions, post-trip charges, approved damage claims) net of refund clawbacks and retained chargebacks; the reconciliation ledger definition (server-computed).
-             * @example 1240.5
-             */
+            /** @example 1240.5 */
             totalEarnings: number;
-            /**
-             * @description Sum of the payouts whose money has left the balance: PROCESSING (an automatic booking transfer sent to Stripe) and COMPLETED (server-computed).
-             * @example 800
-             */
+            /** @example 800 */
             totalPayouts: number;
-            /**
-             * @description The portion of `availableBalance` currently WITHDRAWABLE via POST /vendor/payouts (server-computed: availableBalance − heldBalance).
-             * @example 1040.5
-             */
+            /** @example 1040.5 */
             withdrawableBalance: number;
         };
         VendorEarningsResponseDto: {
             earnings: components["schemas"]["VendorEarningsDto"];
-            /**
-             * @description Always true on success.
-             * @example true
-             */
+            /** @example true */
             success: boolean;
-        };
-        VendorReward: {
-            /**
-             * Format: decimal
-             * @example 195.00
-             */
-            amount: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            earnedAt: string;
-            /** Format: date-time */
-            expiresAt: string | null;
-            /**
-             * Format: date-time
-             * @description Set when the customer has been told this reward is about to expire.
-             */
-            expiryReminderSentAt: string | null;
-            id: string;
-            programId: string;
-            /**
-             * Format: decimal
-             * @description What the reward actually took off that booking (≤ `amount`).
-             * @example 195.00
-             */
-            redeemedAmount?: string | null;
-            /** Format: date-time */
-            redeemedAt: string | null;
-            redeemedBookingId: string | null;
-            /** @enum {string} */
-            status: "available" | "reserved" | "redeemed" | "voided" | "expired";
-            /** Format: date-time */
-            updatedAt: string;
-            userId: string;
-            vendorId: string;
-            voidReason: string | null;
-            /** @description Admin who voided it, and why (audit). */
-            voidedById: string | null;
-        };
-        VendorRewardProgram: {
-            /** Format: date-time */
-            createdAt: string;
-            /** @description The admin or vendor who created the program (audit). */
-            createdById: string | null;
-            id: string;
-            isActive: boolean;
-            /**
-             * Format: decimal
-             * @description A completed rental counts only when its rental subtotal reached this.
-             * @example 195.00
-             */
-            minQualifyingSubtotal?: string | null;
-            /**
-             * Format: decimal
-             * @description A reward can be redeemed only on a rental subtotal of at least this.
-             * @example 195.00
-             */
-            minRedeemSubtotal?: string | null;
-            /** @description Completed rentals needed to earn one reward. 1..50. */
-            rentalsRequired: number;
-            /**
-             * Format: decimal
-             * @description Dollars off the rental base when the reward is redeemed.
-             * @example 195.00
-             */
-            rewardAmount: string;
-            /** @description Days an earned reward stays redeemable. NULL = it does not expire. */
-            rewardExpiryDays: number | null;
-            /** Format: date-time */
-            updatedAt: string;
-            /** @description The vendor (listing owner) whose listings earn and redeem. One program each. */
-            vendorId: string;
-        };
-        VendorUpdateRewardProgramDto: {
-            minQualifyingSubtotal?: number | null;
-            minRedeemSubtotal?: number | null;
-            rentalsRequired?: number;
-            rewardAmount?: number;
-            rewardExpiryDays?: number | null;
         };
         VendorWaiver: {
             content: string;
@@ -18482,53 +6330,51 @@ export interface components {
             id: string;
             isActive: boolean;
             isApproved: boolean;
+            listingIds: string[] | null;
             minAge: number | null;
             name: string;
+            requireAllParticipants: boolean;
             /** Format: date-time */
             updatedAt: string;
             vendor: components["schemas"]["User"];
             vendorId: string;
             version: number;
         };
-        VerifyEmailDto: {
-            /** @description Email verification token from the emailed link */
-            token: string;
-        };
         VideoEmbedInputDto: {
             /** Format: uri */
             url: string;
         };
-        VoidRewardDto: {
-            reason: string;
-        };
         WaiverAgreement: {
             bookingId: string | null;
+            bookingWaiverRequestId: string | null;
+            /** Format: date-time */
+            checkedInAt: string | null;
+            checkedInBy: string | null;
             contentSnapshot: string | null;
             /** Format: date-time */
             createdAt: string;
+            documentHash: string | null;
+            /** Format: date-time */
+            esignConsentAt: string | null;
             id: string;
             ipAddress: string;
+            minors: string[] | null;
+            participating: boolean;
             signature: string;
             /** Format: date-time */
             signedAt: string;
             signedVersion: number;
-            user: components["schemas"]["User"];
+            signerDob: string | null;
+            signerEmail: string | null;
+            signerName: string | null;
+            signerRole: string | null;
+            user: components["schemas"]["User"] | null;
             userAgent: string;
-            userId: string;
+            userId: string | null;
             vendorWaiver: components["schemas"]["VendorWaiver"];
             vendorWaiverId: string | null;
             waiver: components["schemas"]["EWaiver"];
             waiverId: string | null;
-        };
-        WebauthnAuthOptionsDto: {
-            /** @description The opaque login-challenge token. */
-            challengeToken: string;
-        };
-        WebauthnAuthVerifyDto: {
-            /** @description The opaque login-challenge token. */
-            challengeToken: string;
-            /** @description The AuthenticationResponseJSON produced by @simplewebauthn/browser startAuthentication(). */
-            credential: Record<string, never>;
         };
     };
     responses: never;
@@ -18539,3645 +6385,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    AppController_getHello: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
-    AdminController_getPendingAccessGrants: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_approveAccessGrant: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminController_rejectAccessGrant: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RejectAccessGrantDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminController_getAuditLog: {
-        parameters: {
-            query: {
-                actorId: string;
-                action: string;
-                entityType: string;
-                entityId: string;
-                from: string;
-                to: string;
-                limit: string;
-                offset: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    BlogAdminController_findAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    BlogAdminController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateBlogPostDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BlogPost"];
-                };
-            };
-        };
-    };
-    BlogAdminController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateBlogPostDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BlogPost"];
-                };
-            };
-        };
-    };
-    BlogAdminController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminBookingsController_list: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-                vendorId?: string;
-                status?: "draft" | "pending" | "confirmed" | "cancelled" | "completed" | "rejected";
-                from?: string;
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    AdminBookingsController_byVendor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ContactController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GoogleTtdAdminController_overview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdAdminController_runs: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    GoogleTtdAdminController_trigger: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TriggerTtdRunDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdAdminController_run: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdAdminController_payload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GoogleTtdAdminController_vendorList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    GoogleTtdAdminController_pause: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                vendorId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PauseTtdVendorDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdAdminController_resume: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                vendorId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdAdminController_vendorStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                vendorId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminExperiencesController_list: {
-        parameters: {
-            query?: {
-                hostId?: string;
-                status?: "draft" | "published" | "archived" | "rejected";
-                q?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminExperiencesController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExperienceOnBehalfDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminExperiencesController_listVendors: {
-        parameters: {
-            query?: {
-                q?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminExperiencesController_listVendorListings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                hostId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminExperiencesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateExperienceDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminExperiencesController_setGear: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetExperienceGearDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminExperiencesController_publish: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminExperiencesController_addSchedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExperienceScheduleDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_get1099kReport: {
-        parameters: {
-            query: {
-                year: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_exportVendors: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-                category: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_getOverview: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-                category: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    FinanceController_getTaxReport: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_exportTaxReport: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_createItemizedTaxExport: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateItemizedTaxExportDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FinanceController_getItemizedTaxExport: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                runId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    FinanceController_getVendorBreakdown: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-                category: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGearGuideController_gaps: {
-        parameters: {
-            query?: {
-                status?: "open" | "answered" | "dismissed";
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearGuideController_getStats: {
-        parameters: {
-            query?: {
-                days?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_list: {
-        parameters: {
-            query?: {
-                search?: string;
-                category?: "E-Bikes" | "Biking" | "Camping" | "RV" | "Hiking" | "Water Sports" | "Winter Sports" | "Snow Sports" | "Climbing" | "Surfing" | "Fishing" | "Golf" | "Kayaking" | "Skiing" | "Tennis" | "Boating" | "ATVs" | "Photography" | "Electronics" | "Cabins" | "Campsites" | "RV Sites" | "Glamping" | "Other";
-                status?: "pending" | "building" | "published" | "retired";
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateGearModelDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearModel"];
-                };
-            };
-        };
-    };
-    AdminGearModelController_pdfRuntime: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_listCategoryItems: {
-        parameters: {
-            query?: {
-                category?: "E-Bikes" | "Biking" | "Camping" | "RV" | "Hiking" | "Water Sports" | "Winter Sports" | "Snow Sports" | "Climbing" | "Surfing" | "Fishing" | "Golf" | "Kayaking" | "Skiing" | "Tennis" | "Boating" | "ATVs" | "Photography" | "Electronics" | "Cabins" | "Campsites" | "RV Sites" | "Glamping" | "Other";
-                status?: "draft" | "published" | "retired";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearKnowledgeItem"][];
-                };
-            };
-        };
-    };
-    AdminGearModelController_createCategoryItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpsertCategoryItemDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearKnowledgeItem"];
-                };
-            };
-        };
-    };
-    AdminGearModelController_updateCategoryItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                itemId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCategoryItemDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearKnowledgeItem"];
-                };
-            };
-        };
-    };
-    AdminGearModelController_removeCategoryItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                itemId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGearModelController_seedBaseline: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearModel"];
-                };
-            };
-        };
-    };
-    AdminGearModelController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateGearModelDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearModel"];
-                };
-            };
-        };
-    };
-    AdminGearModelController_getBuild: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_build: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StartBuildDto"];
-            };
-        };
-        responses: {
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_runNext: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearGuideController_listItems: {
-        parameters: {
-            query?: {
-                status?: "draft" | "published" | "retired";
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    AdminGearGuideController_updateItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                itemId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateModelItemDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearGuideController_approveItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                itemId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearGuideController_retireItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                itemId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_manualUrl: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FetchManualUrlDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_listManuals: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    AdminGearModelController_removeManual: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                manualId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGearModelController_acceptManual: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                manualId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_manualSignedUrl: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                manualId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGearGuideController_listMedia: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    AdminGearGuideController_updateMedia: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                mediaId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateModelMediaDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_merge: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MergeGearModelsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_publish: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGearModelController_setStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetGearModelStatusDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearModel"];
-                };
-            };
-        };
-    };
-    AdminGearModelController_refreshTopicQuestions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardReportsController_liability: {
-        parameters: {
-            query?: {
-                /** @description First month, YYYY-MM. */
-                from?: string;
-                /** @description Last month, YYYY-MM. */
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardReportsController_liabilityCsv: {
-        parameters: {
-            query?: {
-                /** @description First month, YYYY-MM. */
-                from?: string;
-                /** @description Last month, YYYY-MM. */
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
-    AdminGiftCardReportsController_salesByState: {
-        parameters: {
-            query?: {
-                /** @description First month, YYYY-MM. */
-                from?: string;
-                /** @description Last month, YYYY-MM. */
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardReportsController_salesByStateCsv: {
-        parameters: {
-            query?: {
-                /** @description First month, YYYY-MM. */
-                from?: string;
-                /** @description Last month, YYYY-MM. */
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
-    AdminGiftCardSettingsController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardSettingsController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateGiftCardSettingsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardsController_accountDetail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardCreditController_cashOut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminCashOutDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardsController_accountLedger: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardCreditController_listAdjustments: {
-        parameters: {
-            query?: {
-                status?: "pending" | "approved" | "rejected" | "expired";
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardCreditController_requestAdjustment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCreditAdjustmentDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardCreditController_approveAdjustment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminGiftCardActionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardCreditController_rejectAdjustment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminGiftCardActionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardsController_cardDetail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardsController_freezeLot: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminGiftCardActionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_cardLedger: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardsController_unfreezeLot: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminGiftCardActionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_lookup: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminGiftCardLookupDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardsController_orderDetail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardsController_approve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_refundAfterDispute: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GiftCardOrderDecisionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_changeRecipient: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminChangeGiftCardRecipientDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_retryRefund: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GiftCardOrderDecisionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_settleRefund: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SettleGiftCardRefundDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_reissue: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GiftCardOrderDecisionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_reject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RejectGiftCardOrderDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_resend: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminGiftCardActionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_voidOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminGiftCardActionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_listPayoutHolds: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminGiftCardsController_releasePayoutHold: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                transactionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReleaseCreditPayoutHoldDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminGiftCardsController_reviewQueue: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    InsuranceAdminController_list: {
-        parameters: {
-            query?: {
-                status?: "pending_review" | "verified" | "rejected" | "expired";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    InsuranceAdminController_getDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The policy document bytes, served with the content type sniffed from the stored file (inline for a recognised image/PDF, attachment otherwise). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/pdf": string;
-                    "image/gif": string;
-                    "image/jpeg": string;
-                    "image/png": string;
-                    "image/webp": string;
-                };
-            };
-        };
-    };
-    InsuranceAdminController_reject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RejectInsurancePolicyDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    InsuranceAdminController_verify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminController_getLeads: {
-        parameters: {
-            query?: {
-                /** @description Narrows to one LeadStatus. Omitting it returns every lead (all statuses). */
-                status?: "pending" | "confirmed" | "unsubscribed";
-                /** @description Case-insensitive substring match against the lead's email. */
-                search?: string;
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminController_getAllListings: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    AdminController_getFeaturedListings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_getTestListings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    AdminController_featureListing: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FeatureListingDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Listing"];
-                };
-            };
-        };
-    };
-    AdminController_setListingVisibility: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetVisibilityDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Listing"];
-                };
-            };
-        };
-    };
-    AdminPackageRefundsController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminPackageRefundsController_resolve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                bookingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveBouncedRefundDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminPackageStaffController_list: {
-        parameters: {
-            query?: {
-                status?: "pending" | "approved" | "rejected" | "revoked";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminPackageStaffController_approve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DecideStaffAssignmentDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminPackageStaffController_reject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DecideStaffAssignmentDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_getAllPayouts: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_getPayoutTotals: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromoCodeAdminController_findAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    PromoCodeAdminController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreatePromoCodeDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromoCode"];
-                };
-            };
-        };
-    };
-    PromoCodeAdminController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    PromoCodeAdminController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePromoCodeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromoCode"];
-                };
-            };
-        };
-    };
-    PromoCodeAdminController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_publishDraftExperiencesAndServices: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ReconciliationController_getIncidentalMissingCredit: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    ReconciliationController_getOverdueRentals: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    ReconciliationController_getReports: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ReconciliationController_run: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReconciliationReport"];
-                };
-            };
-        };
-    };
-    ReconciliationController_getStuckDeposits: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    ReconciliationController_getStuckPayouts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    ReconciliationController_getUnpayableBalances: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    ReconciliationController_getVendorCancelRates: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminRentalRefundsController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminRentalRefundsController_resolveOwed: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                bookingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveBouncedRefundDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminRentalRefundsController_resolve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                refundRowId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveBouncedRefundDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PlatformReportController_getBusinessData: {
-        parameters: {
-            query: {
-                period: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    PlatformReportController_sendBusinessTest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SendTestReportDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PlatformReportController_getFinanceData: {
-        parameters: {
-            query: {
-                period: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    PlatformReportController_sendFinanceTest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SendTestReportDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PlatformReportController_getSubscription: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    PlatformReportController_updateSubscription: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateReportSubscriptionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminRewardsController_grant: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GrantRewardRentalsDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminRewardsController_listPrograms: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    AdminRewardsController_createProgram: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateRewardProgramDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VendorRewardProgram"];
-                };
-            };
-        };
-    };
-    AdminRewardsController_updateProgram: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateRewardProgramDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VendorRewardProgram"];
-                };
-            };
-        };
-    };
-    AdminRewardsController_ledger: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminRewardsController_voidReward: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VoidRewardDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VendorReward"];
-                };
-            };
-        };
-    };
-    RoutesAdminController_list: {
-        parameters: {
-            query?: {
-                vendorId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RoutesAdminController_setModeration: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ModerationDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_seedTestData: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_seedDefaultWaivers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    SystemSettingsController_getSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SystemSetting"][];
-                };
-            };
-        };
-    };
-    SystemSettingsController_setProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetAiProviderDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SystemSetting"];
-                };
-            };
-        };
-    };
-    AdminController_getAllSponsorships: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_getAllUsers: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_getAccessReview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_getCommissionOverrides: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_getUserDetail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminController_setUserAccess: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetUserAccessDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminController_updateVendorCommission: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateVendorCommissionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminController_setUserEntitlements: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetEntitlementsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminController_setVendorModerationBypass: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetModerationBypassDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_setUserRole: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetRoleDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminController_setUserStaff: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetStaffDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_setUserSuspension: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetSuspensionDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AdminController_searchVendors: {
-        parameters: {
-            query?: {
-                q?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_getPendingVerifications: {
-        parameters: {
-            query?: {
-                /** @description Defaults to PENDING_REVIEW when omitted (today's unchanged behavior). */
-                status?: "PENDING_REVIEW" | "VERIFIED" | "REJECTED" | "LIVENESS_FAILED" | "NEEDS_MORE_INFO";
-                /** @description Case-insensitive substring match against the owner's email/first/last name. */
-                search?: string;
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    AdminController_approveVerification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserVerification"];
-                };
-            };
-        };
-    };
-    AdminController_rejectVerification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RejectVerificationDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserVerification"];
-                };
-            };
-        };
-    };
-    AdminController_requestMoreInfo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestMoreInfoDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserVerification"];
-                };
-            };
-        };
-    };
-    AiController_analyzeSentiment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AnalyzeSentimentDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     AiController_draftMessage: {
         parameters: {
             query?: never;
@@ -22197,50 +6404,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AiController_extractTags: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ExtractTagsDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AiController_getDemandForecast: {
-        parameters: {
-            query?: {
-                location?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
                 };
             };
         };
@@ -22314,52 +6477,6 @@ export interface operations {
             };
         };
     };
-    AiController_moderateReview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ModerateReviewDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AiController_parseSearch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ParseSearchDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     AiController_planTrip: {
         parameters: {
             query?: never;
@@ -22383,50 +6500,6 @@ export interface operations {
             };
         };
     };
-    AiController_prefillListing: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PrefillListingDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AiController_getComplementary: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
     AiController_getForMe: {
         parameters: {
             query?: never;
@@ -22446,241 +6519,7 @@ export interface operations {
             };
         };
     };
-    AiController_suggestPrice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SuggestPriceDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AiController_translate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TranslateDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AiController_tripGuide: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TripGuideDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    AnalyticsController_getAdminDashboard: {
-        parameters: {
-            query: {
-                period: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_getAdminOverview: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_getRateLimitStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_getBookingsReport: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-                granularity: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_exportBookingsReport: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_getPeakTimes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_getBookingStatusBreakdown: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_getMonthOverMonthComparison: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     AnalyticsController_getDashboardMetrics: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_getHostPerformance: {
         parameters: {
             query?: never;
             header?: never;
@@ -22717,26 +6556,6 @@ export interface operations {
             };
         };
     };
-    AnalyticsController_exportListingPerformance: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     AnalyticsController_getRevenueAnalytics: {
         parameters: {
             query: {
@@ -22754,218 +6573,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    AnalyticsController_getRevenueBreakdown: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-                granularity: string;
-                compareStartDate: string;
-                compareEndDate: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_exportRevenueBreakdown: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_getTransactionHistory: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-                type: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_exportTransactions: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AnalyticsController_triggerReports: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TriggerReportsDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AppController_getApiInfo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    TwoFactorController_disableConfirm: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TwoFactorDisableConfirmDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TwoFactorController_disableStart: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TwoFactorDisableStartDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    TwoFactorController_enrollConfirm: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TwoFactorEnrollConfirmDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TwoFactorController_enrollStart: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TwoFactorEnrollStartDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
             };
         };
     };
@@ -23015,96 +6622,6 @@ export interface operations {
             };
         };
     };
-    TwoFactorController_passkeyOptions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasskeyRegisterOptionsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TwoFactorController_passkeyVerify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasskeyRegisterVerifyDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    TwoFactorController_passkeyRename: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasskeyRenameDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TwoFactorController_passkeyDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasskeyDeleteDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     TwoFactorController_getStatus: {
         parameters: {
             query?: never;
@@ -23124,58 +6641,10 @@ export interface operations {
             };
         };
     };
-    TwoFactorController_webauthnOptions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WebauthnAuthOptionsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    TwoFactorController_webauthnVerify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WebauthnAuthVerifyDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     SocialAuthController_appleAuth: {
         parameters: {
             query?: {
-                /** @description Optional absolute URL (max 4096 chars) the browser is sent back to after the provider round-trip, with code=<one-time exchange code> set on success or error=<code> on most failures (its own query string is preserved; a missing, expired or replayed state cannot recover the target and lands on the frontend instead). It must match an allow-listed destination: the FRONTEND_URL origin on its /auth/callback path, or an entry of SOCIAL_AUTH_RETURN_ORIGINS (an origin, optionally pinned to a path prefix). Anything else redirects to /login?error=invalid_return_to without starting the flow. Omit for the default frontend /auth/callback redirect. */
                 return_to?: string;
-                /** @description Optional login-CSRF nonce generated by the web frontend and kept in its sessionStorage (base64url, 16 to 128 chars). It is stored on the one-time state row and echoed as client_state=<value> on the redirect to the frontend /auth/callback (success and error), never on a return_to target outside it, so the frontend can refuse an exchange code from a flow it did not start. A malformed value redirects to /login?error=invalid_client_state without starting the flow. Omit when not starting from the web frontend (e.g. the hosted MCP sign-in). */
                 client_state?: string;
             };
             header?: never;
@@ -23185,46 +6654,6 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    SocialAuthController_appleSignIn: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AppleSignInDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    SocialAuthController_appleCallback: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -23235,54 +6664,8 @@ export interface operations {
     SocialAuthController_googleAuth: {
         parameters: {
             query?: {
-                /** @description Optional absolute URL (max 4096 chars) the browser is sent back to after the provider round-trip, with code=<one-time exchange code> set on success or error=<code> on most failures (its own query string is preserved; a missing, expired or replayed state cannot recover the target and lands on the frontend instead). It must match an allow-listed destination: the FRONTEND_URL origin on its /auth/callback path, or an entry of SOCIAL_AUTH_RETURN_ORIGINS (an origin, optionally pinned to a path prefix). Anything else redirects to /login?error=invalid_return_to without starting the flow. Omit for the default frontend /auth/callback redirect. */
                 return_to?: string;
-                /** @description Optional login-CSRF nonce generated by the web frontend and kept in its sessionStorage (base64url, 16 to 128 chars). It is stored on the one-time state row and echoed as client_state=<value> on the redirect to the frontend /auth/callback (success and error), never on a return_to target outside it, so the frontend can refuse an exchange code from a flow it did not start. A malformed value redirects to /login?error=invalid_client_state without starting the flow. Omit when not starting from the web frontend (e.g. the hosted MCP sign-in). */
                 client_state?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    SocialAuthController_googleSignIn: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GoogleSignInDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    SocialAuthController_googleCallback: {
-        parameters: {
-            query: {
-                code: string;
-                state: string;
-                error: string;
             };
             header?: never;
             path?: never;
@@ -23416,25 +6799,6 @@ export interface operations {
             };
         };
     };
-    AuthController_revokeSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     BlackoutController_remove: {
         parameters: {
             query?: never;
@@ -23451,84 +6815,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    BlogPublicController_findAllPublished: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    BlogPublicController_findBySlug: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BlogPost"];
-                };
-            };
-        };
-    };
-    BlogPublicController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BlogPost"];
-                };
-            };
-        };
-    };
-    BookingVerificationController_verifyToken: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
             };
         };
     };
@@ -23677,60 +6963,6 @@ export interface operations {
             };
         };
     };
-    BookingVerificationController_getChecklistPhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                index: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The booking verification checklist photo bytes, served with the content type sniffed from the stored file (inline for a recognised image/PDF, attachment otherwise). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/pdf": string;
-                    "image/gif": string;
-                    "image/jpeg": string;
-                    "image/png": string;
-                    "image/webp": string;
-                };
-            };
-        };
-    };
-    BookingVerificationController_getPhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                index: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The booking verification photo bytes, served with the content type sniffed from the stored file (inline for a recognised image/PDF, attachment otherwise). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/pdf": string;
-                    "image/gif": string;
-                    "image/jpeg": string;
-                    "image/png": string;
-                    "image/webp": string;
-                };
-            };
-        };
-    };
     BookingController_create: {
         parameters: {
             query?: never;
@@ -23744,14 +6976,12 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The created booking. `confirmed` is `true` iff the persisted status is already CONFIRMED, which never happens at create under confirm-on-payment (SPLIT-1087/1160): every booking starts as a pre-payment draft and the Stripe webhook confirms it unconditionally the moment payment completes. Route to checkout regardless; the field is retained for backward compatibility with older mobile clients. */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Booking"] & {
-                        /** @description SPLIT-746, semantics per SPLIT-1087/1160: derived as status === CONFIRMED. Always false on the create response. Creation never confirms; payment completion does. Retained for older mobile clients. */
                         confirmed: boolean;
                     };
                 };
@@ -23772,7 +7002,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    /** @description Total number of bookings matching the query (across all pages). */
                     "X-Total-Count"?: string;
                     [name: string]: unknown;
                 };
@@ -23785,7 +7014,6 @@ export interface operations {
     BookingController_exportICal: {
         parameters: {
             query?: {
-                /** @description The listing’s iCal feed secret (see feed-url mint/rotate). Omit for the legacy nameless feed. */
                 key?: string;
             };
             header?: never;
@@ -23804,69 +7032,6 @@ export interface operations {
             };
         };
     };
-    BookingController_getIcalFeedUrl: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    BookingController_rotateIcalFeedUrl: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    BookingController_importICal: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ImportICalDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     BookingController_findMyBookings: {
         parameters: {
             query?: {
@@ -23881,7 +7046,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    /** @description Total number of bookings matching the query (across all pages). */
                     "X-Total-Count"?: string;
                     [name: string]: unknown;
                 };
@@ -23904,18 +7068,15 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The itemized quote. All money fields are numbers rounded to cents. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        /** @description SPLIT-1670: priced add-on lines (selected + server-injected required ones). */
                         addOns?: {
                             lineTotal?: number;
                             name?: string;
-                            /** @description Unit price in both pricing modes. */
                             pricePerDay?: number;
                             /** @enum {string} */
                             pricing?: "per_day" | "per_booking";
@@ -23926,7 +7087,6 @@ export interface operations {
                         baseBeforeDiscount?: number;
                         cleaningFee?: number;
                         deliveryFee?: number;
-                        /** @description Security-deposit HOLD. NOT included in `total`. */
                         depositAmount?: number;
                         discountComponents?: {
                             pct?: number;
@@ -23935,48 +7095,30 @@ export interface operations {
                         }[];
                         discountPct?: number;
                         discountedBase: number;
-                        /** @description Per-night lines for the nights a seasonal rate rule governed. Empty for gear and for a flat-priced stay. */
                         nightlyRates?: {
                             /** @example 2026-09-04 */
                             date?: string;
                             rate?: number;
                             ruleName?: string | null;
                         }[];
-                        /** @description Rental length in days/nights. 0 for an hourly-mode booking, which earns no length discount. */
                         nights: number;
                         perUnitBase?: number;
                         petFee?: number;
                         premium?: number;
                         quantity: number;
-                        /** @description SPLIT-1670: the part of `addOnsTotal` that is required add-ons (not opt-out-able). */
                         requiredFeesTotal?: number;
+                        sale?: {
+                            baseBeforeSale?: number;
+                            discountAmount?: number;
+                            /** Format: date-time */
+                            endsAt?: string;
+                            endsOn?: string;
+                            ladderPct?: number;
+                            percentOff?: number;
+                        };
                         stayFeesTotal?: number;
                         total: number;
                     };
-                };
-            };
-        };
-    };
-    "BookingController_findBookingsForMyListings[1]": {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    /** @description Total number of bookings matching the query (across all pages). */
-                    "X-Total-Count"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookingResponseDto"][];
                 };
             };
         };
@@ -24002,46 +7144,6 @@ export interface operations {
             };
         };
     };
-    BookingController_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    BookingController_acceptBooking: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     BookingController_cancellationPreview: {
         parameters: {
             query?: never;
@@ -24059,31 +7161,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CancellationPreviewDto"];
-                };
-            };
-        };
-    };
-    BookingController_modifyDates: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ModifyBookingDatesDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
                 };
             };
         };
@@ -24176,52 +7253,6 @@ export interface operations {
             };
         };
     };
-    BookingController_rejectBooking: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RejectBookingDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookingResponseDto"];
-                };
-            };
-        };
-    };
-    BookingController_getRenterContact: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RenterContactResponseDto"];
-                };
-            };
-        };
-    };
     BookingController_proposeReschedule: {
         parameters: {
             query?: never;
@@ -24268,52 +7299,6 @@ export interface operations {
             };
         };
     };
-    BookingController_acceptReschedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AcceptRescheduleProposalDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    BookingController_declineReschedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     BookingController_updateStatus: {
         parameters: {
             query?: never;
@@ -24335,52 +7320,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingResponseDto"];
-                };
-            };
-        };
-    };
-    BookingController_reassignUnit: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReassignUnitDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    BookingController_getUsageSummary: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UsageSummaryResponseDto"];
                 };
             };
         };
@@ -24492,275 +7431,6 @@ export interface operations {
             };
         };
     };
-    CampaignsController_findAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Campaign"][];
-                };
-            };
-        };
-    };
-    CampaignsController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCampaignDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Campaign"];
-                };
-            };
-        };
-    };
-    CampaignsController_audiencePreview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AudienceSegmentCriteriaDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CampaignsController_audienceRecipients: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AudienceSegmentCriteriaDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    CampaignsController_audienceSegments: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CampaignsController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Campaign"];
-                };
-            };
-        };
-    };
-    CampaignsController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCampaignDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Campaign"];
-                };
-            };
-        };
-    };
-    CampaignsController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CampaignsController_duplicate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Campaign"];
-                };
-            };
-        };
-    };
-    CampaignsController_getRecipients: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    CampaignsController_runCampaign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CampaignsController_getStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CampaignsController_updateStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Campaign"];
-                };
-            };
-        };
-    };
     CategoriesController_findAll: {
         parameters: {
             query: {
@@ -24768,63 +7438,6 @@ export interface operations {
             };
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CategoriesController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCategoryDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CategoriesController_seed: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CategoriesController_findBySlug: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
             cookie?: never;
         };
         requestBody?: never;
@@ -24855,48 +7468,6 @@ export interface operations {
         };
     };
     CategoriesController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CategoriesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCategoryDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CategoriesController_remove: {
         parameters: {
             query?: never;
             header?: never;
@@ -25043,27 +7614,6 @@ export interface operations {
             };
         };
     };
-    ChatController_markMessagesAsRead: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarkMessagesAsReadDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     ChatController_getUnreadCount: {
         parameters: {
             query?: never;
@@ -25084,11 +7634,8 @@ export interface operations {
     ClaimsController_list: {
         parameters: {
             query?: {
-                /** @description Filter the queue to a single claim state. */
                 state?: "draft" | "submitted" | "renter_response" | "admin_review" | "resolved_approved" | "resolved_partial" | "resolved_denied" | "settled";
-                /** @description Page size (1–100). Defaults to 50. */
                 limit?: number;
-                /** @description Number of rows to skip (offset pagination). */
                 offset?: number;
             };
             header?: never;
@@ -25176,58 +7723,6 @@ export interface operations {
             };
         };
     };
-    ClaimsController_getEvidence: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                index: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The claim evidence document bytes, served with the content type sniffed from the stored file (inline for a recognised image/PDF, attachment otherwise). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/pdf": string;
-                    "image/gif": string;
-                    "image/jpeg": string;
-                    "image/png": string;
-                    "image/webp": string;
-                };
-            };
-        };
-    };
-    ClaimsController_resolve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveClaimDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DamageClaim"];
-                };
-            };
-        };
-    };
     ClaimsController_respond: {
         parameters: {
             query?: never;
@@ -25250,130 +7745,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DamageClaim"];
                 };
-            };
-        };
-    };
-    ClaimsController_settle: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DamageClaim"];
-                };
-            };
-        };
-    };
-    ContactController_submit: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateContactMessageDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CreditController_balance: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    CreditController_ledger: {
-        parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page. */
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    CreditController_stepUp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreditStepUpDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    CurrencyController_getRates: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -25450,106 +7821,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Dispute"];
+                    "application/json": Record<string, never>;
                 };
             };
         };
     };
     DisputesController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    DisputesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateDisputeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Dispute"];
-                };
-            };
-        };
-    };
-    DisputesController_getEvidence: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                index: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The dispute evidence document bytes, served with the content type sniffed from the stored file (inline for a recognised image/PDF, attachment otherwise). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/pdf": string;
-                    "image/gif": string;
-                    "image/jpeg": string;
-                    "image/png": string;
-                    "image/webp": string;
-                };
-            };
-        };
-    };
-    GoogleTtdPublicController_package: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdPublicController_rental: {
         parameters: {
             query?: never;
             header?: never;
@@ -25831,1272 +8108,11 @@ export interface operations {
             };
         };
     };
-    EmailPreferencesController_unsubscribeViaLink: {
-        parameters: {
-            query: {
-                token: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EmailPreferencesController_unsubscribe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UnsubscribeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EmailTemplatesController_findAll: {
-        parameters: {
-            query: {
-                category: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailTemplate"][];
-                };
-            };
-        };
-    };
-    EmailTemplatesController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTemplateDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailTemplate"];
-                };
-            };
-        };
-    };
-    EmailTemplatesController_getCategories: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string[];
-                };
-            };
-        };
-    };
-    EmailTemplatesController_seedMonthly: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EmailTemplatesController_seedSeasonal: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EmailTemplatesController_testSend: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TestSendDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EmailTemplatesController_getTransactionalCatalog: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Every code-defined transactional email, joined against its operator override. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example booking-confirmed */
-                        key: string;
-                        /** @example Booking Confirmed (renter) */
-                        name: string;
-                        /**
-                         * @description SPLIT-1367: true for a code-owned email. The override routes answer 403 for EVERY caller including ADMIN, and delivery ignores any stored row. Clients must hide the customise/pause actions for these. Reset-to-default (DELETE) stays available so a row written before the lock can still be cleared. SPLIT-1382: false for every email today (the security emails are editable again).
-                         * @example false
-                         */
-                        nonOverridable: boolean;
-                        /** @description The operator override, or null when this email ships its code default. `subject`/`bodyHtml`/`bodyText` are the RAW STORED copy (tokens intact) : load THESE into an editor, never the rendered preview, or re-saving would bake sample data in. */
-                        override: {
-                            bodyHtml: string;
-                            bodyText?: string | null;
-                            /** Format: uuid */
-                            id: string;
-                            isActive: boolean;
-                            subject: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                        } | null;
-                        /** @enum {string} */
-                        persona: "renter" | "vendor" | "user" | "both";
-                        /**
-                         * @description SPLIT-1382: the one-time secrets this email delivers (the sign-in code, the account-deletion code, the reset and verification links). An override must show each one in its HTML body, as the whole href of a link or as a word on its own, and may not contain the sample value; otherwise the save is a 400 carrying `missingVariables` / `restrictedPlacements`. Seed an editor with these as `{{tokens}}` (preview `props`). Empty for every other email.
-                         * @example [
-                         *       "code"
-                         *     ]
-                         */
-                        requiredVariables: string[];
-                        /** @description The DEFAULT builder subject rendered with sample data. */
-                        sampleSubject: string;
-                        trigger: string;
-                        /**
-                         * @description Dotted `{{path}}`s this email may reference, including the `<field>Formatted` money/date companions. Copy naming anything outside this list is rejected with a 400 by the override route.
-                         * @example [
-                         *       "booking.startDate",
-                         *       "totalPrice",
-                         *       "totalPriceFormatted"
-                         *     ]
-                         */
-                        variables: string[];
-                    }[];
-                };
-            };
-        };
-    };
-    EmailTemplatesController_upsertTransactionalOverride: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TransactionalOverrideDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailTemplate"];
-                };
-            };
-        };
-    };
-    EmailTemplatesController_removeTransactionalOverride: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EmailTemplatesController_toggleTransactionalOverride: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailTemplate"];
-                };
-            };
-        };
-    };
-    EmailTemplatesController_previewTransactional: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TransactionalPreviewDto"];
-            };
-        };
-        responses: {
-            /** @description The rendered email, and which copy produced it. `html`/`text` are fully INTERPOLATED with sample data: never seed an editor from them. */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        html: string;
-                        /** @enum {string} */
-                        source: "default" | "override";
-                        subject: string;
-                        text: string;
-                    };
-                };
-            };
-        };
-    };
-    EmailTemplatesController_testSendTransactional: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TransactionalTestSendDto"];
-            };
-        };
-        responses: {
-            /** @description Delivered. `source` reports whether the override or the code default was sent. */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example true */
-                        sent: boolean;
-                        /** @enum {string} */
-                        source: "default" | "override";
-                        subject: string;
-                        /** Format: email */
-                        to: string;
-                    };
-                };
-            };
-        };
-    };
-    EmailTemplatesController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailTemplate"];
-                };
-            };
-        };
-    };
-    EmailTemplatesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTemplateDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailTemplate"];
-                };
-            };
-        };
-    };
-    EmailTemplatesController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EmailTemplatesController_render: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EmailTemplatesController_toggleActive: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailTemplate"];
-                };
-            };
-        };
-    };
-    EmailEventsController_handleResendWebhook: {
-        parameters: {
-            query?: never;
-            header: {
-                "svix-id": string;
-                "svix-timestamp": string;
-                "svix-signature": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    "ExperiencesController_findAll[0]": {
-        parameters: {
-            query?: {
-                offset?: number;
-                limit?: number;
-                maxDuration?: number;
-                groupSize?: number;
-                maxPrice?: number;
-                minPrice?: number;
-                radiusKm?: number;
-                lng?: number;
-                lat?: number;
-                location?: string;
-                /** @description Only this vendor's packages. */
-                vendorId?: string;
-                category?: "tours" | "stays" | "food" | "outdoor" | "arts" | "fitness" | "wellness" | "music" | "sports" | "workshop" | "photography" | "other";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_create[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExperienceForHostDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_createBooking[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExperienceBookingDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getUserBookings[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getBookingDetail[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_cancelBooking[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_createBookingCheckoutSession[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExperienceCheckoutSessionDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_completeBooking[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_confirmBooking[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getBookingHistory[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getByCategory[0]": {
-        parameters: {
-            query: {
-                limit: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getFeatured[0]": {
-        parameters: {
-            query: {
-                limit: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getHostBookings[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getMyExperiences[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_reportReview[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReportReviewDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReportReviewResponseDto"];
-                };
-            };
-        };
-    };
-    "ExperiencesController_search[0]": {
-        parameters: {
-            query: {
-                q: string;
-                limit: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_findOne[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_update[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateExperienceDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_remove[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_archive[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperienceGearController_getGear[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperienceGearController_setGear[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetExperienceGearDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_publish[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getReviews[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_createReview[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExperienceReviewDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperienceRoutesLinkController_getRoutes[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperienceRoutesLinkController_setRoutes[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetRouteLinksDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getSchedules[0]": {
-        parameters: {
-            query: {
-                date: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_createSchedule[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExperienceScheduleDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "PackageStaffController_generateWeeklySlots[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenerateWeeklySlotsDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "PackageStaffController_updateSchedule[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                scheduleId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateExperienceScheduleDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "PackageStaffController_deleteSchedule[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                scheduleId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "PackageStaffController_listForPackage[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "PackageStaffController_requestAssignment[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateStaffAssignmentRequestDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "PackageStaffController_revoke[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                assignmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     FavoritesController_getUserFavorites: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FavoritesController_addFavorite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FavoriteListingDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FavoritesController_checkFavorite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FavoritesController_getFavoriteCount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
             cookie?: never;
         };
         requestBody?: never;
@@ -27127,138 +8143,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    FavoritesController_removeFavorite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FeatureFlagsController_getAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeatureFlag"][];
-                };
-            };
-        };
-    };
-    FeatureFlagsController_upsert: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpsertFeatureFlagDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeatureFlag"];
-                };
-            };
-        };
-    };
-    FeatureFlagsController_getOnePublic: {
-        parameters: {
-            query?: {
-                visitorId?: string;
-            };
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeatureFlagStateDto"];
-                };
-            };
-        };
-    };
-    FeatureFlagsController_getOne: {
-        parameters: {
-            query?: {
-                visitorId?: string;
-            };
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeatureFlagStateDto"];
-                };
-            };
-        };
-    };
-    FeatureFlagsController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateFeatureFlagDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeatureFlag"];
-                };
             };
         };
     };
@@ -27480,25 +8364,6 @@ export interface operations {
             };
         };
     };
-    GearGuideAskController_availabilityFor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearGuideAvailabilityDto"];
-                };
-            };
-        };
-    };
     GearGuideAskController_ask: {
         parameters: {
             query: {
@@ -27506,7 +8371,6 @@ export interface operations {
             };
             header: {
                 "idempotency-key": string;
-                /** @description A UUID the client generates per question. A repeat with the same key from the same renter on the same booking within 10 minutes does NOT create a second turn or call the AI again: if the first request finished, its answer is replayed (SSE: `meta` then `answer`; ?stream=false: the same JSON); if the first is still running the answer is 409 GEAR_GUIDE_REQUEST_IN_PROGRESS; the same key with a different question is 422 GEAR_GUIDE_IDEMPOTENCY_KEY_REUSED. A malformed key is 400 GEAR_GUIDE_INVALID_IDEMPOTENCY_KEY. Safe to retry after a dropped connection. */
                 "Idempotency-Key"?: string;
             };
             path: {
@@ -27520,93 +8384,23 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The answer: an SSE stream (default) or, with ?stream=false, the final answer as JSON. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description GEAR_GUIDE_REQUEST_IN_PROGRESS: the first request with this Idempotency-Key is still being answered. */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description GEAR_GUIDE_IDEMPOTENCY_KEY_REUSED: this Idempotency-Key was used for a different question. */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    GearGuideAskController_pack: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                bookingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GearGuideAskController_session: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                bookingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GearGuideAskController_recordOffline: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                bookingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OfflineTurnsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OfflineTurnsResponseDto"];
-                };
             };
         };
     };
@@ -27628,158 +8422,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GearGuideTopicsDto"];
                 };
-            };
-        };
-    };
-    VendorGearGuideController_saveChatReply: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                conversationId: string;
-                messageId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveChatReplyDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VendorGearGuideController_openGapCount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GearGuideController_faq: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearAnswerCache"][];
-                };
-            };
-        };
-    };
-    VendorGearGuideController_overrideFaq: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                topic: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OverrideFaqDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearAnswerCache"];
-                };
-            };
-        };
-    };
-    VendorGearGuideController_approveFaq: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                topic: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearAnswerCache"];
-                };
-            };
-        };
-    };
-    VendorGearGuideController_hideFaq: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                topic: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    VendorGearGuideController_unhideFaq: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                topic: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -27832,49 +8474,6 @@ export interface operations {
             };
         };
     };
-    GearGuideController_dismissGap: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                gapId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearGuideGap"];
-                };
-            };
-        };
-    };
-    GearGuideController_listItems: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearKnowledgeItem"][];
-                };
-            };
-        };
-    };
     GearGuideController_createItem: {
         parameters: {
             query?: never;
@@ -27900,146 +8499,6 @@ export interface operations {
             };
         };
     };
-    GearGuideController_draftFromNotes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DraftFromNotesDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearKnowledgeItem"][];
-                };
-            };
-        };
-    };
-    GearGuideController_updateItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                itemId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateListingItemDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearKnowledgeItem"];
-                };
-            };
-        };
-    };
-    GearGuideController_removeItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                itemId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GearGuideController_listMedia: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearMedia"][];
-                };
-            };
-        };
-    };
-    GearGuideController_addMedia: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateListingMediaDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GearMedia"];
-                };
-            };
-        };
-    };
-    GearGuideController_linkModel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LinkListingModelDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     GearGuideController_getSettings: {
         parameters: {
             query?: never;
@@ -28058,98 +8517,6 @@ export interface operations {
                 content: {
                     "application/json": Record<string, never>;
                 };
-            };
-        };
-    };
-    GearGuideController_updateSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateGearGuideSettingsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GearGuideAskController_previewAsk: {
-        parameters: {
-            query: {
-                stream: string;
-            };
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AskDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GearGuideController_searchModels: {
-        parameters: {
-            query?: {
-                search?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    VendorGearGuideController_createModel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateVendorGearModelDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -28195,56 +8562,6 @@ export interface operations {
             };
         };
     };
-    GearGuideController_addManual: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RecordManualDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GearGuideController_manualUploadToken: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BlobClientTokenRequestDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     GearGuideController_listManuals: {
         parameters: {
             query?: never;
@@ -28266,352 +8583,12 @@ export interface operations {
             };
         };
     };
-    GearGuideController_withdrawManual: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                manualId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GearGuideAskController_escalate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                turnId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GearGuideAskController_feedback: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                turnId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TurnFeedbackDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GeoController_resolvePlace: {
-        parameters: {
-            query: {
-                /** @description A browse location as typed or shared in a link */
-                q: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GiftCardRedeemController_claim: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ClaimGiftCardDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GiftCardsController_getConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GiftCardsController_listOrders: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GiftCardsController_createOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateGiftCardOrderDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GiftCardsController_getOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GiftCardsController_cancel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GiftCardsController_resumeCheckout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GiftCardsController_changeRecipient: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangeGiftCardRecipientDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GiftCardsController_resend: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AppController_getHealth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AppController_getDbProbe: {
-        parameters: {
-            query: {
-                listingId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AppController_getLiveness: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AppController_getReadiness: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     IncidentalChargesController_list: {
         parameters: {
             query?: {
-                /** @description Filter to a single charge status. */
                 status?: "pending_review" | "disputed" | "captured" | "partially_captured" | "awaiting_payment" | "failed" | "cancelled";
-                /** @description Filter to a single booking. */
                 bookingId?: string;
-                /** @description Page size (1–100). Defaults to 50. */
                 limit?: number;
-                /** @description Number of rows to skip (offset pagination). */
                 offset?: number;
             };
             header?: never;
@@ -28684,83 +8661,6 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IncidentalCharge"];
-                };
-            };
-        };
-    };
-    IncidentalChargesController_getEvidence: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                index: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The incidental charge evidence document bytes, served with the content type sniffed from the stored file (inline for a recognised image/PDF, attachment otherwise). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/pdf": string;
-                    "image/gif": string;
-                    "image/jpeg": string;
-                    "image/png": string;
-                    "image/webp": string;
-                };
-            };
-        };
-    };
-    IncidentalChargesController_refund: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefundIncidentalChargeDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IncidentalCharge"];
-                };
-            };
-        };
-    };
-    IncidentalChargesController_resolve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveIncidentalChargeDto"];
-            };
-        };
         responses: {
             201: {
                 headers: {
@@ -28883,488 +8783,6 @@ export interface operations {
             };
         };
     };
-    InsurancePolicyController_getDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The policy document bytes, served with the content type sniffed from the stored file (inline for a recognised image/PDF, attachment otherwise). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/pdf": string;
-                    "image/gif": string;
-                    "image/jpeg": string;
-                    "image/png": string;
-                    "image/webp": string;
-                };
-            };
-        };
-    };
-    LeadsController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateLeadDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    LeadsController_confirm: {
-        parameters: {
-            query: {
-                token: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_findAll[0]": {
-        parameters: {
-            query?: {
-                /** @description Only this vendor's listings. */
-                vendorId?: string;
-                search?: string;
-                category?: string;
-                /**
-                 * @description SPLIT-1269 — Stays search: restrict browse to the 4 nightly-booking stay
-                 *     categories (STAY_CATEGORIES, listing-categories.ts). Only 'stays' is
-                 *     accepted today; an unrecognized value 400s rather than silently matching
-                 *     nothing (room to grow — e.g. a future 'experiences' group — without a
-                 *     breaking change to this field's shape).
-                 */
-                group?: string;
-                /**
-                 * @description SPLIT-1269 — Stays search: minimum guest capacity. Only meaningful
-                 *     against a nightly (stay) listing — ListingService pairs this with
-                 *     `bookingType = 'nightly'`, so a gear-listing browse that happens to pass
-                 *     `guests` simply matches nothing rather than erroring.
-                 */
-                guests?: number;
-                /**
-                 * @description SPLIT-1269 — Stays search: CSV of amenity keys (e.g. "wifi,hot_tub"),
-                 *     ALL of which must be real STAY_AMENITIES members — see
-                 *     {@link IsAmenitiesCsvConstraint}. Kept as a raw string (not an array) so
-                 *     the wire contract is a plain query param; ListingService re-splits it
-                 *     via {@link splitAmenitiesCsv} when building the SQL filter.
-                 */
-                amenities?: string;
-                location?: string;
-                /**
-                 * @description SPLIT-1727 — centre of a radius location search (the web autocomplete
-                 *     knows the coordinates of the place the renter picked). `lat` and `lng`
-                 *     come as a pair: either alone is a 400. Without them, a city-level
-                 *     `location` is geocoded server-side; a region-level one stays text-only.
-                 */
-                lat?: number;
-                lng?: number;
-                /** @description SPLIT-1727 — search radius in km (default 40 ≈ 25 mi). */
-                radiusKm?: number;
-                minPrice?: number;
-                maxPrice?: number;
-                instantBook?: boolean;
-                /**
-                 * @description SPLIT-908 — renter browse filter: pass `false` to see only gear that will
-                 *     NOT demand ID verification before booking. Verification is a manual ~24h
-                 *     admin review, so plenty of renters would rather browse only what they can
-                 *     book today.
-                 *
-                 *     This keys off the SAME column the hard booking gate enforces
-                 *     (`listingHardRequiresIdVerification`, SPLIT-905), so "listings the filter
-                 *     shows me" and "listings that will not 403 me" are the same set by
-                 *     construction — a filter that disagreed with the gate would be worse than no
-                 *     filter at all.
-                 *
-                 *     `@StrictBoolean` is mandatory (see instantBook above): with the global
-                 *     `enableImplicitConversion`, `Boolean('false')` is `true`, which would invert
-                 *     this filter and show the renter exactly what they asked to avoid.
-                 */
-                requiresIdVerification?: boolean;
-                minRating?: number;
-                maxDeposit?: number;
-                startDate?: string;
-                endDate?: string;
-                status?: "draft" | "available" | "unavailable" | "rented" | "archived";
-                sortBy?: "createdAt" | "pricePerDay" | "averageRating" | "distance";
-                sortOrder?: "ASC" | "DESC";
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListingBrowseResponseDto"];
-                };
-            };
-        };
-    };
-    "ListingController_create[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateListingDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Listing"];
-                };
-            };
-        };
-    };
-    "ListingController_hydrateEmbeddings[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_bulkAdjustPrice[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkPriceAdjustDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_bulkUpdateStatus[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkStatusDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_getFacets[0]": {
-        parameters: {
-            query?: {
-                /** @description Only this vendor's listings. */
-                vendorId?: string;
-                search?: string;
-                category?: string;
-                /**
-                 * @description SPLIT-1269 — Stays search: restrict browse to the 4 nightly-booking stay
-                 *     categories (STAY_CATEGORIES, listing-categories.ts). Only 'stays' is
-                 *     accepted today; an unrecognized value 400s rather than silently matching
-                 *     nothing (room to grow — e.g. a future 'experiences' group — without a
-                 *     breaking change to this field's shape).
-                 */
-                group?: string;
-                /**
-                 * @description SPLIT-1269 — Stays search: minimum guest capacity. Only meaningful
-                 *     against a nightly (stay) listing — ListingService pairs this with
-                 *     `bookingType = 'nightly'`, so a gear-listing browse that happens to pass
-                 *     `guests` simply matches nothing rather than erroring.
-                 */
-                guests?: number;
-                /**
-                 * @description SPLIT-1269 — Stays search: CSV of amenity keys (e.g. "wifi,hot_tub"),
-                 *     ALL of which must be real STAY_AMENITIES members — see
-                 *     {@link IsAmenitiesCsvConstraint}. Kept as a raw string (not an array) so
-                 *     the wire contract is a plain query param; ListingService re-splits it
-                 *     via {@link splitAmenitiesCsv} when building the SQL filter.
-                 */
-                amenities?: string;
-                location?: string;
-                /**
-                 * @description SPLIT-1727 — centre of a radius location search (the web autocomplete
-                 *     knows the coordinates of the place the renter picked). `lat` and `lng`
-                 *     come as a pair: either alone is a 400. Without them, a city-level
-                 *     `location` is geocoded server-side; a region-level one stays text-only.
-                 */
-                lat?: number;
-                lng?: number;
-                /** @description SPLIT-1727 — search radius in km (default 40 ≈ 25 mi). */
-                radiusKm?: number;
-                minPrice?: number;
-                maxPrice?: number;
-                instantBook?: boolean;
-                /**
-                 * @description SPLIT-908 — renter browse filter: pass `false` to see only gear that will
-                 *     NOT demand ID verification before booking. Verification is a manual ~24h
-                 *     admin review, so plenty of renters would rather browse only what they can
-                 *     book today.
-                 *
-                 *     This keys off the SAME column the hard booking gate enforces
-                 *     (`listingHardRequiresIdVerification`, SPLIT-905), so "listings the filter
-                 *     shows me" and "listings that will not 403 me" are the same set by
-                 *     construction — a filter that disagreed with the gate would be worse than no
-                 *     filter at all.
-                 *
-                 *     `@StrictBoolean` is mandatory (see instantBook above): with the global
-                 *     `enableImplicitConversion`, `Boolean('false')` is `true`, which would invert
-                 *     this filter and show the renter exactly what they asked to avoid.
-                 */
-                requiresIdVerification?: boolean;
-                minRating?: number;
-                maxDeposit?: number;
-                startDate?: string;
-                endDate?: string;
-                status?: "draft" | "available" | "unavailable" | "rented" | "archived";
-                sortBy?: "createdAt" | "pricePerDay" | "averageRating" | "distance";
-                sortOrder?: "ASC" | "DESC";
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_findMyListings[0]": {
-        parameters: {
-            query?: {
-                /** @description Read this vendor's listings instead of your own (curators only). */
-                vendorId?: string;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    "ListingController_getPricingStats[0]": {
-        parameters: {
-            query: {
-                category: string;
-                location?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListingPricingStatsResponseDto"];
-                };
-            };
-        };
-    };
-    "ListingController_removeRateRule[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ruleId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_updateRateRule[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ruleId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateRateRuleDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListingRateRule"];
-                };
-            };
-        };
-    };
-    "ListingController_findInBounds[0]": {
-        parameters: {
-            query: {
-                neLat: number;
-                neLng: number;
-                swLat: number;
-                swLng: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_findNearby[0]": {
-        parameters: {
-            query: {
-                lat: number;
-                lng: number;
-                radius?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_vibeSearch[0]": {
-        parameters: {
-            query: {
-                q: string;
-                limit?: number;
-                startDate?: string;
-                endDate?: string;
-                category?: string;
-                location?: string;
-                minPrice?: number;
-                maxPrice?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListingCollectionResponseDto"];
-                };
-            };
-        };
-    };
     "ListingController_findOne[0]": {
         parameters: {
             query?: never;
@@ -29386,518 +8804,9 @@ export interface operations {
             };
         };
     };
-    "ListingController_update[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateListingDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Listing"];
-                };
-            };
-        };
-    };
-    "ListingController_delete[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_checkAvailability[0]": {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-                guests?: number;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListingAvailabilityResponseDto"];
-                };
-            };
-        };
-    };
-    "ListingController_getAvailabilityCalendar[0]": {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    "ListingController_regenerateCareGuide[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Listing"];
-                };
-            };
-        };
-    };
-    "ListingController_duplicate[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Listing"];
-                };
-            };
-        };
-    };
-    "ListingRoutesController_getUpgrades[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_uploadImage[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_publish[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Listing"];
-                };
-            };
-        };
-    };
-    "ListingController_getRateRules[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListingRateRule"][];
-                };
-            };
-        };
-    };
-    "ListingController_createRateRule[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateRateRuleDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListingRateRule"];
-                };
-            };
-        };
-    };
-    "ListingController_applyStarterSeasons[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApplyStarterSeasonsDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListingRateRule"][];
-                };
-            };
-        };
-    };
-    "ListingRoutesController_getRoutes[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingRoutesLinkController_setRoutes[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetRouteLinksDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingRoutesController_createRoute[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateListingRouteDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingRoutesController_updateRoute[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                routeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateListingRouteDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingRoutesController_removeRoute[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                routeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_findSimilar[0]": {
-        parameters: {
-            query: {
-                limit: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListingCollectionResponseDto"];
-                };
-            };
-        };
-    };
-    "ListingController_unpublish[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Listing"];
-                };
-            };
-        };
-    };
-    "BlackoutController_list[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MaintenanceBlock"][];
-                };
-            };
-        };
-    };
-    "BlackoutController_create[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateBlackoutDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    "CalendarFeedController_list[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    "CalendarFeedController_create[0]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCalendarFeedDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     MessageTemplatesController_findAll: {
         parameters: {
             query?: {
-                /** @description Filter by template kind, e.g. ?kind=QUICK_REPLY for in-chat quick replies (SPLIT-486). Unrecognised values are ignored. */
                 kind?: "LIFECYCLE" | "QUICK_REPLY";
             };
             header?: never;
@@ -30004,73 +8913,6 @@ export interface operations {
             };
         };
     };
-    ModerationController_moderateListing: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Listing"];
-                };
-            };
-        };
-    };
-    ModerationController_adminOverride: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                type: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminModerationOverrideDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    ModerationController_getQueue: {
-        parameters: {
-            query: {
-                status: string;
-                type: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     NotificationPreferenceController_get: {
         parameters: {
             query?: never;
@@ -30131,50 +8973,6 @@ export interface operations {
             };
         };
     };
-    NotificationController_registerDeviceToken: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterDeviceTokenDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceToken"];
-                };
-            };
-        };
-    };
-    NotificationController_deleteDeviceToken: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeleteDeviceTokenDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     NotificationController_markAllAsRead: {
         parameters: {
             query?: never;
@@ -30192,49 +8990,11 @@ export interface operations {
             };
         };
     };
-    NotificationController_testPush: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
     NotificationController_getUnreadCount: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    NotificationController_deleteNotification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
             cookie?: never;
         };
         requestBody?: never;
@@ -30281,7 +9041,6 @@ export interface operations {
                 lng?: number;
                 lat?: number;
                 location?: string;
-                /** @description Only this vendor's packages. */
                 vendorId?: string;
                 category?: "tours" | "stays" | "food" | "outdoor" | "arts" | "fitness" | "wellness" | "music" | "sports" | "workshop" | "photography" | "other";
             };
@@ -30386,7 +9145,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelExperienceBookingDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -30457,63 +9220,6 @@ export interface operations {
             };
         };
     };
-    "ExperiencesController_getBookingHistory[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getByCategory[1]": {
-        parameters: {
-            query: {
-                limit: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getFeatured[1]": {
-        parameters: {
-            query: {
-                limit: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     "ExperiencesController_getHostBookings[1]": {
         parameters: {
             query?: never;
@@ -30534,51 +9240,6 @@ export interface operations {
     "ExperiencesController_getMyExperiences[1]": {
         parameters: {
             query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_reportReview[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReportReviewDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReportReviewResponseDto"];
-                };
-            };
-        };
-    };
-    "ExperiencesController_search[1]": {
-        parameters: {
-            query: {
-                q: string;
-                limit: string;
-            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -30673,48 +9334,6 @@ export interface operations {
             };
         };
     };
-    "ExperienceGearController_getGear[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperienceGearController_setGear[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetExperienceGearDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     "ExperiencesController_publish[1]": {
         parameters: {
             query?: never;
@@ -30725,90 +9344,6 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_getReviews[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperiencesController_createReview[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExperienceReviewDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperienceRoutesLinkController_getRoutes[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ExperienceRoutesLinkController_setRoutes[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetRouteLinksDto"];
-            };
-        };
         responses: {
             200: {
                 headers: {
@@ -30862,53 +9397,6 @@ export interface operations {
             };
         };
     };
-    "PackageStaffController_generateWeeklySlots[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenerateWeeklySlotsDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "PackageStaffController_updateSchedule[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                scheduleId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateExperienceScheduleDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     "PackageStaffController_deleteSchedule[1]": {
         parameters: {
             query?: never;
@@ -30929,287 +9417,6 @@ export interface operations {
             };
         };
     };
-    "PackageStaffController_listForPackage[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "PackageStaffController_requestAssignment[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateStaffAssignmentRequestDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "PackageStaffController_revoke[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                assignmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentController_listDisputes: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentController_getDisputeEvidence: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                disputeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentController_createPlatformPayout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreatePlatformPayoutDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CreatePlatformPayoutResponseDto"];
-                };
-            };
-        };
-    };
-    PaymentController_getPlatformPayoutPreview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlatformPayoutPreviewResponseDto"];
-                };
-            };
-        };
-    };
-    PaymentController_getPlatformRevenue: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentController_closeDisputeSimulation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CloseDisputeDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentController_simulateDispute: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SimulateDisputeDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentController_syncDisputeWebhookEvents: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentController_getRefundableBalance: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                bookingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RefundableBalanceResponseDto"];
-                };
-            };
-        };
-    };
-    PaymentController_cancelPayment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                bookingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentController_capturePayment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                bookingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     PaymentController_createCheckoutSession: {
         parameters: {
             query?: never;
@@ -31220,46 +9427,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CreateCheckoutSessionDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentController_getCommissionConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    PaymentController_updateCommissionConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCommissionConfigDto"];
             };
         };
         responses: {
@@ -31302,27 +9469,6 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentController_processRefund: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProcessRefundDto"];
-            };
-        };
-        responses: {
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -31387,323 +9533,22 @@ export interface operations {
             };
         };
     };
-    PaymentController_handleWebhook: {
-        parameters: {
-            query?: never;
-            header: {
-                "stripe-signature": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromoCodeController_validate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ValidatePromoDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    PushTemplatesController_findAll: {
-        parameters: {
-            query?: {
-                type?: "transactional" | "marketing";
-                category?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PushTemplate"][];
-                };
-            };
-        };
-    };
-    PushTemplatesController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreatePushTemplateDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PushTemplate"];
-                };
-            };
-        };
-    };
-    PushTemplatesController_catalog: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    PushTemplatesController_seedDefaults: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PushTemplatesController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PushTemplate"];
-                };
-            };
-        };
-    };
-    PushTemplatesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePushTemplateDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PushTemplate"];
-                };
-            };
-        };
-    };
-    PushTemplatesController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PushTemplatesController_render: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PushPreviewDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PushTemplatesController_testSend: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PushTestSendDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    PushTemplatesController_toggleActive: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PushTemplate"];
-                };
-            };
-        };
-    };
     "ListingController_findAll[1]": {
         parameters: {
             query?: {
-                /** @description Only this vendor's listings. */
                 vendorId?: string;
                 search?: string;
                 category?: string;
-                /**
-                 * @description SPLIT-1269 — Stays search: restrict browse to the 4 nightly-booking stay
-                 *     categories (STAY_CATEGORIES, listing-categories.ts). Only 'stays' is
-                 *     accepted today; an unrecognized value 400s rather than silently matching
-                 *     nothing (room to grow — e.g. a future 'experiences' group — without a
-                 *     breaking change to this field's shape).
-                 */
                 group?: string;
-                /**
-                 * @description SPLIT-1269 — Stays search: minimum guest capacity. Only meaningful
-                 *     against a nightly (stay) listing — ListingService pairs this with
-                 *     `bookingType = 'nightly'`, so a gear-listing browse that happens to pass
-                 *     `guests` simply matches nothing rather than erroring.
-                 */
                 guests?: number;
-                /**
-                 * @description SPLIT-1269 — Stays search: CSV of amenity keys (e.g. "wifi,hot_tub"),
-                 *     ALL of which must be real STAY_AMENITIES members — see
-                 *     {@link IsAmenitiesCsvConstraint}. Kept as a raw string (not an array) so
-                 *     the wire contract is a plain query param; ListingService re-splits it
-                 *     via {@link splitAmenitiesCsv} when building the SQL filter.
-                 */
                 amenities?: string;
                 location?: string;
-                /**
-                 * @description SPLIT-1727 — centre of a radius location search (the web autocomplete
-                 *     knows the coordinates of the place the renter picked). `lat` and `lng`
-                 *     come as a pair: either alone is a 400. Without them, a city-level
-                 *     `location` is geocoded server-side; a region-level one stays text-only.
-                 */
                 lat?: number;
                 lng?: number;
-                /** @description SPLIT-1727 — search radius in km (default 40 ≈ 25 mi). */
                 radiusKm?: number;
                 minPrice?: number;
                 maxPrice?: number;
                 instantBook?: boolean;
-                /**
-                 * @description SPLIT-908 — renter browse filter: pass `false` to see only gear that will
-                 *     NOT demand ID verification before booking. Verification is a manual ~24h
-                 *     admin review, so plenty of renters would rather browse only what they can
-                 *     book today.
-                 *
-                 *     This keys off the SAME column the hard booking gate enforces
-                 *     (`listingHardRequiresIdVerification`, SPLIT-905), so "listings the filter
-                 *     shows me" and "listings that will not 403 me" are the same set by
-                 *     construction — a filter that disagreed with the gate would be worse than no
-                 *     filter at all.
-                 *
-                 *     `@StrictBoolean` is mandatory (see instantBook above): with the global
-                 *     `enableImplicitConversion`, `Boolean('false')` is `true`, which would invert
-                 *     this filter and show the renter exactly what they asked to avoid.
-                 */
                 requiresIdVerification?: boolean;
                 minRating?: number;
                 maxDeposit?: number;
@@ -31754,44 +9599,6 @@ export interface operations {
             };
         };
     };
-    "ListingController_hydrateEmbeddings[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_bulkAdjustPrice[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkPriceAdjustDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     "ListingController_bulkUpdateStatus[1]": {
         parameters: {
             query?: never;
@@ -31813,95 +9620,9 @@ export interface operations {
             };
         };
     };
-    "ListingController_getFacets[1]": {
-        parameters: {
-            query?: {
-                /** @description Only this vendor's listings. */
-                vendorId?: string;
-                search?: string;
-                category?: string;
-                /**
-                 * @description SPLIT-1269 — Stays search: restrict browse to the 4 nightly-booking stay
-                 *     categories (STAY_CATEGORIES, listing-categories.ts). Only 'stays' is
-                 *     accepted today; an unrecognized value 400s rather than silently matching
-                 *     nothing (room to grow — e.g. a future 'experiences' group — without a
-                 *     breaking change to this field's shape).
-                 */
-                group?: string;
-                /**
-                 * @description SPLIT-1269 — Stays search: minimum guest capacity. Only meaningful
-                 *     against a nightly (stay) listing — ListingService pairs this with
-                 *     `bookingType = 'nightly'`, so a gear-listing browse that happens to pass
-                 *     `guests` simply matches nothing rather than erroring.
-                 */
-                guests?: number;
-                /**
-                 * @description SPLIT-1269 — Stays search: CSV of amenity keys (e.g. "wifi,hot_tub"),
-                 *     ALL of which must be real STAY_AMENITIES members — see
-                 *     {@link IsAmenitiesCsvConstraint}. Kept as a raw string (not an array) so
-                 *     the wire contract is a plain query param; ListingService re-splits it
-                 *     via {@link splitAmenitiesCsv} when building the SQL filter.
-                 */
-                amenities?: string;
-                location?: string;
-                /**
-                 * @description SPLIT-1727 — centre of a radius location search (the web autocomplete
-                 *     knows the coordinates of the place the renter picked). `lat` and `lng`
-                 *     come as a pair: either alone is a 400. Without them, a city-level
-                 *     `location` is geocoded server-side; a region-level one stays text-only.
-                 */
-                lat?: number;
-                lng?: number;
-                /** @description SPLIT-1727 — search radius in km (default 40 ≈ 25 mi). */
-                radiusKm?: number;
-                minPrice?: number;
-                maxPrice?: number;
-                instantBook?: boolean;
-                /**
-                 * @description SPLIT-908 — renter browse filter: pass `false` to see only gear that will
-                 *     NOT demand ID verification before booking. Verification is a manual ~24h
-                 *     admin review, so plenty of renters would rather browse only what they can
-                 *     book today.
-                 *
-                 *     This keys off the SAME column the hard booking gate enforces
-                 *     (`listingHardRequiresIdVerification`, SPLIT-905), so "listings the filter
-                 *     shows me" and "listings that will not 403 me" are the same set by
-                 *     construction — a filter that disagreed with the gate would be worse than no
-                 *     filter at all.
-                 *
-                 *     `@StrictBoolean` is mandatory (see instantBook above): with the global
-                 *     `enableImplicitConversion`, `Boolean('false')` is `true`, which would invert
-                 *     this filter and show the renter exactly what they asked to avoid.
-                 */
-                requiresIdVerification?: boolean;
-                minRating?: number;
-                maxDeposit?: number;
-                startDate?: string;
-                endDate?: string;
-                status?: "draft" | "available" | "unavailable" | "rented" | "archived";
-                sortBy?: "createdAt" | "pricePerDay" | "averageRating" | "distance";
-                sortOrder?: "ASC" | "DESC";
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     "ListingController_findMyListings[1]": {
         parameters: {
             query?: {
-                /** @description Read this vendor's listings instead of your own (curators only). */
                 vendorId?: string;
                 limit?: number;
                 offset?: number;
@@ -31985,50 +9706,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ListingRateRule"];
                 };
-            };
-        };
-    };
-    "ListingController_findInBounds[1]": {
-        parameters: {
-            query: {
-                neLat: number;
-                neLng: number;
-                swLat: number;
-                swLng: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_findNearby[1]": {
-        parameters: {
-            query: {
-                lat: number;
-                lng: number;
-                radius?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -32213,44 +9890,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Listing"];
                 };
-            };
-        };
-    };
-    "ListingRoutesController_getUpgrades[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    "ListingController_uploadImage[1]": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -32612,28 +10251,6 @@ export interface operations {
             };
         };
     };
-    ReviewController_eligibility: {
-        parameters: {
-            query?: {
-                listingId?: string;
-                reviewedUserId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     ReviewController_listingRatingSummary: {
         parameters: {
             query?: never;
@@ -32695,48 +10312,6 @@ export interface operations {
             };
         };
     };
-    ReviewController_vendorResponsiveness: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                vendorId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    ReviewController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     ReviewController_update: {
         parameters: {
             query?: never;
@@ -32778,52 +10353,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    ReviewController_blockAuthor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BlockResponseDto"];
-                };
-            };
-        };
-    };
-    ReviewController_report: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReportReviewDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReportReviewResponseDto"];
-                };
             };
         };
     };
@@ -32898,63 +10427,6 @@ export interface operations {
             };
         };
     };
-    RewardsController_applicable: {
-        parameters: {
-            query: {
-                listingId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RewardsController_mine: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    RewardsController_programForListing: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     RoutesController_create: {
         parameters: {
             query?: never;
@@ -32996,7 +10468,6 @@ export interface operations {
     RoutesController_getMine: {
         parameters: {
             query?: {
-                /** @description Privileged-only on-behalf target — see `CreateRouteDto`'s doc comment. */
                 vendorId?: string;
                 includeArchived?: boolean;
             };
@@ -33475,31 +10946,6 @@ export interface operations {
             };
         };
     };
-    ServicesController_reportReview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReportReviewDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReportReviewResponseDto"];
-                };
-            };
-        };
-    };
     ServicesController_findOne: {
         parameters: {
             query?: never;
@@ -33586,23 +11032,6 @@ export interface operations {
             };
         };
     };
-    StaffPackagesController_listMyPackages: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     TripsController_emailPlan: {
         parameters: {
             query?: never;
@@ -33627,7 +11056,6 @@ export interface operations {
     TripsController_geocodeSuggest: {
         parameters: {
             query: {
-                /** @description Free-text place query (type-ahead) */
                 q: string;
             };
             header?: never;
@@ -33649,9 +11077,7 @@ export interface operations {
     TripsController_ideas: {
         parameters: {
             query?: {
-                /** @description Booking start */
                 start?: string;
-                /** @description Booking end */
                 end?: string;
             };
             header?: never;
@@ -33676,12 +11102,9 @@ export interface operations {
         parameters: {
             query: {
                 destination: string;
-                /** @description ISO trip start */
                 start?: string;
-                /** @description ISO trip end */
                 end?: string;
                 days?: number;
-                /** @description Comma-separated listing categories (1–6) */
                 activities: string[];
                 people?: number;
             };
@@ -33778,25 +11201,6 @@ export interface operations {
             };
         };
     };
-    TrustController_getUserTrustScore: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     UploadController_uploadFile: {
         parameters: {
             query?: never;
@@ -33807,111 +11211,6 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserController_acceptTerms: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    UserController_acceptConnection: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                requesterId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Connection"];
-                };
-            };
-        };
-    };
-    UserController_requestConnection: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recipientId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Connection"];
-                };
-            };
-        };
-    };
-    UserController_registerFcmToken: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterFcmTokenDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceToken"];
-                };
-            };
-        };
-    };
-    UserController_forgotPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ForgotPasswordDto"];
-            };
-        };
-        responses: {
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -33961,88 +11260,6 @@ export interface operations {
             };
         };
     };
-    UserController_deleteMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeleteAccountDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserBlockController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BlockedUserDto"][];
-                };
-            };
-        };
-    };
-    UserBlockController_block: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BlockUserDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BlockResponseDto"];
-                };
-            };
-        };
-    };
-    UserBlockController_unblock: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                blockId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     DataExportController_exportMyData: {
         parameters: {
             query?: never;
@@ -34058,105 +11275,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    UserController_requestDeletionCode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestDeletionCodeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserController_getDeletionEligibility: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserController_exportMyData: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    UserController_reactivateMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReactivateAccountDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserController_getMutual: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
                 };
             };
         };
@@ -34203,48 +11321,6 @@ export interface operations {
             };
         };
     };
-    UserController_deleteProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeleteAccountDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserController_register: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateUserDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     UserController_resendVerification: {
         parameters: {
             query?: never;
@@ -34259,27 +11335,6 @@ export interface operations {
         };
         responses: {
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserController_resetPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResetPasswordDto"];
-            };
-        };
-        responses: {
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -34303,65 +11358,6 @@ export interface operations {
                 content: {
                     "application/json": Record<string, never>;
                 };
-            };
-        };
-    };
-    UserController_verifyEmail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VerifyEmailDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserController_getUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VendorOnboardingController_listApplications: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -34402,27 +11398,6 @@ export interface operations {
                 content: {
                     "application/json": Record<string, never>;
                 };
-            };
-        };
-    };
-    VendorOnboardingController_issueInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IssueInviteDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -34487,23 +11462,6 @@ export interface operations {
             };
         };
     };
-    VendorOnboardingController_connectStripe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     VendorOnboardingController_stripeStatus: {
         parameters: {
             query?: never;
@@ -34524,169 +11482,6 @@ export interface operations {
     VendorOnboardingController_getWaiver: {
         parameters: {
             query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    VendorOnboardingController_signWaiver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignVendorWaiverDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VendorOnboardingController_admit: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VendorOnboardingController_approve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    VendorOnboardingController_deleteApplication: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    VendorOnboardingController_initiate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VendorOnboardingController_reject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    VendorController_processAutomaticPayouts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProcessAutomaticPayoutsDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    VendorController_getPayoutStats: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -34760,162 +11555,6 @@ export interface operations {
             };
         };
     };
-    VendorCalendarController_getFeed: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                token: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GoogleTtdVendorController_status: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdVendorController_setEnabled: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetTtdEnabledDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdVendorController_setIncluded: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetTtdIncludedDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdVendorController_refreshPlaces: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdVendorController_setPlaceStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                placeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetTtdPlaceStatusDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    GoogleTtdVendorController_acceptTerms: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AcceptTtdTermsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     VendorController_getVendorEarnings: {
         parameters: {
             query?: never;
@@ -34932,98 +11571,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["VendorEarningsResponseDto"];
                 };
-            };
-        };
-    };
-    VendorPromoCodeController_findAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromoCode"][];
-                };
-            };
-        };
-    };
-    VendorPromoCodeController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateVendorPromoCodeDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromoCode"];
-                };
-            };
-        };
-    };
-    VendorPromoCodeController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePromoCodeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromoCode"];
-                };
-            };
-        };
-    };
-    VendorPromoCodeController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                listingId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -35065,25 +11612,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequestPayoutResponseDto"];
-                };
-            };
-        };
-    };
-    VendorController_getPayoutHistoryAlias: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PayoutHistoryResponseDto"];
                 };
             };
         };
@@ -35132,25 +11660,6 @@ export interface operations {
             };
         };
     };
-    VendorController_exportPayoutStatement: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                payoutId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     VendorController_getReportSubscription: {
         parameters: {
             query?: never;
@@ -35189,65 +11698,6 @@ export interface operations {
             };
         };
     };
-    VendorRewardsController_overview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VendorRewardsController_updateProgram: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VendorUpdateRewardProgramDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VendorRewardProgram"];
-                };
-            };
-        };
-    };
-    VendorController_createOnboardingLink: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     VendorController_getStripeConnectStatus: {
         parameters: {
             query?: never;
@@ -35258,23 +11708,6 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    VendorController_handleStripeConnectWebhook: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -35301,26 +11734,6 @@ export interface operations {
                 content: {
                     "application/json": Record<string, never>;
                 };
-            };
-        };
-    };
-    VendorController_exportTaxSummary: {
-        parameters: {
-            query?: {
-                year?: number;
-                format?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -35385,46 +11798,6 @@ export interface operations {
             };
         };
     };
-    VendorWaiversController_findPendingWaivers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    VendorWaiversController_findVendorWaiver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     VendorWaiversController_updateVendorWaiver: {
         parameters: {
             query?: never;
@@ -35471,71 +11844,6 @@ export interface operations {
             };
         };
     };
-    VendorWaiversController_approveWaiver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VerificationController_getBoaterLicenseStatus: {
-        parameters: {
-            query: {
-                listingId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VerificationController_finalizeVerification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FinalizeVerificationDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
     VerificationController_getMyVerifications: {
         parameters: {
             query?: never;
@@ -35569,158 +11877,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    VerificationController_uploadVerification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["UploadVerificationDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VerificationController_createUploadToken: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BlobClientTokenRequestDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VerificationController_getVerification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    VerificationController_getVerificationDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The KYC document bytes, served with the content type sniffed from the stored file (inline for a recognised image/PDF, attachment otherwise). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/pdf": string;
-                    "image/gif": string;
-                    "image/jpeg": string;
-                    "image/png": string;
-                    "image/webp": string;
-                };
-            };
-        };
-    };
-    AppController_getVersion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EWaiversController_findAllPlatformWaivers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EWaiver"][];
-                };
-            };
-        };
-    };
-    EWaiversController_createPlatformWaiver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateEWaiverDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EWaiver"];
-                };
             };
         };
     };
@@ -35783,31 +11939,6 @@ export interface operations {
             };
         };
     };
-    EWaiversController_signVendorWaiver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignVendorWaiverDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WaiverAgreement"];
-                };
-            };
-        };
-    };
     EWaiversController_findPlatformWaiver: {
         parameters: {
             query?: never;
@@ -35826,346 +11957,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EWaiver"];
                 };
-            };
-        };
-    };
-    EWaiversController_updatePlatformWaiver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateEWaiverDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EWaiver"];
-                };
-            };
-        };
-    };
-    EWaiversController_deletePlatformWaiver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EWaiversController_signPlatformWaiver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignWaiverDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WaiverAgreement"];
-                };
-            };
-        };
-    };
-    EWaiversController_getWaiverAgreements: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>[];
-                };
-            };
-        };
-    };
-    EWaiversController_getWaiverStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EWaiversController_getWaiverVersions: {
-        parameters: {
-            query: {
-                type: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EWaiverVersion"][];
-                };
-            };
-        };
-    };
-    WebAnalyticsController_getOverview: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    WebAnalyticsController_getTimeseries: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-                granularity: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    WebAnalyticsController_getVitalsOverview: {
-        parameters: {
-            query: {
-                startDate: string;
-                endDate: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    WebAnalyticsController_trackConsent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TrackConsentDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    WebAnalyticsController_trackEvent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TrackEventDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    WebAnalyticsController_trackPageview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TrackPageviewDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    WebAnalyticsController_trackScan: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TrackScanDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    WebAnalyticsController_trackSearch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TrackSearchDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    WebAnalyticsController_trackSearchClick: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TrackSearchClickDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    WebAnalyticsController_trackVital: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TrackVitalDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

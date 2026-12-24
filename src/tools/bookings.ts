@@ -279,10 +279,6 @@ export const bookingTools = {
     return call('GET', `/bookings/${bookingId}/cancellation-preview`, { token });
   },
 
-  respondToRescheduleProposal(bookingId: string, action: 'accept' | 'decline', token: string) {
-    return call('POST', `/bookings/${bookingId}/reschedule-proposal/${action}`, { token, body: {} });
-  },
-
   async cancelBooking(
     bookingId: string,
     token: string,

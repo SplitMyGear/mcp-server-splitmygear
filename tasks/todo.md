@@ -136,4 +136,4 @@ backend `return_to` change in PR #734; no frontend/CRM changes).**
 **Operator steps to go live** (documented in README / .env.example):
 set `MCP_OAUTH_SIGNING_KEY` (32+ random bytes), `MCP_PUBLIC_URL`, and
 `MCP_BFF_RELAY_KEY` (= backend `BFF_RELAY_KEY`) on the Vercel project;
-optionally `MCP_BACKEND_JWT_SECRET`.
+leave `MCP_BACKEND_JWT_SECRET` unset (SPLIT-2171).

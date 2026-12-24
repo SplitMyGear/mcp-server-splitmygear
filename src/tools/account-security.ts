@@ -150,11 +150,6 @@ export const accountSecurityTools = {
     return call('GET', '/users/tos-status', { token });
   },
 
-  /** Records assent to the CURRENT ToS version (server-authoritative; no body). */
-  acceptTerms(token: string) {
-    return call('POST', '/users/accept-terms', { token, body: {} });
-  },
-
   resendVerificationEmail(token: string) {
     return call<{ success?: boolean; message?: string }>('POST', '/users/resend-verification', { token, body: {} });
   },

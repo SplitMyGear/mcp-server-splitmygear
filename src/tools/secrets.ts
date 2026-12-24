@@ -17,9 +17,26 @@ export const ICAL_URL_REDACTED = '[redacted: manage calendar feeds in the Splitt
 /** Shown instead of a listing's calendar key: it unlocks the feed that names renters. */
 export const ICAL_KEY_REDACTED = "[redacted: the listing's private calendar key]";
 
+/** Shown instead of a link or key that lets whoever holds it act on a booking or an account (SPLIT-2171). */
+export const LINK_REDACTED = '[redacted: a private link; open it in Splitt instead]';
+
+/**
+ * Keyed by field name. A tool that exists to hand over such a link returns it under another
+ * name on purpose: `paymentUrl` / `sessionId` (get_payment_link and the booking tools),
+ * `checkoutUrl` (promote_listing), `hostedInvoiceUrl` (get_incidental_charge), `url` /
+ * `webcalUrl` (the calendar subscription tools), and the short-lived evidence photo links.
+ */
 const SECRET_FIELDS: ReadonlyMap<string, string> = new Map([
   ['icalUrl', ICAL_URL_REDACTED],
   ['icalFeedToken', ICAL_KEY_REDACTED],
+  // The vendor's account-wide calendar key: the same secret as the subscription link.
+  ['calendarFeedToken', ICAL_KEY_REDACTED],
+  // A manual booking's pay page, which shows the booking to anyone who opens it.
+  ['payUrl', LINK_REDACTED],
+  // The party waiver link: anyone holding it can sign for the booking.
+  ['shareUrl', LINK_REDACTED],
+  ['shareToken', LINK_REDACTED],
+  ['signUrl', LINK_REDACTED],
 ]);
 
 /**
@@ -29,7 +46,9 @@ const SECRET_FIELDS: ReadonlyMap<string, string> = new Map([
  * - from a user row the backend embeds with a service or a waiver (its host),
  *   the IP address and browser of the user's terms acceptance and Splitt's
  *   internal settings on the account (commission override, moderation bypass,
- *   suspension note). The user's own profile shows none of them.
+ *   suspension note). The user's own profile shows none of them;
+ * - the password hash and the single-use account keys of a user row. The backend
+ *   selects none of them today; its API document still lists them (SPLIT-2171).
  */
 const DROPPED_FIELDS: ReadonlySet<string> = new Set([
   'embedding',
@@ -38,6 +57,10 @@ const DROPPED_FIELDS: ReadonlySet<string> = new Set([
   'customCommissionRate',
   'moderationBypassEnabled',
   'suspensionReason',
+  'password',
+  'passwordResetToken',
+  'passwordResetExpires',
+  'emailVerificationToken',
 ]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

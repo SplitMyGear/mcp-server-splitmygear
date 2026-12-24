@@ -168,9 +168,11 @@ describe('pricingRulesTools defs', () => {
     for (const n of ['delete_rate_rule', 'apply_dynamic_pricing']) {
       expect(byName[n].annotations.destructiveHint).toBe(true);
     }
-    for (const n of ['create_rate_rule', 'update_rate_rule', 'apply_starter_seasons', 'set_dynamic_pricing_config', 'generate_dynamic_pricing_recommendations']) {
-      expect(byName[n].annotations.readOnlyHint).toBe(false);
-      expect(byName[n].annotations.destructiveHint).toBe(false);
+    for (const n of ['create_rate_rule', 'generate_dynamic_pricing_recommendations']) {
+      expect(byName[n].annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+    }
+    for (const n of ['update_rate_rule', 'apply_starter_seasons', 'set_dynamic_pricing_config']) {
+      expect(byName[n].annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
     }
     // Pricing mutations tell the model about the vendor_staff 403 up front.
     for (const n of ['create_rate_rule', 'update_rate_rule', 'delete_rate_rule', 'apply_starter_seasons', 'set_dynamic_pricing_config', 'generate_dynamic_pricing_recommendations', 'apply_dynamic_pricing']) {

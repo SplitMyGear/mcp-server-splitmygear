@@ -30,11 +30,6 @@ export const vendorFinanceTools = {
     return call('GET', '/vendor/stripe-connect/status', { token });
   },
 
-  /** Returns `{ url }` — the Stripe-hosted onboarding link for the vendor to open. */
-  startStripeConnectOnboarding(token: string) {
-    return call<{ url?: string }>('POST', '/vendor/stripe-connect/onboard', { token, body: {} });
-  },
-
   async getDashboard(token: string, startDate?: string, endDate?: string) {
     const [dashboard, revenue] = await Promise.all([
       call('GET', '/analytics/dashboard', { token }),

@@ -188,7 +188,7 @@ describe('discovery-extras tool defs', () => {
         expect(JSON.stringify(text ?? '')).not.toMatch(/—/);
       }
     }
-    expect(defs.filter((t) => t.annotations.destructiveHint).map((t) => t.name)).toEqual(['delete_search_alert', 'delete_saved_trip']);
+    expect(defs.filter((t) => t.annotations.destructiveHint).map((t) => t.name)).toEqual(['update_search_alert', 'delete_search_alert', 'delete_saved_trip']);
     expect(defs.filter((t) => t.annotations.readOnlyHint).map((t) => t.name)).toEqual([
       'list_search_alerts', 'list_saved_trips', 'plan_trip', 'get_trip_pois', 'get_trip_ideas_for_listing', 'suggest_locations', 'generate_ai_trip_plan',
       'list_destinations', 'get_destination', 'list_categories', 'get_category',

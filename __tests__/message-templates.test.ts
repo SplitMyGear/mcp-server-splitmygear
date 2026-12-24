@@ -107,8 +107,9 @@ describe('messageTemplateTools (defs)', () => {
     }
     expect(listMessageTemplates.annotations.readOnlyHint).toBe(true);
     expect(getMessageTemplate.annotations.readOnlyHint).toBe(true);
-    expect(createMessageTemplate.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: false });
-    expect(updateMessageTemplate.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
+    // A template's text goes out to every later renter by itself, so writing one is as weighty as replacing one.
+    expect(createMessageTemplate.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, idempotentHint: false });
+    expect(updateMessageTemplate.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, idempotentHint: true });
     expect(deleteMessageTemplate.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
   });
 

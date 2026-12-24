@@ -15,7 +15,7 @@ The server holds no database, payment or LLM client, and no backend service cred
 **Server secrets, none usable by a tool:**
 - `MCP_OAUTH_SIGNING_KEY` seals OAuth tokens and client records.
 - `MCP_BFF_RELAY_KEY` is sent only by the OAuth login bridge (`src/lib/oauth/backend-auth.ts`), so the backend's login throttle keys on the end user's IP. It grants no user authority.
-- `MCP_BACKEND_JWT_SECRET`, when set, verifies raw bearers in-process.
+- `MCP_BACKEND_JWT_SECRET` should not be set: it is the backend's token-signing key. Where it is, it verifies raw bearers in-process and the server logs a warning (SPLIT-2171).
 - `MCP_API_KEY` authenticates the operator.
 
 No file under `src/tools` reads the environment; a test enforces this.
@@ -43,9 +43,9 @@ These checks decide what is listed and callable. They are not the security bound
 
 | Tool | Access | Scope | Effect |
 | --- | --- | --- | --- |
-| `accept_terms` | user | profile | write |
+| `accept_terms` | user | profile | read |
 | `add_blackout_dates` | vendor | listings | write |
-| `add_calendar_feed` | vendor | listings | write |
+| `add_calendar_feed` | vendor | listings | write (destructive) |
 | `add_claim_evidence` | user | claims | write |
 | `add_experience_schedule` | vendor | experiences | write |
 | `add_fleet_units` | vendor | listings | write |
@@ -54,11 +54,11 @@ These checks decide what is listed and callable. They are not the security bound
 | `analyze_competitor_pricing` | public | read | read |
 | `answer_gear_guide_gap` | vendor | listings | write |
 | `apply_dynamic_pricing` | vendor | listings | write (destructive) |
-| `apply_starter_seasons` | vendor | listings | write |
-| `apply_to_become_vendor` | user | profile | write |
-| `archive_listing` | vendor | listings | write |
+| `apply_starter_seasons` | vendor | listings | write (destructive) |
+| `apply_to_become_vendor` | user | profile | write (destructive) |
+| `archive_listing` | vendor | listings | write (destructive) |
 | `ask_gear_guide` | user | bookings | write |
-| `attach_route_to_listing` | vendor | listings | write |
+| `attach_route_to_listing` | vendor | listings | write (destructive) |
 | `book_experience` | user | bookings | write |
 | `book_service` | user | bookings | write |
 | `cancel_booking` | user | bookings | read |
@@ -67,15 +67,15 @@ These checks decide what is listed and callable. They are not the security bound
 | `cancel_service_booking` | user | bookings | write (destructive) |
 | `check_availability` | public | read | read |
 | `check_vendor_stripe_status` | user | profile | read |
-| `clear_feed_suppression` | vendor | listings | write |
-| `complete_vendor_business_profile` | user | profile | write |
+| `clear_feed_suppression` | vendor | listings | write (destructive) |
+| `complete_vendor_business_profile` | user | profile | write (destructive) |
 | `confirm_vendor_stripe` | user | profile | write |
 | `create_booking` | renter | bookings | write |
 | `create_experience` | vendor | experiences | write |
-| `create_handoff_token` | user | bookings | write |
+| `create_handoff_token` | user | bookings | read |
 | `create_listing` | vendor | listings | write |
 | `create_listing_route` | vendor | listings | write |
-| `create_message_template` | vendor | messaging | write |
+| `create_message_template` | vendor | messaging | write (destructive) |
 | `create_rate_rule` | vendor | listings | write |
 | `create_review` | user | reviews | write |
 | `create_route` | vendor | listings | write |
@@ -105,7 +105,7 @@ These checks decide what is listed and callable. They are not the security bound
 | `gear_guide_status` | vendor | listings | read |
 | `generate_ai_message_draft` | user | messaging | read |
 | `generate_ai_trip_plan` | public | read | read |
-| `generate_care_guide` | vendor | listings | write |
+| `generate_care_guide` | vendor | listings | write (destructive) |
 | `generate_dynamic_pricing_recommendations` | vendor | listings | write |
 | `generate_listing_description` | user | listings | read |
 | `generate_listing_draft` | vendor | listings | read |
@@ -114,7 +114,7 @@ These checks decide what is listed and callable. They are not the security bound
 | `get_booking_risk` | vendor | vendor_bookings | read |
 | `get_booking_status` | user | bookings | read |
 | `get_booking_verification` | user | bookings | read |
-| `get_calendar_subscription_url` | vendor | listings | write |
+| `get_calendar_subscription_url` | vendor | vendor_bookings | write |
 | `get_category` | public | read | read |
 | `get_claim` | user | claims | read |
 | `get_conversation_messages` | user | messaging | read |
@@ -204,7 +204,7 @@ These checks decide what is listed and callable. They are not the security bound
 | `list_search_alerts` | user | favorites | read |
 | `list_signed_waivers` | user | bookings | read |
 | `list_sponsorship_packages` | vendor | finance | read |
-| `log_unit_maintenance` | vendor | listings | write |
+| `log_unit_maintenance` | vendor | listings | write (destructive) |
 | `mark_conversation_read` | user | messaging | write |
 | `mark_notifications_read` | user | profile | write |
 | `open_dispute` | user | claims | write (destructive) |
@@ -220,56 +220,56 @@ These checks decide what is listed and callable. They are not the security bound
 | `resend_verification_email` | user | profile | write |
 | `respond_to_claim` | user | claims | write (destructive) |
 | `respond_to_incidental_charge` | user | claims | write (destructive) |
-| `respond_to_reschedule_proposal` | user | bookings | write (destructive) |
+| `respond_to_reschedule_proposal` | user | bookings | read |
 | `respond_to_review` | vendor | reviews | write (destructive) |
-| `review_service` | user | reviews | write |
-| `rotate_calendar_subscription_url` | vendor | listings | write (destructive) |
+| `review_service` | user | reviews | write (destructive) |
+| `rotate_calendar_subscription_url` | vendor | vendor_bookings | write (destructive) |
 | `save_trip` | user | favorites | write |
 | `search_experiences` | public | read | read |
 | `search_listings` | public | read | read |
 | `search_services` | public | read | read |
 | `send_message` | user | messaging | write |
-| `set_auto_approve` | vendor | vendor_bookings | write |
-| `set_booking_protection` | user | bookings | write |
-| `set_booking_return_status` | vendor | vendor_bookings | write |
-| `set_booking_vendor_notes` | vendor | vendor_bookings | write |
-| `set_dynamic_pricing_config` | vendor | listings | write |
-| `set_email_preferences` | user | profile | write |
-| `set_experience_status` | vendor | experiences | write |
-| `set_listing_published` | vendor | listings | write |
-| `set_listing_routes` | vendor | listings | write |
-| `set_notification_preference` | user | profile | write |
-| `set_report_subscription` | vendor | finance | write |
+| `set_auto_approve` | vendor | vendor_bookings | write (destructive) |
+| `set_booking_protection` | user | bookings | write (destructive) |
+| `set_booking_return_status` | vendor | vendor_bookings | write (destructive) |
+| `set_booking_vendor_notes` | vendor | vendor_bookings | write (destructive) |
+| `set_dynamic_pricing_config` | vendor | listings | write (destructive) |
+| `set_email_preferences` | user | profile | write (destructive) |
+| `set_experience_status` | vendor | experiences | write (destructive) |
+| `set_listing_published` | vendor | listings | write (destructive) |
+| `set_listing_routes` | vendor | listings | write (destructive) |
+| `set_notification_preference` | user | profile | write (destructive) |
+| `set_report_subscription` | vendor | finance | write (destructive) |
 | `sign_out_all_sessions` | user | profile | write (destructive) |
-| `sign_vendor_agreement` | user | profile | write |
-| `sign_waiver` | user | bookings | write |
-| `start_stripe_connect_onboarding` | vendor_owner | finance | write |
-| `start_vendor_onboarding` | user | profile | write |
-| `start_vendor_stripe_onboarding` | user | profile | write |
-| `submit_inspection_checklist` | user | bookings | write |
+| `sign_vendor_agreement` | user | profile | read |
+| `sign_waiver` | user | bookings | read |
+| `start_stripe_connect_onboarding` | vendor_owner | finance | read |
+| `start_vendor_onboarding` | user | profile | write (destructive) |
+| `start_vendor_stripe_onboarding` | user | profile | read |
+| `submit_inspection_checklist` | user | bookings | write (destructive) |
 | `suggest_listing_price` | public | read | read |
 | `suggest_locations` | public | read | read |
 | `sync_calendar_feed` | vendor | listings | write |
 | `toggle_favorite` | user | favorites | write |
 | `toggle_search_alert` | user | favorites | write |
-| `update_calendar_feed` | vendor | listings | write |
-| `update_experience` | vendor | experiences | write |
+| `update_calendar_feed` | vendor | listings | write (destructive) |
+| `update_experience` | vendor | experiences | write (destructive) |
 | `update_experience_booking_status` | vendor | experiences | write (destructive) |
-| `update_fleet_unit` | vendor | listings | write |
-| `update_insurance_policy` | vendor | listings | write |
-| `update_listing` | vendor | listings | write |
-| `update_listing_route` | vendor | listings | write |
-| `update_message_template` | vendor | messaging | write |
-| `update_my_profile` | user | profile | write |
-| `update_rate_rule` | vendor | listings | write |
-| `update_review` | user | reviews | write |
-| `update_route` | vendor | listings | write |
-| `update_search_alert` | user | favorites | write |
-| `update_service` | vendor | listings | write |
-| `update_service_booking_status` | vendor | vendor_bookings | write |
-| `update_waiver` | vendor | listings | write |
+| `update_fleet_unit` | vendor | listings | write (destructive) |
+| `update_insurance_policy` | vendor | listings | write (destructive) |
+| `update_listing` | vendor | listings | write (destructive) |
+| `update_listing_route` | vendor | listings | write (destructive) |
+| `update_message_template` | vendor | messaging | write (destructive) |
+| `update_my_profile` | user | profile | write (destructive) |
+| `update_rate_rule` | vendor | listings | write (destructive) |
+| `update_review` | user | reviews | write (destructive) |
+| `update_route` | vendor | listings | write (destructive) |
+| `update_search_alert` | user | favorites | write (destructive) |
+| `update_service` | vendor | listings | write (destructive) |
+| `update_service_booking_status` | vendor | vendor_bookings | write (destructive) |
+| `update_waiver` | vendor | listings | write (destructive) |
 | `upload_file` | user | files | write |
 | `upload_gear_manual` | vendor | listings | read |
-| `upload_handoff_photos` | user | bookings | write |
-| `verify_handoff_token` | user | bookings | write |
-| `withdraw_reschedule_proposal` | vendor | vendor_bookings | write |
+| `upload_handoff_photos` | user | bookings | write (destructive) |
+| `verify_handoff_token` | user | bookings | read |
+| `withdraw_reschedule_proposal` | vendor | vendor_bookings | write (destructive) |
